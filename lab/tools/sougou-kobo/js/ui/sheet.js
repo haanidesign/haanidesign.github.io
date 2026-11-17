@@ -1,72 +1,72 @@
 /* 下から出てくる設定シート。細かい数字はここに隠す。 */
 
-import { fontReady } from '../moji/text.js?v=441';
-import { allTools as favAll, isFav, toggleFav } from './favtools.js?v=441';
-import { UI_PARTS, uiScale, setUI, resetUI } from './uiscale.js?v=441';
-import { omakase } from '../moji/omakase.js?v=441';
-import { newTelopLayer, tplState, telopDur, MODES as TL_MODES, FONTS as TL_FONTS, INFX as TL_IN, IDLEFX as TL_IDLE, OUTFX as TL_OUT, KZ as TL_KZ } from '../moji/telop.js?v=441';
-import { newMichiLayer, MICHI_KINDS, MICHI_FONTS, michiCanvas } from '../moji/michi.js?v=441';
-import { telopCanvas } from '../moji/telop.js?v=441';
-import { MATOME } from '../moji/matome.js?v=441';
-import { newLens, LIGHT_PRE, readDepth, depthAt, autoFocus } from '../depth/lens.js?v=441';
-import { ugokuCanvas } from '../engine/ugoku.js?v=441';
-import { jzCanvas } from '../moji/jizura.js?v=441';
-import { previewBox } from './preview.js?v=441';
-import { newJzLayer, loadEngine as loadJz, ready as jzReady, styles as jzStyles, durOf as jzDur } from '../moji/jizura.js?v=441';
-import { newLayer } from '../engine/layer.js?v=441';
-import { WHOLE as HN_WHOLE, ONE as HN_ONE, applyWholeHone, applyOneHone, bonesFound, HONE_OPT } from '../rig/honemotion.js?v=441';
-import { PRESETS as UG_PRESETS, BASES as UG_BASES, SHAPE_NAMES as UG_SHAPES, MOTIONS as UG_MOTIONS, newUgokuLayer, newUgoku, newParticles, newDots } from '../engine/ugoku.js?v=441';
-import { newPhys, PHYS_LOOKS } from '../engine/phys.js?v=441';
-import { newMojiLayer } from '../moji/moji.js?v=441';
-import { FX_IN as MJ_IN, FX_LOOP as MJ_LOOP, FX_OUT as MJ_OUT, ORDERS as MJ_ORDERS, fontList as mjFonts, addFontFile as mjAddFont, userFonts as mjUserFonts, removeFont as mjRemoveFont } from '../moji/text.js?v=441';
-import { TRANS_LIST } from '../render/trans.js?v=441';
-import { FX_KEYS, FX_GROUPS, FX_LOOKS, isPct, anyFx, newCine } from '../render/fx.js?v=441';
-import { SHIGUSA, PARTS, findParts, charRoot, applyShigusa, applyPart, SHIGUSA_OPT } from '../engine/shigusa.js?v=441';
-import { S, onChange, beginEdit, commitEdit, edit, selected, addAsset, plain, frameAsset } from '../state.js?v=441';
+import { fontReady } from '../moji/text.js?v=444';
+import { allTools as favAll, isFav, toggleFav } from './favtools.js?v=444';
+import { UI_PARTS, uiScale, setUI, resetUI } from './uiscale.js?v=444';
+import { omakase } from '../moji/omakase.js?v=444';
+import { newTelopLayer, tplState, telopDur, MODES as TL_MODES, FONTS as TL_FONTS, INFX as TL_IN, IDLEFX as TL_IDLE, OUTFX as TL_OUT, KZ as TL_KZ } from '../moji/telop.js?v=444';
+import { newMichiLayer, MICHI_KINDS, MICHI_FONTS, michiCanvas } from '../moji/michi.js?v=444';
+import { telopCanvas } from '../moji/telop.js?v=444';
+import { MATOME } from '../moji/matome.js?v=444';
+import { newLens, LIGHT_PRE, readDepth, depthAt, autoFocus } from '../depth/lens.js?v=444';
+import { ugokuCanvas } from '../engine/ugoku.js?v=444';
+import { jzCanvas } from '../moji/jizura.js?v=444';
+import { previewBox } from './preview.js?v=444';
+import { newJzLayer, loadEngine as loadJz, ready as jzReady, styles as jzStyles, durOf as jzDur } from '../moji/jizura.js?v=444';
+import { newLayer } from '../engine/layer.js?v=444';
+import { WHOLE as HN_WHOLE, ONE as HN_ONE, applyWholeHone, applyOneHone, bonesFound, HONE_OPT } from '../rig/honemotion.js?v=444';
+import { PRESETS as UG_PRESETS, BASES as UG_BASES, SHAPE_NAMES as UG_SHAPES, MOTIONS as UG_MOTIONS, newUgokuLayer, newUgoku, newParticles, newDots } from '../engine/ugoku.js?v=444';
+import { newPhys, PHYS_LOOKS } from '../engine/phys.js?v=444';
+import { newMojiLayer } from '../moji/moji.js?v=444';
+import { FX_IN as MJ_IN, FX_LOOP as MJ_LOOP, FX_OUT as MJ_OUT, ORDERS as MJ_ORDERS, fontList as mjFonts, addFontFile as mjAddFont, userFonts as mjUserFonts, removeFont as mjRemoveFont } from '../moji/text.js?v=444';
+import { TRANS_LIST } from '../render/trans.js?v=444';
+import { FX_KEYS, FX_GROUPS, FX_LOOKS, isPct, anyFx, newCine } from '../render/fx.js?v=444';
+import { SHIGUSA, PARTS, findParts, charRoot, applyShigusa, applyPart, SHIGUSA_OPT } from '../engine/shigusa.js?v=444';
+import { S, onChange, beginEdit, commitEdit, edit, selected, addAsset, plain, frameAsset } from '../state.js?v=444';
 import { isDescendant, setParent, isFolder, membersOf, ungroup, mergeAsFrames,
          attachMany, copyLayers, pasteLayers, removeLayers, willRemove,
          duplicateLayers, newPaintLayer, newSolidLayer, newAdjustLayer,
          newFlip, isFlip, flipIndex, groupInto,
-         splitFrames, newCamLayer, nearestFolder } from '../engine/layer.js?v=441';
-import { masksOf, toMasks, maskAnimated, clearMaskKeys, setMaskKeys } from '../engine/mask.js?v=441';
+         splitFrames, newCamLayer, nearestFolder } from '../engine/layer.js?v=444';
+import { masksOf, toMasks, maskAnimated, clearMaskKeys, setMaskKeys } from '../engine/mask.js?v=444';
 import { hasPins, setPin, channelValue, valuesAt, spreadFrames,
          framePinTimes, removePin, pinChX, pinChY, EASES, EASE_LIST,
-         curveAt, MY_EASE_MAX } from '../engine/anim.js?v=441';
+         curveAt, MY_EASE_MAX } from '../engine/anim.js?v=444';
 import { swayKeys, swayPose, newSway, RIGID,
-         afterKeys, afterAngle, afterLen, stopTimes } from '../engine/puppet.js?v=441';
-import { pathKeys, pathLength, resample } from '../engine/path.js?v=441';
-import { blinkKeys, talkKeys, sample as sampleKeys } from '../engine/anim.js?v=441';
-import { PRESET_GROUPS, CATS } from '../engine/presets.js?v=441';
-import { applyRig, rigRootOf, newRigSet, MOTION_NAMES, autoRig, rigReport, rigParts, autoPins } from '../io/rig.js?v=441';
-import { addLinesLayer, newLines, isLines } from '../io/lines.js?v=441';
-import { addDiscLayer, newDisc, isDisc } from '../io/disc.js?v=441';
-import { applySabun, sabunRootOf, sabunFolder, unSabun, sabunPick, GLITCH_KINDS } from '../io/sabun.js?v=441';
+         afterKeys, afterAngle, afterLen, stopTimes } from '../engine/puppet.js?v=444';
+import { pathKeys, pathLength, resample } from '../engine/path.js?v=444';
+import { blinkKeys, talkKeys, sample as sampleKeys } from '../engine/anim.js?v=444';
+import { PRESET_GROUPS, CATS } from '../engine/presets.js?v=444';
+import { applyRig, rigRootOf, newRigSet, MOTION_NAMES, autoRig, rigReport, rigParts, autoPins } from '../io/rig.js?v=444';
+import { addLinesLayer, newLines, isLines } from '../io/lines.js?v=444';
+import { addDiscLayer, newDisc, isDisc } from '../io/disc.js?v=444';
+import { applySabun, sabunRootOf, sabunFolder, unSabun, sabunPick, GLITCH_KINDS } from '../io/sabun.js?v=444';
 import { FONTS, allFonts, renderTextLayer, shortName, newTextStyle, textToCanvas,
-         addTextLayer } from '../io/text.js?v=441';
+         addTextLayer } from '../io/text.js?v=444';
 import { addBgLayer, paintBg, fitToCanvas, isBg,
-         paintPattern, addPatternBg, DIR_PRESETS } from '../io/bg.js?v=441';
-import { PATTERN_NAMES } from '../io/pattern.js?v=441';
+         paintPattern, addPatternBg, DIR_PRESETS } from '../io/bg.js?v=444';
+import { PATTERN_NAMES } from '../io/pattern.js?v=444';
 import { isPano, addPanoLayer, spinKeys, sweepKeys, panoDefaults,
-         PITCH_MAX } from '../engine/pano.js?v=441';
-import { ballOn, ballDefaults, ballSpinKeys } from '../engine/ball.js?v=441';
-import { isRoom, addRoomLayer, FACES as ROOM_FACES } from '../engine/room.js?v=441';
+         PITCH_MAX } from '../engine/pano.js?v=444';
+import { ballOn, ballDefaults, ballSpinKeys } from '../engine/ball.js?v=444';
+import { isRoom, addRoomLayer, FACES as ROOM_FACES } from '../engine/room.js?v=444';
 import { isTalk, addTalkLayer, addNextTalk, talkDefaults, talkMouthKeys,
          talkEnd, talkStart, talkOut, niceHold,
-         overlapping, fixOverlaps } from '../engine/talk.js?v=441';
-import { readAsDataURL, loadImage } from '../io/image.js?v=441';
+         overlapping, fixOverlaps } from '../engine/talk.js?v=444';
+import { readAsDataURL, loadImage } from '../io/image.js?v=444';
 import { isCam, camOf, resetCam, depthScale, is3D, ORBIT_MAX,
          DOLLY_MIN, DOLLY_MAX, depthOf, CAM_CHANNELS,
-         DEPTH_MIN, DEPTH_MAX, DEPTH_PRESETS } from '../engine/camera.js?v=441';
-import { bakeLayers, applyBake } from '../io/flatten.js?v=441';
-import { newHand } from '../engine/hand.js?v=441';
-import { newReveal, totalLen, paintDirty } from '../engine/paint.js?v=441';
+         DEPTH_MIN, DEPTH_MAX, DEPTH_PRESETS } from '../engine/camera.js?v=444';
+import { bakeLayers, applyBake } from '../io/flatten.js?v=444';
+import { newHand } from '../engine/hand.js?v=444';
+import { newReveal, totalLen, paintDirty } from '../engine/paint.js?v=444';
 import { createWheel, favs, addFav, delFav, hasFav, parseHex, hex as toHex }
-  from './colorwheel.js?v=441';
+  from './colorwheel.js?v=444';
 import { A as AUD, hasAudio, clearAudio, voiceMouthKeys, speechSpans, levels,
          startRec, stopRec, cancelRec, isRecording, setPitch,
-         guessBpm, firstOnset, playBlip } from '../io/audio.js?v=441';
+         guessBpm, firstOnset, playBlip } from '../io/audio.js?v=444';
 import { rhythmKeys, rhythmChannels, beatTimes, beatSec, markKeys,
-         RHYTHM_KINDS, putHit } from '../engine/rhythm.js?v=441';
+         RHYTHM_KINDS, putHit } from '../engine/rhythm.js?v=444';
 
 /* スライダーを つまんでいる間は 中身を作り直さない。
    作り直すと つまんでいた部品が 消えてしまい、
@@ -1136,7 +1136,7 @@ export function buildLayerSheet(box, closeFn){
   /* ✂ AI で 背景を 消す（透明に する） */
   if(l.kind === 'image' && l.frames.length){
     box.appendChild(btnRow(button('✂ AIで 背景を 消す', () => {
-      import('../io/haikei.js?v=441').then(m => m.openHaikei(l, { toast: notify, done: () => onChange() }))
+      import('../io/haikei.js?v=444').then(m => m.openHaikei(l, { toast: notify, done: () => onChange() }))
         .catch(e => { console.error(e); notify('読みこめませんでした'); });
     })));
   }
@@ -3794,30 +3794,9 @@ export function buildFaceSheet(box){
 export function buildTextSheet(box, closeFn){
   const NL = String.fromCharCode(10);
 
-  /* ---- 💬 セリフ枠 ----
-     恋愛ゲームの あの 帯。文字レイヤーと ちがって
-     1文字ずつ 出す ので、べつの しくみに して ある。 */
-  box.appendChild(heading('💬 セリフ枠（1文字ずつ 出る）'));
-  const tnote = document.createElement('div');
-  tnote.className = 'empty';
-  tnote.style.textAlign = 'left';
-  tnote.textContent = '下に 帯を 出して、名前と セリフを 1文字ずつ 出します。' + NL
-    + '「ぽぽぽ」と 鳴らしたり、その あいだ キャラの 口を' + NL
-    + '動かしたり できます（作った あと 設定で）。';
-  box.appendChild(tnote);
-  box.appendChild(btnRow(
-    button('💬 セリフ枠を つくる', () => {
-      beginEdit('セリフ枠を つくる');
-      addTalkLayer('セリフ');
-      commitEdit();
-      onChange();
-      /* すぐ 文を 書ける ように、その まま 設定を ひらく */
-      openLayer();
-    })
-  ));
-
-  /* ---- 🔤 動く文字（動画工房から） ---- */
-  if(mojiSection(box)) return;
+  /* ---- 🔤 動く文字を えらんで いる ときは、その 直す 画面を 出す ----
+     （動く 文字を 新しく つくる ボタンは「動く 文字」の タブに ある） */
+  { const c0 = selected(); if(c0 && c0.kind === 'moji'){ mojiSection(box); return; } }
 
   const cur = selected();
   const editing = !!(cur && cur.kind === 'text');
@@ -3969,7 +3948,7 @@ export function buildTextSheet(box, closeFn){
     note.className = 'empty';
     note.style.textAlign = 'left';
     note.textContent = '大きさや 回転、うごきは' + NL
-      + '出したあとに「設定」で かえられます。';
+      + '出したあとに 右上の ⚙ 設定 で かえられます。';
     box.appendChild(note);
   }
 }
@@ -5432,12 +5411,10 @@ export function buildBgSheet(box, closeFn){
   /* ---------- 💥 集中線・流線 ----------
      1コマごとに 線を 引き直した 絵を 何まいか 焼いて、順ぐりに 出す。
      ふつうの レイヤーに なる ので、重ねる 順番も 大きさも あとから 自由。 */
+  /* 背景に 入れる もの だけ。画面ぜんたいに かける もの（仕上げ・紙・集中線・つなぎ）は
+     「しあげ」に うつした（まえは ここにも 出て いて、どこに あるか 分かりにくかった） */
   ugokuRow(box);
-  paperRow(box);
-  fxRow(box);
-  transRow(box);
   discRow(box);
-  linesRow(box, closeFn);
 
   /* ---------- 🏠 部屋 ----------
      6まいの 絵を はこの 内がわに はって、その まん中から 見まわす。
@@ -5585,21 +5562,6 @@ export function buildBgSheet(box, closeFn){
     () => bg.bgColor || '#BFE3F5',
     (v) => { paintBg(bg, v); }));
 
-  const swatch = document.createElement('div');
-  swatch.className = 'rowbtns';
-  swatch.style.flexWrap = 'wrap';
-  [['そら','#BFE3F5'], ['ゆうやけ','#FFCBA4'], ['よる','#2E3358'],
-   ['くさ','#BFE8B0'], ['しろ','#FFFEF7'], ['ピンク','#F7D3E0']].forEach(([n, c]) => {
-    const b = button(n, async () => {
-      beginEdit('背景の色');
-      await paintBg(bg, c);
-      commitEdit();
-      onChange();
-    });
-    b.style.cssText = 'flex:0 0 30%;border-left:14px solid ' + c;
-    swatch.appendChild(b);
-  });
-  box.appendChild(field('よくつかう色', swatch));
 
   const pick = document.createElement('input');
   pick.type = 'file';
@@ -7512,8 +7474,35 @@ export function buildUtaSheet(box){
   omakaseRow(box);
   jizuraRow(box);
 }
-export function buildMojiSheet(box){ mojiSection(box, false); telopRow(box); michiRow(box); tsumiRow(box); }
-export function buildShiageSheet(box){ fxRow(box); }
+/* 💬 セリフ枠。「文字」の「動く 文字」タブに 出す（1文字ずつ 出る なかま） */
+function serifuRow(box){
+  const NL = String.fromCharCode(10);
+  /* ---- 💬 セリフ枠 ----
+     恋愛ゲームの あの 帯。文字レイヤーと ちがって
+     1文字ずつ 出す ので、べつの しくみに して ある。 */
+  box.appendChild(heading('💬 セリフ枠（1文字ずつ 出る）'));
+  const tnote = document.createElement('div');
+  tnote.className = 'empty';
+  tnote.style.textAlign = 'left';
+  tnote.textContent = '下に 帯を 出して、名前と セリフを 1文字ずつ 出します。' + NL
+    + '「ぽぽぽ」と 鳴らしたり、その あいだ キャラの 口を' + NL
+    + '動かしたり できます（作った あと 設定で）。';
+  box.appendChild(tnote);
+  box.appendChild(btnRow(
+    button('💬 セリフ枠を つくる', () => {
+      beginEdit('セリフ枠を つくる');
+      addTalkLayer('セリフ');
+      commitEdit();
+      onChange();
+      /* すぐ 文を 書ける ように、その まま 設定を ひらく */
+      openLayer();
+    })
+  ));
+
+}
+
+export function buildMojiSheet(box){ mojiSection(box, false); serifuRow(box); telopRow(box); michiRow(box); tsumiRow(box); }
+export function buildShiageSheet(box, closeFn){ fxRow(box); paperRow(box); linesRow(box, closeFn); }
 export function buildTsunagiSheet(box){ transRow(box); }
 
 /* 🥁 はやさ。曲の BPM と 拍の ずらし。拍に くっつく・拍で うごく ものが ぜんぶ これを 見る */
