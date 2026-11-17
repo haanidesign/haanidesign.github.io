@@ -1153,3 +1153,23 @@ input[type=range].coarse{
 .mottesize{ font-size:.7rem !important; color:#5c5843; }
 .mottedel{ position:absolute; top:-4px; right:-4px; width:36px; height:36px; min-height:36px; padding:0;
   border-radius:50%; font-size:.9rem; line-height:1; background:var(--cream); }
+
+/* ---------- 左の 道具の なかま分け ----------
+   入れる／もじ／うごかす／おと／レイヤー／しあげ。細い 線と 小さい 見出しで くぎる */
+#tools .toolhead{
+  flex:0 0 100%; width:100%; box-sizing:border-box;
+  font-size:.74rem; font-weight:800; color:var(--ink); letter-spacing:.04em;
+  padding:.5rem .2rem .05rem; margin-top:.3rem;
+  border-top:1.5px solid var(--ink); text-align:left;
+}
+#tools .toolhead:first-of-type{ border-top:0; margin-top:0; padding-top:.1rem; }
+#tools #favTools:not([hidden]) ~ .toolhead:first-of-type{ padding-top:.3rem; }
+/* 下に よこ ならびの とき（スマホ・たてタブレット）は 見出しを 出さない（ならび順だけ 同じ） */
+@media not all and (min-width:760px) and (orientation:landscape){
+  #tools .toolhead{ display:none; }
+}
+/* 左に たてに ならぶ とき：はんぱの 1こは 左に よせる。見出しは 上に はりついて、いま どの なかまか 分かる */
+@media (min-width:760px) and (orientation:landscape){
+  #tools{ justify-content:flex-start; }
+  #tools .toolhead{ position:sticky; top:0; z-index:2; background:var(--cream); }
+}
