@@ -1168,8 +1168,31 @@ input[type=range].coarse{
 @media not all and (min-width:760px) and (orientation:landscape){
   #tools .toolhead{ display:none; }
 }
-/* 左に たてに ならぶ とき：はんぱの 1こは 左に よせる。見出しは 上に はりついて、いま どの なかまか 分かる */
+/* 左に たてに ならぶ とき：見出しを おすと その なかまだけ ひらく（js/ui/toolgroups.js）。
+   はんぱの 1こは 左に よせる */
+#tools .toolall{ display:none; }
 @media (min-width:760px) and (orientation:landscape){
   #tools{ justify-content:flex-start; }
-  #tools .toolhead{ position:sticky; top:0; z-index:2; background:var(--cream); }
+  #tools .toolhead{
+    display:flex; align-items:center; gap:.3rem; min-height:36px;
+    padding:.1rem .3rem; margin-top:0; cursor:pointer; user-select:none;
+    font-size:.82rem; border-top:1.5px solid var(--ink); border-radius:0;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #tools .toolhead:first-of-type{ border-top:0; padding-top:.1rem; }
+  #tools #favTools:not([hidden]) ~ .toolhead:first-of-type{ border-top:0; }
+  #tools .toolhead::before{ content:'▸'; font-size:.8rem; width:.9rem; flex:0 0 auto; }
+  #tools .toolhead.open::before{ content:'▾'; }
+  #tools .toolhead.open{ background:var(--main); border-radius:999px; border-top-color:transparent; }
+  #tools .toolhead.open + .tool{ margin-top:.1rem; }
+  #tools .toolhead:not(.open):hover{ background:var(--main-soft); }
+  #tools .toolhead:focus-visible{ outline:2px solid var(--ink); outline-offset:-2px; }
+  /* たたんだ 中で つかって いる 道具が ある しるし */
+  #tools .toolhead.has-on::after{ content:''; width:.55rem; height:.55rem; border-radius:50%; background:var(--ink); margin-left:auto; }
+  #tools .tool.shut{ display:none; }
+  #app #tools .toolall{
+    display:block; flex:0 0 100%; width:100%; height:auto; min-height:36px; margin-top:.1rem;
+    font-size:.74rem; font-weight:700; color:#5c5843;
+    background:transparent; border:0; border-top:1.5px solid var(--ink); border-radius:0; box-shadow:none;
+  }
 }
