@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>総合工房</title>
-<link rel="manifest" href="manifest.webmanifest?v=444">
+<link rel="manifest" href="manifest.webmanifest?v=447">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,10 +15,10 @@
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&family=DotGothic16&display=swap" rel="stylesheet">
 <!-- ためしの 見た目（soft.css）で つかう、まるくない 字 -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=444">
-<link rel="stylesheet" href="css/layout.css?v=444">
-<link rel="stylesheet" href="css/parts.css?v=444">
-<link rel="stylesheet" href="css/soft.css?v=444">
+<link rel="stylesheet" href="css/tokens.css?v=447">
+<link rel="stylesheet" href="css/layout.css?v=447">
+<link rel="stylesheet" href="css/parts.css?v=447">
+<link rel="stylesheet" href="css/soft.css?v=447">
 <script type="module" src="../skin/icons.js?v=8"></script>
 </head>
 <body>
@@ -105,6 +105,8 @@
       <span class="tnum dot"><span id="tnow">0.0</span>/<span id="tdur">15.0</span></span>
       <span class="spacer"></span>
       <button id="pickKeyDel" class="btn-sm" title="☑ の レイヤーの キーフレームを ぜんぶ けす" hidden>🗑 ☑の キー</button>
+      <button id="dkKiru" class="btn-sm" title="えらんだ レイヤーを いまの 時こくで 2つに きる">✂ きる</button>
+      <button id="dkDan" class="btn-sm" title="レイヤーの ならび・目・カギ">☰ ならび</button>
       <button id="tlShift" class="btn-sm" title="えらんだ レイヤーの 出る タイミングを ずらす">⏱ ずらす</button>
       <button id="key" class="btn-sm btn-y" title="いまの姿をキーフレームにする">◆</button>
       <button id="fold" class="btn-sm" title="レイヤーの欄を たたむ／ひろげる" aria-label="たたむ">▾</button>
@@ -139,38 +141,37 @@
   </div>
 
   <div id="tools">
-    <!-- なかまごとに ならべる。見出しを おすと その なかまだけ ひらく（js/ui/toolgroups.js） -->
-    <div class="toolhead">入れる</div>
-    <button class="tool" id="add" title="PSD・画像・動画・音を 読みこむ"><i>＋</i>追加</button>
+    <!-- 足す／えらんだ ものを／動画 ぜんたい の 3つに 分ける。
+         時間の 操作（きる・ならび・ずらす）は 下の タイムラインの 所に 置く -->
+    <div class="toolhead">足す</div>
+    <button class="tool" id="add" title="PSD・画像・動画・背景・素材を 入れる"><i>🖼</i>絵・動画</button>
+    <button class="tool" id="text" title="ふつうの 文字・動く 文字・セリフ・歌詞"><i>🅰</i>文字</button>
+    <button class="tool" id="dkOto" title="音を 読みこむ・録音・文字から 声を 作る・曲の はやさ"><i>🔊</i>音</button>
+    <button class="tool" id="dkEffect" title="光・衝撃・漫符・天気・集中線"><i>✨</i>エフェクト</button>
+    <button class="tool" id="paint" title="絵の 上に ペンで 描く"><i>✏</i>手描き</button>
+    <div class="toolhead">えらんだ ものを</div>
+    <button class="tool" id="move" title="えらんだ ものを 動かす（出る・ゆれる・消える・キャラの しぐさ）"><i>🏃</i>動き</button>
+    <button class="tool" id="face" title="まばたき・口パク"><i>😊</i>表情</button>
+    <button class="tool" id="form" title="大きさ・回転・すける・コマ・出す 時間"><i>⬛</i>調整</button>
+    <button class="tool" id="pivot" title="ピンを 打って 絵を まげる"><i>📍</i>パペット</button>
+    <button class="tool" id="hone" title="骨を 組んで 動かす（ミニSpine）"><i>🦴</i>骨</button>
+    <div class="toolhead">動画 ぜんたい</div>
+    <button class="tool" id="cam" title="ズーム・パン・奥行き・手ブレ"><i>🎥</i>カメラ</button>
+    <button class="tool" id="dkShiage" title="画面ぜんたいの 色あい・紙・黒帯・場面の きりかえ"><i>🎞</i>しあげ</button>
+  </div>
+  <!-- まとめて なくなった ボタン。main.js の 呼び出し口は そのまま 使うので、見えない ところに のこす -->
+  <div id="toolsOld" hidden>
     <button class="tool" id="dkSozai" title="読みこんだ 絵の 一覧・PC の ほかの 道具から 持ってくる"><i>📦</i>素材</button>
     <button class="tool" id="addRig" title="PSD を 入れて、名前を 見て ゆれ・おやこ・じくを まとめて つける"><i>🏃</i>うごき追加</button>
     <button class="tool" id="addSabun" title="PSD の いちばん上の グループを 差分として 順に 切りかえる"><i>🔁</i>差分つなぎ</button>
-    <button class="tool" id="paint" title="絵の 上に ペンで 描く"><i>✏</i>手描き</button>
-    <div class="toolhead">文字と 音</div>
-    <button class="tool" id="text" title="ふつうの 文字・動く 文字・テロップ・歌詞"><i>🅰</i>文字</button>
-    <button class="tool" id="dkOto" title="音を 読みこむ・録音・文字から 声を 作る・曲の はやさ"><i>🔊</i>音</button>
-    <div class="toolhead">うごかす</div>
-    <button class="tool" id="move" title="えらんだ レイヤーを 動かす（出る・ループ・消える）"><i>🏃</i>モーション</button>
-    <button class="tool" id="face" title="まばたき・口パク"><i>😊</i>表情</button>
-    <button class="tool" id="pivot" title="ピンを 打って 絵を まげる"><i>📍</i>パペット</button>
-    <button class="tool" id="hone" title="骨を 組んで 動かす（ミニSpine）"><i>🦴</i>骨</button>
-    <button class="tool" id="cam" title="ズーム・パン・奥行き"><i>🎥</i>カメラ</button>
-    <div class="toolhead">見た目</div>
-    <button class="tool" id="form" title="えらんだ レイヤー・ならび・出す 時間・背景"><i>⬛</i>レイヤー</button>
-    <button class="tool" id="dkKiru" title="えらんだ レイヤーを いまの 時こくで 2つに きる"><i>✂</i>きる</button>
-    <button class="tool" id="dkEffect" title="光・衝撃・漫符・天気 などを 足す"><i>✨</i>エフェクト</button>
-    <button class="tool" id="dkShiage" title="画面ぜんたいの 仕上げ・場面の きりかえ"><i>🎞</i>しあげ</button>
-  </div>
-  <div id="toolsOld" hidden>
-      <button class="tool" id="dkMotte" title="PC の ほかの 道具（文字APNG工房・うた工房・SE）から 持ってくる"><i>📥</i>もってくる</button>
-      <button class="tool" id="bg"><i>🎨</i>背景</button>
-      <button class="tool" id="dkMoji" title="1文字ずつ 動く 文字"><i>🔤</i>もじ</button>
-      <button class="tool" id="dkUta" title="歌詞を 1行ずつ 動く文字に して ならべる"><i>🎵</i>うた</button>
-      <button class="tool" id="dkKoe" title="文字を 打つと PC の 読み上げサーバーが 声に する"><i>💬</i>こえ</button>
-      <button class="tool" id="dkHayasa" title="曲の はやさ（BPM）"><i>⏱</i>はやさ</button>
-      <button class="tool" id="dkDan" title="レイヤーの ならび・目・カギ"><i>🗂</i>だん</button>
-      <button class="tool" id="dkFuda" title="えらんだ レイヤーの 出す ところ・フェード"><i>📋</i>ふだ</button>
-      <button class="tool" id="dkTsunagi" title="場面の きりかえ（ワイプ・アイリス …）"><i>🎬</i>つなぎ</button>
+    <button class="tool" id="dkMotte" title="PC の ほかの 道具（文字APNG工房・うた工房・SE）から 持ってくる"><i>📥</i>もってくる</button>
+    <button class="tool" id="bg"><i>🎨</i>背景</button>
+    <button class="tool" id="dkMoji" title="1文字ずつ 動く 文字"><i>🔤</i>もじ</button>
+    <button class="tool" id="dkUta" title="歌詞を 1行ずつ 動く文字に して ならべる"><i>🎵</i>うた</button>
+    <button class="tool" id="dkKoe" title="文字を 打つと PC の 読み上げサーバーが 声に する"><i>💬</i>こえ</button>
+    <button class="tool" id="dkHayasa" title="曲の はやさ（BPM）"><i>⏱</i>はやさ</button>
+    <button class="tool" id="dkFuda" title="えらんだ レイヤーの 出す ところ・フェード"><i>📋</i>ふだ</button>
+    <button class="tool" id="dkTsunagi" title="場面の きりかえ（ワイプ・アイリス …）"><i>🎬</i>つなぎ</button>
   </div>
 
   <div id="props"></div>
@@ -196,9 +197,9 @@
 <!-- Android のファイル選択は accept の拡張子を見ないことがあるので、しぼりこまない -->
 <input type="file" id="file" multiple hidden>
 
-<script src="lib/ag-psd.js?v=444"></script>
-<script src="lib/mp4-muxer.js?v=444"></script>
-<script type="module" src="js/main.js?v=444"></script>
+<script src="lib/ag-psd.js?v=447"></script>
+<script src="lib/mp4-muxer.js?v=447"></script>
+<script type="module" src="js/main.js?v=447"></script>
 <script src="../../tana.js" data-dock data-tool="総合工房" data-in="#file"></script>
 </body>
 </html>

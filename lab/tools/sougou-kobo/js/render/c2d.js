@@ -3,31 +3,31 @@
    renderer.js の中身だけを変えれば済むようにしてある。 */
 
 import { computeAll, cornersOf, drawOrder, isFolder, isAdjust, membersOf,
-         nearestFolder } from '../engine/layer.js?v=444';
-import { camOf, fishK, fishMap } from '../engine/camera.js?v=444';
-import { liveMasks } from '../engine/mask.js?v=444';
-import { valuesAt } from '../engine/anim.js?v=444';
-import { S, frameAsset, frameImage, isDraft } from '../state.js?v=444';
+         nearestFolder } from '../engine/layer.js?v=447';
+import { camOf, fishK, fishMap } from '../engine/camera.js?v=447';
+import { liveMasks } from '../engine/mask.js?v=447';
+import { valuesAt } from '../engine/anim.js?v=447';
+import { S, frameAsset, frameImage, isDraft } from '../state.js?v=447';
 import { deform, drawDeformed, precompute, needsPrecompute, buildMesh, buildMeshRect,
-         meshSizeFor } from '../engine/puppet.js?v=444';
-import { handOn, handFrame, handMeshSize, boil, boilPx, handShift } from '../engine/hand.js?v=444';
-import { paintCanvas } from '../engine/paint.js?v=444';
-import { panoCanvas } from '../engine/pano.js?v=444';
-import { ballOn, ballCanvas } from '../engine/ball.js?v=444';
-import { roomCanvas } from '../engine/room.js?v=444';
-import { talkCanvas } from '../engine/talk.js?v=444';
-import { applyFx, drawCine } from './fx.js?v=444';
-import { drawTrans, swingE } from './trans.js?v=444';
-import { mojiCanvas } from '../moji/moji.js?v=444';
-import { ugokuCanvas } from '../engine/ugoku.js?v=444';
-import { jzCanvas } from '../moji/jizura.js?v=444';
-import { telopCanvas } from '../moji/telop.js?v=444';
-import { lensCanvas as depthLens } from '../depth/lens.js?v=444';
-import { michiCanvas } from '../moji/michi.js?v=444';
-import { honeCanvas } from '../rig/hone.js?v=444';
-import { homography, applyH } from '../engine/warp.js?v=444';
-import { drawCamView } from './camview.js?v=444';
-import { cageMesh, cageXY, cageFlat, cagePoint } from '../engine/warp.js?v=444';
+         meshSizeFor } from '../engine/puppet.js?v=447';
+import { handOn, handFrame, handMeshSize, boil, boilPx, handShift } from '../engine/hand.js?v=447';
+import { paintCanvas } from '../engine/paint.js?v=447';
+import { panoCanvas } from '../engine/pano.js?v=447';
+import { ballOn, ballCanvas } from '../engine/ball.js?v=447';
+import { roomCanvas } from '../engine/room.js?v=447';
+import { talkCanvas } from '../engine/talk.js?v=447';
+import { applyFx, drawCine } from './fx.js?v=447';
+import { drawTrans, swingE } from './trans.js?v=447';
+import { mojiCanvas } from '../moji/moji.js?v=447';
+import { ugokuCanvas } from '../engine/ugoku.js?v=447';
+import { jzCanvas } from '../moji/jizura.js?v=447';
+import { telopCanvas } from '../moji/telop.js?v=447';
+import { lensCanvas as depthLens } from '../depth/lens.js?v=447';
+import { michiCanvas } from '../moji/michi.js?v=447';
+import { honeCanvas } from '../rig/hone.js?v=447';
+import { homography, applyH } from '../engine/warp.js?v=447';
+import { drawCamView } from './camview.js?v=447';
+import { cageMesh, cageXY, cageFlat, cagePoint } from '../engine/warp.js?v=447';
 
 const INK = '#1E1C14', MAIN = '#E1DD60', PAPER = '#FFFEF7', PINK = '#F2A0B8';
 

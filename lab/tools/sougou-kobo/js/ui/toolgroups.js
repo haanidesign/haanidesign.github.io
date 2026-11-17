@@ -6,8 +6,9 @@
    下の「ぜんぶ ひらく」で、まえの ように ぜんぶ 出した ままにも できる。
    えらんだ ものは この 端末に おぼえて おく。
    たたむのは 左に たてに ならぶ とき だけ（CSS が そう して いる）。 */
-const KEY = 'sougou-kobo.toolgroup';
-let st = { open: 0, all: false };
+/* なかまの 数が 変わったので しまい場所も 新しく。12こ なら ぜんぶ 出しても ほぼ 入るので、はじめは ぜんぶ ひらく */
+const KEY = 'sougou-kobo.toolgroup2';
+let st = { open: 0, all: true };
 try{ st = Object.assign(st, JSON.parse(localStorage.getItem(KEY)) || {}); }catch(_){}
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(_){} };
 
