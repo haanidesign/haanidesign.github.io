@@ -1,30 +1,30 @@
 /* 起動と組み立て。 */
 
-import { initFavTools } from './ui/favtools.js?v=450';
-import { initToolGroups } from './ui/toolgroups.js?v=450';
-import { loadSavedFonts } from './moji/text.js?v=450';
-import { addAnimImageFile, mayAnimate } from './io/animimg.js?v=450';
-import './ui/uiscale.js?v=450';
-import { setJzRedraw } from './moji/jizura.js?v=450';
-import { setJzToast } from './moji/jzshim.js?v=450';
-import { duplicateLayers } from './engine/layer.js?v=450';
-import { createHoneUI } from './rig/honeui.js?v=450';
-import { isHone, newHoneLayer, setMouthSource } from './rig/hone.js?v=450';
-import { computeAll as computeAllH } from './engine/layer.js?v=450';
-import { createOverview } from './ui/overview.js?v=450';
-import { setMojiRedraw } from './moji/shim.js?v=450';
-import { BONE_KATA, kataStep } from './engine/bonekata.js?v=450';
-import { M } from './engine/math.js?v=450';
+import { initFavTools } from './ui/favtools.js?v=453';
+import { initToolGroups } from './ui/toolgroups.js?v=453';
+import { loadSavedFonts } from './moji/text.js?v=453';
+import { addAnimImageFile, mayAnimate } from './io/animimg.js?v=453';
+import './ui/uiscale.js?v=453';
+import { setJzRedraw } from './moji/jizura.js?v=453';
+import { setJzToast } from './moji/jzshim.js?v=453';
+import { duplicateLayers } from './engine/layer.js?v=453';
+import { createHoneUI } from './rig/honeui.js?v=453';
+import { isHone, newHoneLayer, setMouthSource } from './rig/hone.js?v=453';
+import { computeAll as computeAllH } from './engine/layer.js?v=453';
+import { createOverview } from './ui/overview.js?v=453';
+import { setMojiRedraw } from './moji/shim.js?v=453';
+import { BONE_KATA, kataStep } from './engine/bonekata.js?v=453';
+import { M } from './engine/math.js?v=453';
 import { S, newProject, onChange, onRestore, undo, redo, edit, resetUndo,
          beginEdit, commitEdit,
-         canUndo, canRedo, undoLabel, undoDepth, selected, frameAsset } from './state.js?v=450';
+         canUndo, canRedo, undoLabel, undoDepth, selected, frameAsset } from './state.js?v=453';
 import { groupInto, ungroup, isFolder, membersOf, newAudioLayer, setParent,
-         copyLayers, pasteLayers, removeLayers, computeAll } from './engine/layer.js?v=450';
-import { createStage, finishKata, setKataNotify, QUAL, quality, setQuality, qualName, nextQuality } from './ui/stage.js?v=450';
-import { createRenderer } from './render/renderer.js?v=450';
-import { createTimeline } from './ui/timeline.js?v=450';
-import { fmtTime, setPin } from './engine/anim.js?v=450';
-import { toMasks, newMask, maskAnimated, resamplePoly, setMaskKeys } from './engine/mask.js?v=450';
+         copyLayers, pasteLayers, removeLayers, computeAll } from './engine/layer.js?v=453';
+import { createStage, finishKata, setKataNotify, QUAL, quality, setQuality, qualName, nextQuality } from './ui/stage.js?v=453';
+import { createRenderer } from './render/renderer.js?v=453';
+import { createTimeline } from './ui/timeline.js?v=453';
+import { fmtTime, setPin } from './engine/anim.js?v=453';
+import { toMasks, newMask, maskAnimated, resamplePoly, setMaskKeys } from './engine/mask.js?v=453';
 import { createSheet, setDockHook, setFileOpener, buildLayerSheet, buildMotionSheet, buildTextSheet,
          buildEnterSheet, buildTraceSheet, buildBeatSheet, buildCamSheet,
          buildFinishSheet,
@@ -35,32 +35,34 @@ import { createSheet, setDockHook, setFileOpener, buildLayerSheet, buildMotionSh
          setNotifier, buildPathSheet, buildPaintSheet, setPainter,
          setEaseAsker, colorPick, buildFlipSheet, buildSwaySheet, buildCharaSheet, buildShigusaSheet, buildPartsSheet, buildUtaSheet, buildMojiSheet, buildHayasaSheet, buildShiageSheet, buildTsunagiSheet, buildHoneMotionSheet, buildHoneFaceSheet, buildSozaiSheet, buildDanSheet, buildFudaSheet, buildSabunSheet, setSpanner,
          setTrainer, setPathReopener, setCamOpener, setLayerOpener, setMasker, setAudioSync,
-         setWarper } from './ui/sheet.js?v=450';
+         setWarper } from './ui/sheet.js?v=453';
 
-import { showNewDoc } from './ui/newdoc.js?v=450';
-import { addImageFiles, addFramesToLayer, replaceLayerImages, loadImage } from './io/image.js?v=450';
-import { fitToCanvas, isBg } from './io/bg.js?v=450';
-import * as Audio from './io/audio.js?v=450';
-import { isTalk, blipTimes } from './engine/talk.js?v=450';
+import { showNewDoc } from './ui/newdoc.js?v=453';
+import { addImageFiles, addFramesToLayer, replaceLayerImages, loadImage } from './io/image.js?v=453';
+import { fitToCanvas, isBg } from './io/bg.js?v=453';
+import * as Audio from './io/audio.js?v=453';
+import { isTalk, blipTimes } from './engine/talk.js?v=453';
 import { autoSaver, listDocs, loadDoc, deleteDoc, copyDoc, migrateOld,
-         newId, whenText, MAX_DOCS } from './io/store.js?v=450';
-import { importPsd } from './io/psd.js?v=450';
-import { buildEffectSheet } from './io/effect.js?v=450';
-import { readHandoff, handoffProject, appendHandoff, doneHandoff, sendToDouga } from './io/handoff.js?v=450';
-import { autoRig, rigReport, rigRootOf } from './io/rig.js?v=450';
-import { makeSabun } from './io/sabun.js?v=450';
+         newId, whenText, MAX_DOCS } from './io/store.js?v=453';
+import { importPsd } from './io/psd.js?v=453';
+import { buildEffectSheet } from './io/effect.js?v=453';
+import { readHandoff, handoffProject, appendHandoff, doneHandoff, sendToDouga } from './io/handoff.js?v=453';
+import { autoRig, rigReport, rigRootOf } from './io/rig.js?v=453';
+import { makeSabun } from './io/sabun.js?v=453';
+import { initSakuhin, markClean as skClean, markNew as skNew } from './ui/sakuhin.js?v=453';
+import { plain as plainProj, bumpChange } from './state.js?v=453';
 import { setTsunagiOpeners, audioRows, buildBgSheet as buildBgSheet2, buildLinesSheet, buildSerifuSheet,
-         heading as tHead, button as tBtn, btnRow as tRow } from './ui/sheet.js?v=450';
-import { buildKoeSheet, buildMotteSheet, setTsunagiHooks, resetTsunagi } from './ui/tsunagi.js?v=450';
-import { addVideoFile, isVideoFile, VIDEO_MAX_SEC } from './io/video.js?v=450';
-import { splitTextChars } from './io/text.js?v=450';
-import { exportAE } from './io/ae.js?v=450';
+         heading as tHead, button as tBtn, btnRow as tRow } from './ui/sheet.js?v=453';
+import { buildKoeSheet, buildMotteSheet, setTsunagiHooks, resetTsunagi } from './ui/tsunagi.js?v=453';
+import { addVideoFile, isVideoFile, VIDEO_MAX_SEC } from './io/video.js?v=453';
+import { splitTextChars } from './io/text.js?v=453';
+import { exportAE } from './io/ae.js?v=453';
 import { exportVideo, exportGif, exportAlphaWebm, exportApng, saveVideo, canShareFile,
-         canUseWebCodecs } from './io/export.js?v=450';
-import { pathKeys, pathLength } from './engine/path.js?v=450';
-import { paintDirty } from './engine/paint.js?v=450';
+         canUseWebCodecs } from './io/export.js?v=453';
+import { pathKeys, pathLength } from './engine/path.js?v=453';
+import { paintDirty } from './engine/paint.js?v=453';
 import { newCage, resetCage, cageFlat, cageKeys, cageHasKeys,
-         clearCageKeys, clearLock, hasLock } from './engine/warp.js?v=450';
+         clearCageKeys, clearLock, hasLock } from './engine/warp.js?v=453';
 
 const $ = (s) => document.querySelector(s);
 
@@ -1423,6 +1425,7 @@ $('#setting').addEventListener('click', openDocSheet);
    音は 1つしか 持たない ので 行も 1つ。いちばん 下に 置く
    （絵には 出ないので ならび順は 見た目に ひびかない）。 */
 function syncAudioLayer(){
+  bumpChange();                 // 音の 入れかえも「未保存（●）」に する
   const has = Audio.hasAudio();
   const rows = S.proj.layers.filter(l => l.kind === 'audio');
   if(has && !rows.length){
@@ -1977,6 +1980,7 @@ function startNew(resume){
     refresh();
     guardBack();
     saver.now();                        // ばんごうを すぐ おさえておく
+    skClean();                          // まっさらな 新しい 作品（まだ 何も ないので ● は 出さない）
     toast('左の「絵・動画」から 絵を 読みこもう');
   }, resume);
 }
@@ -2009,6 +2013,8 @@ async function openDoc(id){
     refresh();
     guardBack();
     toast('「' + (S.proj.name || 'むだい') + '」を ひらきました');
+    /* PC に 保存ずみの 作品なら ● なし。まだ 一度も 保存して いなければ ● */
+    if(S.proj.saveId) skClean(); else skNew();
   }catch(err){
     toast(err.message || 'ひらけませんでした');
     boot();
@@ -2016,6 +2022,48 @@ async function openDoc(id){
     busy(false);
   }
 }
+
+/* PC に 保存した 作品を ひらく（作品一覧から）。
+   端末の じどう保存は「s_ + PC の ばんごう」の 枠に しまう（同じ 作品を 何度 開いても 1つ） */
+async function openFromServer(proj, audio, docId){
+  busy(true, '作品を ひらいています…');
+  try{
+    S.proj = proj;
+    S.docId = docId;
+    resetUndo(); resetTsunagi();        // 前の 作品へ もどらない ように
+    Audio.stop();
+    if(audio && audio.bytes){
+      try{ await Audio.loadAudio(audio.bytes, audio.name); }catch(_){ Audio.clearAudio(); }
+    } else Audio.clearAudio();
+    S.imgs = {};
+    for(const a of Object.values(proj.assets || {})){
+      try{ if(a.src) S.imgs[a.id] = await loadImage(a.src); }catch(_){}
+    }
+    syncAudioLayer();
+    S.sel = null;
+    S.time = 0;
+    S.ready = true;
+    $('#newdoc').style.display = 'none';
+    sheet.close();
+    stage.resize();
+    stage.fit();
+    refresh();
+    guardBack();
+    saver.now();
+    toast('「' + (proj.name || 'むだい') + '」を ひらきました');
+  }finally{
+    busy(false);
+  }
+}
+initSakuhin({
+  toast, busy: (on, m) => busy(on, m),
+  plain: plainProj,
+  getAudio: () => (Audio.A.bytes ? { name: Audio.A.name, bytes: Audio.A.bytes } : null),
+  thumb: () => makeThumb(),
+  afterSave: () => saver.now(),
+  openProject: openFromServer,
+  startNew: () => { S.playing = false; stopSound(); sheet.close(); S.ready = false; startNew(); }
+});
 
 /* ファイルから 読みこんだ 作品を ひらく。
    もとの 作品は そのまま のこして、あたらしい 1つ として 入れる。 */

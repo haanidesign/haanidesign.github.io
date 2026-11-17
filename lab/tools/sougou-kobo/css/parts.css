@@ -1202,3 +1202,54 @@ input[type=range].coarse{
   background:var(--ink) !important; color:var(--main) !important;
   font-size:.8rem; font-weight:800; padding:.2rem .8rem; min-height:36px; border-radius:999px;
 }
+
+/* ---------- 作品の 保存（js/ui/sakuhin.js）---------- */
+#skBar{ display:flex; align-items:center; gap:.3rem; flex:0 1 auto; min-width:0; }
+#skBar .sk-name{ display:flex; align-items:center; gap:.2rem; min-width:3rem; max-width:12rem; flex:0 1 auto;
+  font-weight:800; font-size:1rem; padding:0 .3rem 0 .1rem; }
+#skName{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#skBar .sk-dot{ color:var(--ink); font-size:.75rem; line-height:1; }
+#skBar .sk-dot[hidden]{ display:none; }
+#top #skBar button{ padding:.15rem .75rem; font-weight:700; white-space:nowrap; }
+#top #skBar .sk-save{ background:var(--ink) !important; color:var(--main) !important; }
+/* 保存の ボタンが 入る ときは、左上の「総合工房」の かわりに 作品の 名前と ● を 出す
+   （作品えらびは「作品一覧」と「新規」が 引きつぐ）。
+   大きさ・画質の 札は ⚙ 設定の 中にも あるので、せまい ときは 引っこめる */
+body.has-sk #top #home{ display:none; }
+#top{ min-width:0; }
+#top .spacer{ min-width:.3rem; }
+@media (max-width:1240px){ body.has-sk #top #docSize{ display:none; } }
+body.has-sk.docked #top #docSize, body.has-sk.docked #top #qBtn{ display:none; }
+@media (max-width:1000px){ body.has-sk #top #qBtn{ display:none; } #top #skBar .sk-name{ max-width:8rem; } }
+@media (max-width:820px){ #top #skSaveAs{ display:none; } }
+
+.sk-back{ position:fixed; inset:0; z-index:80; background:rgba(30,28,20,.42);
+  display:flex; align-items:center; justify-content:center; padding:16px; }
+.sk-box{ background:var(--cream); border-radius:20px; width:min(900px,100%); max-height:88vh;
+  display:flex; flex-direction:column; overflow:hidden; color:var(--ink); }
+.sk-box.sk-small{ width:min(480px,100%); }
+.sk-head{ display:flex; align-items:center; gap:.6rem; padding:1rem 1.2rem .8rem; border-bottom:1.5px solid var(--ink); }
+.sk-head h2{ margin:0; flex:1; font-size:1.25rem; font-weight:800; letter-spacing:-.01em; }
+.sk-close{ width:40px; height:40px; min-height:40px; border-radius:999px; padding:0; font-size:1rem; background:var(--paper); border:1px solid rgba(30,28,20,.18); }
+.sk-body{ padding:1rem 1.2rem 1.3rem; overflow:auto; }
+.sk-text{ margin:0 0 .9rem; font-size:1rem; line-height:1.8; color:#4F4A3B; }
+.sk-input{ width:100%; box-sizing:border-box; font:inherit; font-size:1.1rem; padding:.7rem .9rem; min-height:48px;
+  border:1.5px solid var(--ink); border-radius:12px; background:var(--paper); color:var(--ink); }
+.sk-input:focus{ outline:none; background:var(--main-soft); }
+.sk-row{ display:flex; gap:.5rem; justify-content:flex-end; flex-wrap:wrap; margin-top:1rem; }
+.sk-btn{ min-height:46px; padding:.5rem 1.2rem; border-radius:999px; font:inherit; font-weight:700; font-size:1rem;
+  background:var(--paper); color:var(--ink); border:1px solid rgba(30,28,20,.22); cursor:pointer; }
+.sk-btn.sk-y{ background:var(--main); border-color:var(--ink); }
+.sk-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:.9rem; }
+.sk-card{ position:relative; }
+.sk-open{ display:flex; flex-direction:column; align-items:stretch; width:100%; padding:0; text-align:left;
+  background:var(--paper); border:1px solid rgba(30,28,20,.16); border-radius:16px; overflow:hidden; cursor:pointer; font:inherit; color:inherit; }
+.sk-open:hover{ background:#fff; }
+.sk-card.now .sk-open{ border:2px solid var(--ink); }
+.sk-open img, .sk-open .sk-none{ display:flex; align-items:center; justify-content:center; width:100%; aspect-ratio:4/3;
+  object-fit:contain; background:var(--main-soft); color:#4F4A3B; font-size:.9rem; }
+.sk-open b{ display:block; padding:.6rem .8rem .1rem; font-size:1rem; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sk-open small{ display:block; padding:0 .8rem .7rem; font-size:.82rem; color:#5c5843; font-variant-numeric:tabular-nums; }
+.sk-x{ position:absolute; top:8px; right:8px; width:40px; height:40px; min-height:40px; padding:0; border-radius:999px;
+  background:var(--paper); border:1px solid rgba(30,28,20,.22); font-size:.95rem; font-weight:800; }
+.sk-x:hover{ background:var(--pink, #F2A0B8); }
