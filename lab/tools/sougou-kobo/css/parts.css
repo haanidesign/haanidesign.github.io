@@ -1133,3 +1133,23 @@ input[type=range].coarse{
 #honemode .honejoints{ flex-wrap:nowrap; }
 #honemode > *{ min-width:0; max-width:100%; }
 #honemode .honetabs{ flex-wrap:wrap; }
+
+/* ---------- 🗣 こえ・📥 もってくる（PC と つなぐ） ---------- */
+#sheet .koetext{
+  display:block; width:100%; box-sizing:border-box; min-height:5.2rem; resize:vertical;
+  font:inherit; font-size:1rem; line-height:1.7; color:var(--ink);
+  background:var(--cream); border:1.5px solid var(--ink); border-radius:12px;
+  padding:.55rem .7rem; margin:.4rem 0;
+}
+#sheet .koeplay{ display:block; width:100%; margin:.5rem 0 .2rem; }
+#sheet .koeplay[hidden]{ display:none; }
+#sheet .koespeed{ flex:1; min-width:0; align-items:center; padding-top:0; }
+#sheet .koespeed .val{ flex:0 0 3.6rem; text-align:center; font-weight:800; }
+#sheet .field select, #sheet .field input[type=text]{ min-width:0; flex:1; font:inherit; font-size:1rem; min-height:40px; }
+.mottecell{ position:relative; display:flex; }
+.mottecell .sozaiitem{ flex:1; min-width:0; }
+.mottepic{ width:96px; height:72px; object-fit:contain; background:var(--cream); border-radius:6px;
+  display:flex; align-items:center; justify-content:center; font-style:normal; font-size:1.9rem; }
+.mottesize{ font-size:.7rem !important; color:#5c5843; }
+.mottedel{ position:absolute; top:-4px; right:-4px; width:36px; height:36px; min-height:36px; padding:0;
+  border-radius:50%; font-size:.9rem; line-height:1; background:var(--cream); }
