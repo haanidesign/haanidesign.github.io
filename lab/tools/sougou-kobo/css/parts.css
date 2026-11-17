@@ -1196,3 +1196,9 @@ input[type=range].coarse{
     background:transparent; border:0; border-top:1.5px solid var(--ink); border-radius:0; box-shadow:none;
   }
 }
+
+/* 新しい 版が 出た しるし（js/main.js）。ふだんは うすい 版ばんごうを、目立つ ピルに */
+#top #ver.newver{
+  background:var(--ink) !important; color:var(--main) !important;
+  font-size:.8rem; font-weight:800; padding:.2rem .8rem; min-height:36px; border-radius:999px;
+}
