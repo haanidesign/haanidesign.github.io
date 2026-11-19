@@ -13,10 +13,10 @@
    線だけの 絵なので、ほとんどが すきま（透明）。
    PNGに すると とても 小さく なる ので、何まい 焼いても 軽い。 */
 
-import { S, addAsset } from '../state.js?v=453';
-import { newLayer } from '../engine/layer.js?v=453';
-import { loadImage } from './image.js?v=453';
-import { setPin } from '../engine/anim.js?v=453';
+import { S, addAsset } from '../state.js?v=454';
+import { newLayer } from '../engine/layer.js?v=454';
+import { loadImage } from './image.js?v=454';
+import { setPin } from '../engine/anim.js?v=454';
 
 /** はじめの 数字 */
 export function newLines(){
