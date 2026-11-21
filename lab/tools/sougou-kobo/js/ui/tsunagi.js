@@ -8,9 +8,9 @@
    どちらも PC の「総合工房」サーバー（はぁにランチャーから 起動）ごしに 動く。
    公開版（GitHub Pages）には その 口が 無いので、開き方の 説明だけ 出す。 */
 
-import { S, onChange } from '../state.js?v=454';
-import { heading, button, btnRow, field, holdSheet } from './sheet.js?v=454';
-import { A as AUD, hasAudio, mixIn, snapAudio, restoreAudio } from '../io/audio.js?v=454';
+import { S, onChange } from '../state.js?v=457';
+import { heading, button, btnRow, field, holdSheet } from './sheet.js?v=457';
+import { A as AUD, hasAudio, mixIn, snapAudio, restoreAudio, guessBpm, firstOnset } from '../io/audio.js?v=457';
 
 const NL = String.fromCharCode(10);
 const API = '/api/kobo';
@@ -76,6 +76,14 @@ async function putSound(bytes, name){
     S.proj.audio = S.proj.audio || { volume: 1, offset: 0 };
     S.proj.audio.name = AUD.name;
     S.proj.audio.duration = AUD.buf.duration;
+    /* はじめて 入れた 曲なら、はやさ（BPM）と 1拍目を さがす。
+       タイムラインに 小節の 番号と 拍の めもりが 出る（ふつうに 音を 読んだ ときと 同じ） */
+    if(!had && !(S.proj.beat && S.proj.beat.bpm)){
+      try{
+        const bpm = guessBpm();
+        if(bpm) S.proj.beat = { bpm, offset: +(off + firstOnset()).toFixed(3), snap: true };
+      }catch(_){}
+    }
     const end = off + AUD.buf.duration;
     if(end > S.proj.duration) S.proj.duration = Math.ceil(end);
     hooks.syncAudio();

@@ -1,17 +1,17 @@
 /* タイムライン。レイヤーが上から並び、右にキーフレームが置かれる。
    時間軸は全体（0〜長さ）を横幅にぴったり収める。指1本でどこでも触れる。 */
 
-import { isTalk, talkStart, talkEnd, talkOut } from '../engine/talk.js?v=454';
-import { S, onChange, edit, beginEdit, commitEdit, frameAsset } from '../state.js?v=454';
+import { isTalk, talkStart, talkEnd, talkOut } from '../engine/talk.js?v=457';
+import { S, onChange, edit, beginEdit, commitEdit, frameAsset } from '../state.js?v=457';
 import { isFolder, treeRows, membersOf, removeLayers, willRemove, isDescendant,
-         nearestFolder, setParent } from '../engine/layer.js?v=454';
+         nearestFolder, setParent } from '../engine/layer.js?v=457';
 import { CHANNELS, STEP_CHANNELS, ALL_CHANNELS, pinTimes, hasPins, setPin, removePin, movePin, movePinRipple,
          scaleRange,
          setCurveAt, isHoldAt, easeAt, easeShapeAt, channelValue, framePinTimes, valuesAt,
-         pinChX, pinChY, channelsOf, fmtTime } from '../engine/anim.js?v=454';
-import { isPano, PANO_CHANNELS } from '../engine/pano.js?v=454';
-import { isCam, is3D, camOf, CAM_CHANNELS } from '../engine/camera.js?v=454';
-import { A as AUD, hasAudio, speechSpans } from '../io/audio.js?v=454';
+         pinChX, pinChY, channelsOf, fmtTime } from '../engine/anim.js?v=457';
+import { isPano, PANO_CHANNELS } from '../engine/pano.js?v=457';
+import { isCam, is3D, camOf, CAM_CHANNELS } from '../engine/camera.js?v=457';
+import { A as AUD, hasAudio, speechSpans } from '../io/audio.js?v=457';
 
 const HIT = 14;   // キーフレームをつかめる範囲（px）
 
@@ -126,6 +126,7 @@ export function createTimeline(root, opts = {}){
   function build(){
     // 再生バー
     root.querySelector('#tnow').textContent = S.time.toFixed(1);
+    showBeatPos();
     /* 指で 行を おさえて いる あいだは 行を 作りなおさない。
        作りなおすと タブレットでは 指の うごきが そこで 切れて しまう */
     if(S._tlHold){ updatePlayhead(); return; }
@@ -165,7 +166,11 @@ export function createTimeline(root, opts = {}){
       return;
     }
 
-    treeRows(S.proj).forEach(r => rows.appendChild(buildRow(r.layer, r.depth)));
+    /* 🔊 音の 行は いちばん 上に 出して、下へ スクロール しても 見える ように する
+       （参考: 曲の 波形が いつも 上に あると、どこで 何を 出すか 合わせやすい） */
+    const tr = treeRows(S.proj);
+    const au = tr.filter(r => r.layer.kind === 'audio'), rest = tr.filter(r => r.layer.kind !== 'audio');
+    [...au, ...rest].forEach(r => rows.appendChild(buildRow(r.layer, r.depth)));
     rows.appendChild(buildPlayhead());
 
     // 行が へって 短くなっていることもあるので、はみ出さない所まで もどす
@@ -248,13 +253,33 @@ export function createTimeline(root, opts = {}){
           const x = t2x(t);
           if(x < -4 || x > w + 4) continue;
           const m = document.createElement('div');
-          m.className = 'btick' + (((i % 4) + 4) % 4 === 0 ? ' bar' : '');
+          const head = ((i % 4) + 4) % 4 === 0;
+          m.className = 'btick' + (head ? ' bar' : '');
           m.style.left = x + 'px';
           ruler.appendChild(m);
+
         }
       }
     }
 
+    /* 小節の 番号（1 から）。拍の 線が こまかすぎて 出ない ときも、間引いて 出す */
+    let hasBar = false;
+    if(bt){
+      const barLen = 4 * 60 / bt.bpm, off = bt.offset || 0;
+      const barPx = barLen * pxPerSec;
+      const every = barPx > 34 ? 1 : barPx > 17 ? 2 : barPx > 8 ? 4 : barPx > 4 ? 8 : 16;
+      for(let k = 0; off + k * barLen <= dur + 1e-6; k += every){
+        const x = t2x(off + k * barLen);
+        if(x < -20 || x > w + 4) continue;
+        const n = document.createElement('span');
+        n.className = 'rbar';
+        n.textContent = String(k + 1);
+        n.style.left = x + 'px';
+        ruler.appendChild(n);
+        hasBar = true;
+      }
+    }
+    ruler.classList.toggle('hasbar', hasBar);
     for(let t = 0; t <= dur + 1e-6; t += tickGap){
       const x = t2x(t);
       if(x < -4 || x > w + 4) continue;
@@ -313,7 +338,7 @@ export function createTimeline(root, opts = {}){
     const folder = isFolder(l);
     const row = document.createElement('div');
     row.className = 'trow' + (l.id === S.sel ? ' sel' : '') + (l.visible ? '' : ' off')
-      + (folder ? ' folder' : '') + (l.locked ? ' locked' : '');
+      + (folder ? ' folder' : '') + (l.locked ? ' locked' : '') + (l.kind === 'audio' ? ' audiorow' : '');
     row.dataset.id = l.id;
 
     /* --- 左：レイヤー --- */
@@ -565,6 +590,7 @@ export function createTimeline(root, opts = {}){
         g.fillRect(x, (cvh - h) / 2, 1, h);
       }
       track.appendChild(wv);
+      attachWaveDrag(wv, track);
     }
 
     /* ループの帯。
@@ -745,6 +771,21 @@ export function createTimeline(root, opts = {}){
     return row;
   }
 
+  /* いまの 位置を ♪小節:拍 と コマ番号で（参考: 曲に 合わせて 作る ときに 数えやすい） */
+  function showBeatPos(){
+    const el = root.querySelector('#tbeat');
+    if(!el) return;
+    const fps = S.proj.fps || 30;
+    const f = 'f' + Math.round(S.time * fps);
+    const b = beatOf();
+    if(!b){ el.textContent = f; return; }
+    const bl = 60 / b.bpm;
+    const k = (S.time - (b.offset || 0)) / bl;
+    if(k < 0){ el.textContent = '♪0 ' + f; return; }
+    const bar = Math.floor(k / 4) + 1, beat = Math.floor(k % 4) + 1;
+    el.textContent = '♪' + bar + ':' + beat + ' ' + f;
+  }
+
   function buildPlayhead(){
     const ph = document.createElement('div');
     ph.className = 'playhead';
@@ -754,6 +795,7 @@ export function createTimeline(root, opts = {}){
   }
 
   function updatePlayhead(ph){
+    if(!ph) showBeatPos();
     ph = ph || root.querySelector('#playhead');
     if(!ph) return;
     const track = rows.querySelector('.track');
@@ -763,6 +805,63 @@ export function createTimeline(root, opts = {}){
     ph.style.height = Math.max(rows.scrollHeight, rows.clientHeight) + 'px';
     // レイヤー名の欄の幅は中身で変わるので、実際のトラック位置から出す
     ph.style.left = (track.offsetLeft + t2x(S.time)) + 'px';
+  }
+
+  /* 波形を 引っぱって 音を 置く 場所を ずらす（参考: 音声を 好きな 所に 置ける）。
+     さわって すぐ 横に 動かすと 時間が 動く（いつもどおり）。
+     長おし（0.4秒）で つかんで から 横に 動かすと 音が ずれる */
+  function attachWaveDrag(wv, track){
+    wv.style.touchAction = 'pan-y';
+    wv.addEventListener('pointerdown', (e) => {
+      const rect = track.getBoundingClientRect();
+      const x0 = e.clientX;
+      S.proj.audio = S.proj.audio || { volume: 1, offset: 0 };
+      const off0 = S.proj.audio.offset || 0;
+      let grab = false, scrub = false, moved = false;
+      S._tlHold = true;
+      const lp = setTimeout(() => {
+        if(scrub) return;
+        grab = true;
+        beginEdit('音の 位置を ずらす');
+        wv.classList.add('grab');
+        toast('音を つかみました。よこに 動かすと ずれます');
+        if(navigator.vibrate) navigator.vibrate(15);
+      }, 400);
+      const move = (ev) => {
+        if(!grab){
+          if(!scrub && Math.abs(ev.clientX - x0) < 12) return;
+          scrub = true; clearTimeout(lp);
+          S.time = snap(x2t(ev.clientX - rect.left)); S.playing = false;
+          onChange();
+          return;
+        }
+        moved = true;
+        const dt = snap(x2t(ev.clientX - rect.left)) - snap(x2t(x0 - rect.left));
+        const off = Math.max(0, +(off0 + dt).toFixed(3));
+        S.proj.audio.offset = off;
+        wv.style.transform = 'translateX(' + (t2x(off) - t2x(off0)).toFixed(1) + 'px)';
+        const tl = root.querySelector('#tnow');
+        if(tl) tl.textContent = '音 ' + off.toFixed(2) + '秒〜';
+      };
+      const up = () => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', up);
+        clearTimeout(lp);
+        S._tlHold = false;
+        wv.classList.remove('grab');
+        if(grab){
+          commitEdit();
+          if(moved) toast('音を ' + (S.proj.audio.offset || 0).toFixed(2) + '秒 から 鳴らします');
+        } else if(!scrub){
+          S.time = snap(x2t(x0 - rect.left)); S.playing = false;
+        }
+        onChange();
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+    });
   }
 
   /* ---------- キーフレームの操作バー ---------- */
@@ -1233,6 +1332,11 @@ export function createTimeline(root, opts = {}){
     const hl = document.createElement('div'); hl.className = 'lbar-h L';
     const hr = document.createElement('div'); hr.className = 'lbar-h R';
     const lab = document.createElement('div'); lab.className = 'lbar-lab';
+    /* 帯に 名前（参考: 帯に 名前が ある と、行を さがさなくても 何か 分かる） */
+    lab.textContent = l.name || '';
+    const kindCls = (l.kind === 'text' || l.kind === 'moji' || l.kind === 'talk' || l.telop || l.michi || l.jz) ? 'k-moji'
+      : (l.video ? 'k-video' : (l.fx || l.effect || l.ugoku || l.lines) ? 'k-fx' : (l.bg || l.room || l.pano) ? 'k-bg' : '');
+    if(kindCls) bar.classList.add(kindCls);
     bar.append(hl, hr, lab);
     bar.addEventListener('contextmenu', (e) => e.preventDefault());
     bar.addEventListener('pointerdown', (e) => {

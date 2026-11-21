@@ -1253,3 +1253,21 @@ body.has-sk.docked #top #docSize, body.has-sk.docked #top #qBtn{ display:none; }
 .sk-x{ position:absolute; top:8px; right:8px; width:40px; height:40px; min-height:40px; padding:0; border-radius:999px;
   background:var(--paper); border:1px solid rgba(30,28,20,.22); font-size:.95rem; font-weight:800; }
 .sk-x:hover{ background:var(--pink, #F2A0B8); }
+
+/* ---------- タイムラインを 見やすく（参考動画から）---------- */
+/* 小節の 番号。拍が ある ときは 秒の 数字を 下に 小さく */
+#ruler .rbar{ position:absolute; top:0; transform:translateX(3px); font-size:.68rem; font-weight:800;
+  color:var(--ink); font-variant-numeric:tabular-nums; pointer-events:none; line-height:1.1; }
+#ruler.hasbar .rlab{ top:auto; bottom:1px; font-size:.5rem; opacity:.75; transform:translateX(3px); }
+/* いまの 位置 ♪小節:拍・コマ */
+#playbar .tbeat{ font-size:.8rem; color:#4F4A3B; margin-left:.4rem; font-variant-numeric:tabular-nums; white-space:nowrap; }
+/* 🔊 音の 行は いちばん 上に はりつく */
+#tracks .trow.audiorow{ position:sticky; top:0; z-index:4; background:var(--paper); }
+.track .wave{ cursor:grab; }
+.track .wave.grab{ outline:2px solid var(--ink); border-radius:4px; background:rgba(225,221,96,.35); }
+/* 帯の 名前と 種類の 色 */
+.lbar .lbar-lab{ max-width:calc(100% - 30px); overflow:hidden; text-overflow:ellipsis; font-size:.72rem; }
+.lbar.k-moji{ background:#F7D3E0; }
+.lbar.k-video{ background:#E1DD60; }
+.lbar.k-fx{ background:#CDEBD9; }
+.lbar.k-bg{ background:#D6E9F5; }
