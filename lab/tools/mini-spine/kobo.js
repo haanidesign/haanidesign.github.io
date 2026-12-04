@@ -2395,7 +2395,7 @@ $('#btnRec').title = 'いまの アニメを 動画で 保存（キャンバス�
 /* ================= ボタンを 足す ================= */
 (() => {
   const exp = el('button', 'btn btn-sm btn-y', '📤 書き出し'); exp.id = 'btnExport';
-  exp.onclick = openExport;
+  exp.onclick = () => openExport();   // あとから 足した 書き出し（GIF など）も 出る ように、押した ときに 呼ぶ
   const nw = el('button', 'btn btn-sm', '🆕 新しく'); nw.id = 'btnNew';
   nw.onclick = newDoc;
   const acts = $('.tb-actions');
