@@ -82,7 +82,7 @@ openExport = function(){
 
 /* ---------- 送り先: 新しい 作品 か、工房に ある 作品の うしろ ----------
    べつの 作品で つくった 動きも、おなじ 工房の 作品に つぎつぎ 足せる。 */
-const SEND_TO = { kobo: '', douga: '' };
+const SEND_TO = { kobo: '', douga: '', sougou: '' };
 
 /** 工房の 作品の ならび（読むだけ。なければ 空） */
 async function koboDocs(dbName){
@@ -109,13 +109,13 @@ async function koboDocs(dbName){
 
 const _handoffPutB = handoffPut;
 handoffPut = function(key, val){
-  const to = key === 'mini-spine' ? SEND_TO.kobo : SEND_TO.douga;
+  const to = key === 'mini-spine' ? SEND_TO[SEND_KIND === 'sougou' ? 'sougou' : 'kobo'] : SEND_TO.douga;
   if(to) val = Object.assign({}, val, { appendTo: to });
   return _handoffPutB(key, val);
 };
 
 async function sendToRow(){
-  const [ak, dk] = await Promise.all([koboDocs('anime-kobo'), koboDocs('douga-kobo')]);
+  const [ak, dk, sk] = await Promise.all([koboDocs('anime-kobo'), koboDocs('douga-kobo'), koboDocs('sougou-kobo')]);
   const box = el('div', 'send-to');
   box.appendChild(el('div', 'title', '送り先'));
   const sel = (label, list, k) => {
@@ -134,6 +134,7 @@ async function sendToRow(){
     row.appendChild(s); box.appendChild(row);
   };
   sel('🎬 アニメ工房', ak, 'kobo');
+  sel('🧩 総合工房', sk, 'sougou');
   sel('📼 動画工房', dk, 'douga');
   return box;
 }

@@ -922,14 +922,18 @@ function busy(msg){
 }
 const nextPaint = () => new Promise(r => setTimeout(r, 40));   // 字を 出してから 重い 作業に 入る
 
-async function sendToKobo(){
+/** 送り先: 'kobo'＝アニメ工房、'sougou'＝総合工房（どちらも 同じ 置き場 haani-handoff を 読む） */
+let SEND_KIND = 'kobo';
+async function sendToKobo(dest){
   if(!S.proj.slots.length) return setStatus('絵が ありません');
+  const toSougou = dest === 'sougou';
+  SEND_KIND = toSougou ? 'sougou' : 'kobo';
   sheet.hide();
   busy('こまを つくっています…');
   await nextPaint();
   try{
     const r = renderFrames(12, 1080);
-    busy('アニメ工房へ 送っています…');
+    busy((toSougou ? '総合工房' : 'アニメ工房') + 'へ 送っています…');
     await nextPaint();
     await handoffPut('mini-spine', {
       at: Date.now(),
@@ -938,7 +942,7 @@ async function sendToKobo(){
       frames: r.frames.map(c => c.toDataURL('image/png'))
     });
     await saveNow();
-    location.href = '../anime-kobo/?from=mini-spine';
+    location.href = toSougou ? '../sougou-kobo/?from=mini-spine' : '../anime-kobo/?from=mini-spine';
   }catch(err){
     busy('');
     alert('送れませんでした: ' + (err && err.message || err));
@@ -1086,6 +1090,7 @@ function openExport(){
       g.appendChild(b);
     };
     big('🎬', 'アニメ工房へ 送る', 'こま（12まい/秒）の レイヤーに なって ひらきます。文字や 背景を 足して 仕上げる 用。', sendToKobo);
+    big('🧩', '総合工房へ 送る', 'こまの レイヤーに なって ひらきます。文字・音・カメラ・エフェクトを 足して 動画に する 用。', () => sendToKobo('sougou'));
     big('📼', '動画工房へ 送る', 'すける アニメPNG に して ひらきます（背景は 動画工房で 下に しける）。音楽や ほかの 動画と つなぐ 用。', sendToDouga);
     big('🎞', '動画で 保存（背景あり）', 'mp4 か webm。くり返しの 回数は 下で えらべます。', () => saveVideo(true));
     big('🫥', 'アニメPNG で 保存（すける）', '背景なしで ずっと くり返す 動く 画像。ふちも きれいに すける。重ねて 使う 用。', saveApng);
