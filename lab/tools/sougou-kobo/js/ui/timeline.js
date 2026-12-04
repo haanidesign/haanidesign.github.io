@@ -1,17 +1,17 @@
 /* タイムライン。レイヤーが上から並び、右にキーフレームが置かれる。
    時間軸は全体（0〜長さ）を横幅にぴったり収める。指1本でどこでも触れる。 */
 
-import { isTalk, talkStart, talkEnd, talkOut } from '../engine/talk.js?v=436';
-import { S, onChange, edit, beginEdit, commitEdit, frameAsset } from '../state.js?v=436';
+import { isTalk, talkStart, talkEnd, talkOut } from '../engine/talk.js?v=437';
+import { S, onChange, edit, beginEdit, commitEdit, frameAsset } from '../state.js?v=437';
 import { isFolder, treeRows, membersOf, removeLayers, willRemove, isDescendant,
-         nearestFolder, setParent } from '../engine/layer.js?v=436';
+         nearestFolder, setParent } from '../engine/layer.js?v=437';
 import { CHANNELS, STEP_CHANNELS, ALL_CHANNELS, pinTimes, hasPins, setPin, removePin, movePin, movePinRipple,
          scaleRange,
          setCurveAt, isHoldAt, easeAt, easeShapeAt, channelValue, framePinTimes, valuesAt,
-         pinChX, pinChY, channelsOf, fmtTime } from '../engine/anim.js?v=436';
-import { isPano, PANO_CHANNELS } from '../engine/pano.js?v=436';
-import { isCam, is3D, camOf, CAM_CHANNELS } from '../engine/camera.js?v=436';
-import { A as AUD, hasAudio, speechSpans } from '../io/audio.js?v=436';
+         pinChX, pinChY, channelsOf, fmtTime } from '../engine/anim.js?v=437';
+import { isPano, PANO_CHANNELS } from '../engine/pano.js?v=437';
+import { isCam, is3D, camOf, CAM_CHANNELS } from '../engine/camera.js?v=437';
+import { A as AUD, hasAudio, speechSpans } from '../io/audio.js?v=437';
 
 const HIT = 14;   // キーフレームをつかめる範囲（px）
 
@@ -966,6 +966,22 @@ export function createTimeline(root, opts = {}){
       let longT = setTimeout(() => {
         longT = null;
         if(moved) return;
+        /* 動画・コマの レイヤーは コマの しるしが 帯を ぜんぶ おおって いて、
+           帯を 長おし できない（＝ レイヤーを まるごと 持ち上げられない）。
+           コマの しるしを 長おし したら、レイヤーの 帯の 長おしと 同じに する。
+           1コマだけ 動かしたい ときは、長おし せずに すぐ 引っぱる */
+        const bar = btn.classList.contains('frame') && trackEl && trackEl.querySelector('.lbar');
+        if(bar){
+          window.removeEventListener('pointermove', move);
+          window.removeEventListener('pointerup', end);
+          window.removeEventListener('pointercancel', end);
+          try{ btn.releasePointerCapture(pid); }catch(_){}
+          const ev = new PointerEvent('pointerdown', { clientX: startX, clientY: e.clientY, pointerId: pid,
+            pointerType: e.pointerType, isPrimary: true, bubbles: true, cancelable: true });
+          ev._liftNow = true;
+          bar.dispatchEvent(ev);
+          return;
+        }
         lifted = true;
         moved = true;
         beginEdit('キーフレームを もちあげる');
@@ -1253,13 +1269,15 @@ export function createTimeline(root, opts = {}){
          すぐ 引っぱった ときは 今までどおり 時間（再生位置）が 動く だけ。
          うっかり さわって レイヤーが ずれない ように。はしの つまみは すぐ 動く */
       let lifted = mode !== 'M', scrub = false;
-      const lp = mode === 'M' ? setTimeout(() => {
+      const liftNow = () => {
         if(scrub) return;
         lifted = true;
         bar.classList.add('drag');
         lab.textContent = '⏱ よこに 引っぱる';
         if(navigator.vibrate) navigator.vibrate(15);
-      }, 400) : 0;
+      };
+      // コマの しるしを 長おし した ときは、もう 長おし ずみ なので すぐ 持ち上げる
+      const lp = mode !== 'M' ? 0 : e._liftNow ? (liftNow(), 0) : setTimeout(liftNow, 400);
       const move = (ev) => {
         if(!lifted){
           if(!scrub && Math.abs(ev.clientX - x0) < 12) return;
