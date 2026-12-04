@@ -5,9 +5,9 @@
    ・パーツを ほかの 箱へ ドラッグ → その 骨に つけなおす
    ・箱を ほかの 箱へ ドラッグ → 骨の 親を つけかえる（見た目は そのまま）
    ・揺 … ゆれる 骨に する／もどす　✎ … 名前　× … けす */
-import { edit } from '../state.js?v=438';
-import { M } from './core.js?v=438';
-import { setupPose, rebind, removeBone, SOFT } from './hone.js?v=438';
+import { edit } from '../state.js?v=439';
+import { M } from './core.js?v=439';
+import { setupPose, rebind, removeBone, SOFT } from './hone.js?v=439';
 
 let ui = null;
 

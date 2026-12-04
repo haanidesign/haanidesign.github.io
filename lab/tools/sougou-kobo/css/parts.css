@@ -988,8 +988,9 @@ input[type=range].coarse{
   pointer-events:none;
 }
 #pinbar [hidden], #playbar [hidden]{ display:none !important; }
-/* アイコンだけの ボタン列 */
-#pinbar button:not(#pininfo){ min-width:40px; justify-content:center; }
+/* アイコン＋名前の ボタン列（動画工房と おなじ） */
+#pinbar button:not(#pininfo){ min-width:40px; justify-content:center; gap:.3rem; white-space:nowrap; }
+#pinbar .lbl{ font-size:.78rem; font-weight:700; }
 #pinbar .ico{ font-size:1rem; line-height:1; }
 #btnTip{
   position:fixed; z-index:9999; pointer-events:none;
@@ -1133,3 +1134,7 @@ input[type=range].coarse{
 #honemode .honejoints{ flex-wrap:nowrap; }
 #honemode > *{ min-width:0; max-width:100%; }
 #honemode .honetabs{ flex-wrap:wrap; }
+
+/* 右の 設定（なにも えらんで いない とき） */
+.sheet-hint{ margin:1rem .2rem; line-height:1.8; color:#5a5546; }
+#sheet.autop .dockclose{ display:none; }
