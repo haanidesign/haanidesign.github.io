@@ -858,7 +858,7 @@ cv.addEventListener('pointerdown', e => {
     if(hb.id !== S.sel.bone){ S.sel.bone = hb.id; refreshUI(); }
     if(isTransformTool(S.tool)){
       const p = curPose[hb.id];
-      const nearRoot = Math.hypot(p.world.tx - w.x, p.world.ty - w.y) < 11/S.view.z;
+      const nearRoot = Math.hypot(p.world.tx - w.x, p.world.ty - w.y) < (COARSE ? 20 : 11)/S.view.z;
       const type = S.tool === 'pose' ? (nearRoot ? 'translate' : 'rotate') : S.tool;
       beginEdit(({rotate:'ボーンを回転', translate:'ボーンを移動', scale:'ボーンをスケール', shear:'ボーンをシアー'})[type]);
       S.drag = { type:'xform', op:type, id:hb.id, w0:w, snap:snapBone(hb), pose0:curPose[hb.id] };
@@ -1042,7 +1042,16 @@ function dragSlot(d, w, e){
   markDirty();
 }
 
+const COARSE = matchMedia('(pointer:coarse)').matches;
 function pickBone(w){
+  /* 左の ツリーで えらんで いる 骨を いちばんに する。
+     上に ほかの 骨や 絵が かさなって いても、近くを さわれば この 骨を つかむ */
+  const sb = S.sel.bone && !S.sel.slot && boneById(S.sel.bone);
+  const sp = sb && curPose && curPose[sb.id];
+  if(sp){
+    const e = M.apply(sp.world, sb.len, 0);
+    if(distToSeg(w.x, w.y, sp.world.tx, sp.world.ty, e.x, e.y) < (COARSE ? 30 : 18)/S.view.z) return sb;
+  }
   let best = null, bd = 14/S.view.z;
   for(const b of S.proj.bones){
     const p = curPose && curPose[b.id]; if(!p) continue;
