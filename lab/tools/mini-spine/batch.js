@@ -170,19 +170,27 @@ openExport = function(){
 /* ---------- GIF で 保存（すける） ----------
    アニメPNG は Android の ギャラリーでは 止まって 見える ことが 多い。
    GIF なら どこでも 動く。つくり方は アニメ工房と おなじ（gif.js を かりる）。 */
-async function saveGif(){
+async function saveGif(withBg){
   if(!S.proj.slots.length) return setStatus('絵が ありません');
   sheet.hide();
   try{
     busy('こまを つくっています…'); await nextPaint();
     const { encodeGif } = await import('../anime-kobo/js/io/gif.js?v=326');
     const r = renderFrames(15, 720);
-    const frames = r.frames.map(c => c.getContext('2d').getImageData(0, 0, c.width, c.height));
+    const frames = r.frames.map(c => {
+      const g = c.getContext('2d');
+      if(withBg){   // 背景あり: キャンバスの 色を 下に しく
+        g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-over';
+        g.fillStyle = S.proj.canvas.bg || '#ffffff'; g.fillRect(0, 0, c.width, c.height);
+        g.globalCompositeOperation = 'source-over';
+      }
+      return g.getImageData(0, 0, c.width, c.height);
+    });
     busy('GIF に しています…'); await nextPaint();
     const out = encodeGif(frames, { delay: 1 / r.fps, alphaCut: 100 });
     const blob = out instanceof Blob ? out : new Blob([out], { type: 'image/gif' });
     download(baseName() + '.gif', blob);
-    setStatus('すける GIF を 保存しました（' + Math.round(blob.size / 1024) + 'KB）');
+    setStatus((withBg ? '背景ありの' : 'すける') + ' GIF を 保存しました（' + Math.round(blob.size / 1024) + 'KB）');
   }catch(err){ alert('GIF に できませんでした: ' + (err && err.message || err)); }
   finally{ busy(''); }
 }
@@ -190,9 +198,11 @@ const _openExportG = openExport;
 openExport = function(){
   _openExportG();
   const g = document.querySelector('.sh-grid.wide'); if(!g) return;
-  const b = mkBtn('', saveGif, 'mv wide');
-  b.append(el('i', null, '🖼'), el('span', null, 'GIF で 保存（すける）'), el('small', null, 'どこでも 動く。色は 255色まで。'));
-  g.prepend(b);   // タブレットで いちばん 使う ので 先頭に
+  const b = mkBtn('', () => saveGif(false), 'mv wide');
+  b.append(el('i', null, '🖼'), el('span', null, 'GIF で 保存（すける）'), el('small', null, '背景なし。どこでも 動く。色は 255色まで。'));
+  const b2 = mkBtn('', () => saveGif(true), 'mv wide');
+  b2.append(el('i', null, '🖼'), el('span', null, 'GIF で 保存（背景あり）'), el('small', null, 'キャンバスの 色を しいて 保存。すけない。'));
+  g.prepend(b, b2);   // タブレットで いちばん 使う ので 先頭に
 };
 
 /* ---------- 最初の 画面から：作品を えらんで まとめて 送る ----------
