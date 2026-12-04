@@ -130,21 +130,28 @@ $('#btnFlip').onclick = openFlip;
 
 /* ---------- 絵を 消す（右パネルの 上に 🗑） ----------
    消した 絵を、差分・表情・くっつけ・クリップ からも はずす */
-function deletePart(sl){
-  if(!confirm('「' + sl.name + '」を 消しますか？（↶ で もどせます）')) return;
-  edit('絵を 消す', () => {
-    const id = sl.id;
-    S.proj.slots = S.proj.slots.filter(s => s !== sl);
-    (S.proj.sets || []).forEach(st => { st.slots = st.slots.filter(x => x !== id); if(st.def === id) st.def = st.slots[0]; });
-    S.proj.sets = (S.proj.sets || []).filter(st => st.slots.length >= 2);
-    (S.proj.faces || []).forEach(f => { if(f.show) f.show = f.show.filter(x => x !== id); });
-    S.proj.pins = (S.proj.pins || []).filter(p => p.slot !== id && p.tslot !== id && !(p.tri && p.tri.s === id));
-    S.proj.slots.forEach(s => { if(s.clipTo === id) s.clipTo = null; });
-    for(const n in S.proj.anims){ const a = S.proj.anims[n]; if(a.warps) delete a.warps[id]; }
-    S.sel.slot = null; S.lockSlot = false;
-  });
+function dropPart(sl){
+  const id = sl.id;
+  S.proj.slots = S.proj.slots.filter(s => s !== sl);
+  (S.proj.sets || []).forEach(st => { st.slots = st.slots.filter(x => x !== id); if(st.def === id) st.def = st.slots[0]; });
+  S.proj.sets = (S.proj.sets || []).filter(st => st.slots.length >= 2);
+  (S.proj.faces || []).forEach(f => { if(f.show) f.show = f.show.filter(x => x !== id); });
+  S.proj.pins = (S.proj.pins || []).filter(p => p.slot !== id && p.tslot !== id && !(p.tri && p.tri.s === id));
+  S.proj.slots.forEach(s => { if(s.clipTo === id) s.clipTo = null; });
+  for(const n in S.proj.anims){ const a = S.proj.anims[n]; if(a.warps) delete a.warps[id]; }
+  if(S.sel.slot === id){ S.sel.slot = null; S.lockSlot = false; }
+}
+function deletePart(sl){ deleteParts([sl]); }
+/** いくつかの 絵を まとめて 消す（もどす 1回で ぜんぶ もどる）。消したら true */
+function deleteParts(list){
+  list = list.filter(Boolean);
+  if(!list.length) return false;
+  const what = list.length === 1 ? '「' + list[0].name + '」' : list.length + 'まいの 絵';
+  if(!confirm(what + 'を 消しますか？（↶ で もどせます）')) return false;
+  edit(list.length === 1 ? '絵を 消す' : '絵を まとめて 消す', () => list.forEach(dropPart));
   refreshUI();
-  setStatus('「' + sl.name + '」を 消しました');
+  setStatus(what + 'を 消しました');
+  return true;
 }
 const _buildPropsD = buildProps;
 buildProps = function(){

@@ -273,7 +273,7 @@ function rotKnob(){
   return { x: (x0 + x1) / 2, y: y0 - 44 * dpr / S.view.z, r: 16 * dpr / S.view.z };
 }
 function rotActive(){
-  return S.mode === 'setup' && (S.tool === 'pose' || S.tool === 'rotate') && !S.tapRig && !S.shapeEdit && !S.warpEdit && !S.live && !!rotTarget();
+  return S.mode === 'setup' && (S.tool === 'pose' || S.tool === 'rotate') && !S.tapRig && !S.shapeEdit && !S.warpEdit && !S.jiggleEdit && !S.live && !!rotTarget();
 }
 cv.addEventListener('pointerdown', e => {
   if(e.button !== 0 || !rotActive() || (e.pointerType === 'touch' && tap.ids.size >= 1)) return;

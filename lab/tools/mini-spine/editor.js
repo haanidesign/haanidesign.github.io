@@ -567,10 +567,29 @@ function drawParts(pose){
   }
 }
 
+/* えらんだ 骨（パーツなら その 絵の 骨）だけ はっきり、ほかは うすく。
+   親と 子は すこし こく して、つながりが わかる ように。root を えらんで いる ときは うすく しない */
+function boneFocus(){
+  if(S.show.focus === false) return null;
+  const sl = S.sel.slot && slotById(S.sel.slot);
+  const sb = !sl && S.sel.bone && boneById(S.sel.bone);
+  const ids = sl ? slotBones(sl).ids : (sb && sb.parent ? [sb.id] : []);
+  if(!ids.length) return null;
+  const main = new Set(ids), near = new Set(), kids = childMap(S.proj);
+  ids.forEach(id => {
+    const b = boneById(id); if(b && b.parent) near.add(b.parent);
+    (kids[id] || []).forEach(k => near.add(k));
+  });
+  return { main, near };
+}
 function drawBones(pose){
-  const z = S.view.z;
-  for(const b of S.proj.bones){
+  const z = S.view.z, F = boneFocus();
+  const al = id => !F ? 1 : F.main.has(id) ? 1 : F.near.has(id) ? .45 : .14;
+  // うすい 骨を 先に、はっきりした 骨を あとに（上に かさなる ように）
+  const order = F ? [...S.proj.bones].sort((a, b) => al(a.id) - al(b.id)) : S.proj.bones;
+  for(const b of order){
     const p = pose[b.id]; if(!p) continue;
+    ctx.globalAlpha = al(b.id);
     const o = { x:p.world.tx, y:p.world.ty };
     const e = M.apply(p.world, b.len, 0);
     const sel = b.id === S.sel.bone;
@@ -592,6 +611,7 @@ function drawBones(pose){
     ctx.fillStyle = sel ? PAPER : MAIN_SOFT; ctx.fill(); ctx.stroke();
     if(sel) label(b.name, o.x + 9/z, o.y - 9/z, z);
   }
+  ctx.globalAlpha = 1;
   // IKの結び
   ctx.setLineDash([6/z, 5/z]); ctx.lineWidth = 2/z; ctx.strokeStyle = 'rgba(30,28,20,.5)';
   for(const ik of (S.proj.iks||[])){
@@ -757,7 +777,7 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointerdown', e => {
   const { sx, sy } = evPos(e);
   const w = s2w(sx, sy);
-  if((S.shapeEdit || S.warpEdit) && e.button === 0) return;   // 閉じ目づくり・ゆがみ 中（kobo.js / warp.js）
+  if((S.shapeEdit || S.warpEdit || S.jiggleEdit) && e.button === 0) return;   // 閉じ目づくり・ゆがみ 中（kobo.js / warp.js）
 
   // 右／中ドラッグ = パン（本物と同じ）
   if(e.button === 1 || e.button === 2){
@@ -1123,7 +1143,7 @@ function createBone(ox, oy, ex, ey, parentId, forSlotId){
 function deleteBone(id){
   const b = boneById(id);
   if(!b || !b.parent) return alert('ルートボーンは削除できません');
-  if(!confirm(b.name + ' を削除します。子ボーンは親に付け替えます。')) return;
+  if(!confirm('骨「' + b.name + '」を 消しますか？\nついて いる 絵と 子の 骨は 「' + (boneById(b.parent) || {}).name + '」に つけかわります（↶ で もどせます）')) return;
   edit('ボーンを削除', () => {
     (childMap(S.proj)[id] || []).forEach(k => { const c = boneById(k); if(c) c.parent = b.parent; });
     S.proj.bones = S.proj.bones.filter(x => x.id !== id);
@@ -1137,6 +1157,7 @@ function deleteBone(id){
     markDirty();
   });
   refreshUI();
+  setStatus('骨「' + b.name + '」を 消しました（↶ で もどせます）');
 }
 
 function isDescendant(id, ofId){
@@ -1192,6 +1213,13 @@ function buildTree(){
     it.appendChild(el('span', 'nm', b.name));
     if(b.spring) it.appendChild(el('span', 'badge', '揺'));
     if((S.proj.iks||[]).some(k => k.bones.includes(id))) it.appendChild(el('span', 'badge ik', 'IK'));
+    // えらんだ 骨の 行に ゴミ箱（root は 消せない）
+    if(id === S.sel.bone && !S.sel.slot && b.parent){
+      const del = el('button', 'tree-del', '🗑');
+      del.title = 'この 骨を 消す';
+      del.onclick = ev => { ev.stopPropagation(); deleteBone(id); };
+      it.appendChild(del);
+    }
     it.onclick = () => { S.sel.bone = id; S.sel.slot = null; refreshUI(); };
     it.ondblclick = () => { const n = prompt('ボーン名', b.name); if(n) edit('名前を変更', () => b.name = n), refreshUI(); };
     // パーツをここへドロップして付け替え
@@ -1221,22 +1249,94 @@ function buildTree(){
   if(!S.proj.slots.length) host.appendChild(el('div', 'hint', 'PNGをビューポートにドロップ。\nパーツごとに分けた透過PNGを推奨。'));
 }
 
-/* ---- 描画順（本物のスロット順） ---- */
+/* ---- 描画順（本物のスロット順） ----
+   左の チェックで 見せる／かくす。
+   長押し して そのまま 上下に なぞると、なぞった 行を まとめて えらべる
+   （えらんだ あとは、行を たたくと 足したり 外したり）。上の 帯で まとめて かくす・見せる・消す。 */
+const LP = { pick: new Set(), drag: null };
 function buildOrder(){
   const host = $('#orderBody'); host.innerHTML = '';
+  // えらんだ ものが 消えて いたら 外す
+  [...LP.pick].forEach(id => { if(!slotById(id)) LP.pick.delete(id); });
+  if(LP.pick.size){
+    const bar = el('div', 'lp-bar');
+    const list = () => [...LP.pick].map(slotById).filter(Boolean);
+    const vis = v => { edit(v ? 'まとめて 見せる' : 'まとめて かくす', () => list().forEach(o => { o.visible = v; })); refreshUI(); };
+    bar.append(el('b', 'lp-n', LP.pick.size + 'まい'),
+      mkBtn('かくす', () => vis(false), 'btn btn-sm'),
+      mkBtn('見せる', () => vis(true), 'btn btn-sm'),
+      mkBtn('🗑 消す', () => { if(deleteParts(list())) LP.pick.clear(); refreshUI(); }, 'btn btn-sm danger'),
+      mkBtn('やめる', () => { LP.pick.clear(); refreshUI(); }, 'btn btn-sm'));
+    host.appendChild(bar);
+  }
   // 上に ある ほど 手前（PSD や アニメ工房の レイヤーと おなじ 向き）。▲ で 手前へ
   S.proj.slots.slice().reverse().forEach(s => {
-    const it = el('div', 'item tiny' + (s.id === S.sel.slot ? ' sel' : ''));
+    const it = el('div', 'item tiny' + (s.id === S.sel.slot ? ' sel' : '') + (LP.pick.has(s.id) ? ' picked' : '') + (s.visible ? '' : ' off'));
+    it.dataset.sid = s.id;
+    const cb = el('input', 'lp-vis'); cb.type = 'checkbox'; cb.checked = !!s.visible;
+    cb.title = 'チェックで 見せる・外すと かくす';
+    cb.onclick = ev => ev.stopPropagation();
+    cb.onchange = () => { edit(cb.checked ? '見せる' : 'かくす', () => { s.visible = cb.checked; }); refreshUI(); };
+    it.appendChild(cb);
     it.appendChild(el('span', 'nm', s.name));
     it.appendChild(parentPick(s));
     const up = el('button', 'mini', '▲'), dn = el('button', 'mini', '▼');
     up.onclick = ev => { ev.stopPropagation(); moveSlot(s, 1); };
     dn.onclick = ev => { ev.stopPropagation(); moveSlot(s, -1); };
     it.appendChild(dn); it.appendChild(up);
-    it.onclick = () => { S.sel.slot = s.id; refreshUI(); };
+    it.onclick = () => {
+      if(LP.skipClick){ LP.skipClick = false; return; }
+      if(LP.pick.size){ LP.pick.has(s.id) ? LP.pick.delete(s.id) : LP.pick.add(s.id); refreshUI(); return; }
+      S.sel.slot = s.id; refreshUI();
+    };
     host.appendChild(it);
   });
 }
+/* 長押し → なぞって まとめて えらぶ */
+(() => {
+  const host = $('#orderBody');
+  const rowAt = (x, y) => { const e = document.elementFromPoint(x, y); const r = e && e.closest('#orderBody .item[data-sid]'); return r ? r.dataset.sid : null; };
+  const order = () => [...host.querySelectorAll('.item[data-sid]')].map(r => r.dataset.sid);
+  let timer = 0, start = null;
+  const paint = () => host.querySelectorAll('.item[data-sid]').forEach(r => r.classList.toggle('picked', LP.pick.has(r.dataset.sid)));
+  host.addEventListener('pointerdown', ev => {
+    if(ev.target.closest('input,select,button,.par')) return;
+    const sid = rowAt(ev.clientX, ev.clientY); if(!sid) return;
+    start = { x: ev.clientX, y: ev.clientY, sid };
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      // 長押し 成立: ここから なぞり えらび
+      LP.drag = { from: sid, base: new Set(LP.pick) };
+      LP.pick.add(sid); paint();
+      if(navigator.vibrate) navigator.vibrate(15);
+      setStatus('そのまま 上下に なぞると まとめて えらべます');
+    }, 450);
+  });
+  const move = (x, y) => {
+    if(!LP.drag){
+      if(start && Math.hypot(x - start.x, y - start.y) > 8){ clearTimeout(timer); start = null; }
+      return;
+    }
+    const sid = rowAt(x, y); if(!sid) return;
+    const ids = order(), a = ids.indexOf(LP.drag.from), b = ids.indexOf(sid);
+    LP.pick = new Set(LP.drag.base);
+    ids.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(id => LP.pick.add(id));
+    paint();
+  };
+  host.addEventListener('pointermove', ev => move(ev.clientX, ev.clientY));
+  // 指で なぞる ときは 一覧が スクロール しない ように 止める
+  host.addEventListener('touchmove', ev => {
+    if(LP.drag){ ev.preventDefault(); const t = ev.touches[0]; move(t.clientX, t.clientY); }
+  }, { passive:false });
+  const end = () => {
+    clearTimeout(timer); start = null;
+    if(LP.drag){ LP.drag = null; LP.skipClick = true; setTimeout(() => { LP.skipClick = false; }, 400);
+      setStatus(LP.pick.size + 'まい えらびました。上の 帯で まとめて かくす・見せる・消す（行を たたくと 足す／外す）'); refreshUI(); }
+  };
+  addEventListener('pointerup', end); addEventListener('pointercancel', () => { if(!LP.drag) end(); });
+  addEventListener('touchend', end);
+  host.addEventListener('contextmenu', ev => { if(LP.drag || start) ev.preventDefault(); });
+})();
 /* After Effects の「親」の 列と おなじ。どの 骨に ついて いるか を 行に 出して、
    その場で 付けかえる。いくつかの 骨に またがって いる（ウェイト）ときは「頭 ほか2」 */
 function parentPick(slot){
@@ -1511,6 +1611,15 @@ function dopeRows(){
   return rows;
 }
 
+/** イージングが ついた 区間 [[はじめ, おわり], …] */
+function easedSpans(a, id, ch){
+  const out = [], tr = a.tracks[id]; if(!tr) return out;
+  (ch ? [ch] : CH).forEach(c => {
+    const k = tr[c]; if(!k) return;
+    for(let i = 0; i < k.length - 1; i++) if(k[i].e && !out.some(([p]) => Math.abs(p - k[i].t) < 1e-4)) out.push([k[i].t, k[i+1].t]);
+  });
+  return out;
+}
 function keyTimes(a, id, ch){
   if(ch) return (a.tracks[id][ch] || []).map(k => k.t);
   const set = new Set();
@@ -1591,6 +1700,14 @@ function drawDope(){
     g.strokeStyle = 'rgba(30,28,20,.13)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(LX, y+ROW_H-.5); g.lineTo(w, y+ROW_H-.5); g.stroke();
 
+    // イージングの ついた 区間は、キーの あいだに 小さい 波線
+    easedSpans(a, r.id, r.ch).forEach(([t0, t1]) => {
+      const x0 = t2x(t0) + 7, x1 = t2x(t1) - 7, cy = y + ROW_H/2;
+      if(x1 - x0 < 6) return;
+      g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath();
+      for(let x = x0; x <= x1; x += 2){ const yy = cy + Math.sin((x - x0) / 3) * 2.5; x === x0 ? g.moveTo(x, yy) : g.lineTo(x, yy); }
+      g.stroke();
+    });
     keyTimes(a, r.id, r.ch).forEach(t => {
       const x = t2x(t), cy = y + ROW_H/2;
       const picked = S.selKeys.some(k => k.bone === r.id && (r.ch ? k.ch === r.ch : true) && Math.abs(k.t - t) < 1e-3);
@@ -1846,6 +1963,7 @@ function toggleRec(){
 /* ================= 配線 ================= */
 $$('.tool').forEach(b => b.onclick = () => { S.tool = b.dataset.tool; refreshUI(); });
 $$('.axis').forEach(b => b.onclick = () => { S.axis = b.dataset.axis; refreshUI(); });
+if(S.show.focus === undefined) S.show.focus = true;
 $$('.vt').forEach(b => b.onclick = () => { S.show[b.dataset.show] = !S.show[b.dataset.show]; refreshUI(); });
 $('#mSetup').onclick = () => { S.mode = 'setup'; S.springState = {}; refreshUI(); };
 $('#mAnim').onclick  = () => { S.mode = 'anim';  S.springState = {}; refreshUI(); };

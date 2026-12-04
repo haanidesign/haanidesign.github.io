@@ -19,9 +19,9 @@ function tuneBase(a){
    shift … どれだけ おくらせるか（0〜0.5 周） */
 function boneKeys(keys, dur, bt){
   const rep = Math.max(1, Math.round(bt.rep || 1)), shift = bt.shift || 0;
-  if(rep === 1 && !shift) return keys.map(k => ({ t:k.t, v:k.v, c:k.c }));
-  // 曲線を こまかく 取り直して 並べなおす
-  const M = 24 * rep, out = [];
+  if(rep === 1 && !shift) return keys.map(k => k.e ? { t:k.t, v:k.v, c:k.c, e:k.e } : { t:k.t, v:k.v, c:k.c });
+  // 曲線を こまかく 取り直して 並べなおす（イージングが あれば こまかめに）
+  const M = (keys.some(k => k.e) ? 120 : 24) * rep, out = [];
   for(let j = 0; j <= M; j++){
     const t = dur * j / M;
     let f = (t / dur) * rep - shift; f = f - Math.floor(f);
@@ -40,7 +40,8 @@ function applyTune(a, amt, spd){
       tr[id][ch] = boneKeys(B.tracks[id][ch], B.dur, bt).map(k => ({
         t: +(k.t * ts).toFixed(4),
         v: isScaleCh(ch) ? 1 + (k.v - 1) * ba : k.v * ba,
-        c: k.c
+        c: k.c,
+        ...(k.e ? { e: k.e } : {})
       }));
     }
   }

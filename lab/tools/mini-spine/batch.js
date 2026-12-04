@@ -192,7 +192,7 @@ openExport = function(){
   const g = document.querySelector('.sh-grid.wide'); if(!g) return;
   const b = mkBtn('', saveGif, 'mv wide');
   b.append(el('i', null, '🖼'), el('span', null, 'GIF で 保存（すける）'), el('small', null, 'どこでも 動く。色は 255色まで。'));
-  g.appendChild(b);
+  g.prepend(b);   // タブレットで いちばん 使う ので 先頭に
 };
 
 /* ---------- 最初の 画面から：作品を えらんで まとめて 送る ----------

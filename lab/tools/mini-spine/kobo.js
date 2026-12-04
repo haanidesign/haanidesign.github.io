@@ -261,6 +261,17 @@ const WHOLE = [
       keys(a, B.head, 'rot', [[0,0],[.12,9],[.2,7],[.62,7],[.75,0],[1,0]]);
       eyeHold(a, [[.12, .66]]);
   }},
+  /* 上下に ぽよぽよ つぶれる。足もと → 体 → 頭 → 腕 の じゅんに すこしずつ おくれて
+     うごくので、ゼリーの ように はずむ（Alight Motion の「弾力＋ずらし」と おなじ 考え） */
+  { name:'ぽよぽよ', icon:'🍡', dur:1.2, fn:(a,B) => {
+      const sq = (b, amp, lag) => squash(a, b, wave(2, amp, lag).map(([f, v]) => [f, 1 + v]));
+      sq(B.root, .035, 0);
+      if(B.body !== B.root) sq(B.body, .025, -.08);
+      if(B.head !== B.body) sq(B.head, .02, -.16);
+      keys(a, B.head, 'rot', wave(1, 3, -.12));
+      keys(a, B.armR, 'rot', wave(2, 6, -.22));
+      keys(a, B.armL, 'rot', wave(2, -6, -.22));
+  }},
   /* 頭と 体を こきざみに ゆらして、髪や 飾りを なびかせ つづける */
   { name:'風に なびく', icon:'🌬', dur:1.6, fn:(a,B) => {
       keys(a, B.head, 'rot', wave(3, 1.6));
@@ -304,6 +315,16 @@ const ONE = [
       const walk = (id, d) => {
         const x = boneById(id); if(!x) return;
         keys(a, x, 'rot', wave(1, 14 * Math.pow(0.85, d), -0.09 * d));
+        (kids[id] || []).forEach(k => walk(k, d + 1));
+      };
+      walk(b.id, 0);
+  }},
+  /* えらんだ 骨から 先まで、上下に ぽよぽよ。先へ 行くほど おくれて、すこし 小さく ゆれる */
+  { name:'ぽよぽよ（先まで ずらす）', icon:'🍡', fn:(a,b) => {
+      const kids = childMap(S.proj);
+      const walk = (id, d) => {
+        const x = boneById(id); if(!x) return;
+        squash(a, x, wave(2, .035 * Math.pow(0.8, d), -0.08 * d).map(([f, v]) => [f, 1 + v]));
         (kids[id] || []).forEach(k => walk(k, d + 1));
       };
       walk(b.id, 0);
@@ -864,7 +885,7 @@ function renderFrames(fps, maxSide, onStep){
   const st = {}, useSpring = S.spring || S.proj.bones.some(b => b.spring);
   const pose = t => { const p = computePose(S.proj, a, t); applyIKs(S.proj, p); applySprings(S.proj, p, dt, st, useSpring); return p; };
   // 揺れが おちつくまで 1ループ 空回し（つなぎ目が とばないように）
-  if(useSpring) for(let i = 0; i < n; i++) pose(i * dt);
+  if(useSpring || (typeof jigSlots === 'function' && jigSlots().length)) for(let i = 0; i < n; i++) pose(i * dt);
   const out = [], spFrames = setupPose();
   for(let i = 0; i < n; i++){
     const p = pose(i * dt);
