@@ -17,10 +17,10 @@
      カメラの うしろに 回った かどは うつせない ので、
      その 三角は 出さない（見えない ところ なので 問題ない）。 */
 
-import { S, isDraft } from '../state.js?v=437';
-import { drawDeformed } from './puppet.js?v=437';
-import { newLayer, valuesAt } from './layer.js?v=437';
-import { camOf, camDolly } from './camera.js?v=437';
+import { S, isDraft } from '../state.js?v=438';
+import { drawDeformed } from './puppet.js?v=438';
+import { newLayer, valuesAt } from './layer.js?v=438';
+import { camOf, camDolly } from './camera.js?v=438';
 
 export const isRoom = (l) => !!l && l.kind === 'room';
 

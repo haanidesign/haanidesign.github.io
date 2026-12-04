@@ -1,17 +1,17 @@
 /* タイムライン。レイヤーが上から並び、右にキーフレームが置かれる。
    時間軸は全体（0〜長さ）を横幅にぴったり収める。指1本でどこでも触れる。 */
 
-import { isTalk, talkStart, talkEnd, talkOut } from '../engine/talk.js?v=437';
-import { S, onChange, edit, beginEdit, commitEdit, frameAsset } from '../state.js?v=437';
+import { isTalk, talkStart, talkEnd, talkOut } from '../engine/talk.js?v=438';
+import { S, onChange, edit, beginEdit, commitEdit, frameAsset } from '../state.js?v=438';
 import { isFolder, treeRows, membersOf, removeLayers, willRemove, isDescendant,
-         nearestFolder, setParent } from '../engine/layer.js?v=437';
+         nearestFolder, setParent } from '../engine/layer.js?v=438';
 import { CHANNELS, STEP_CHANNELS, ALL_CHANNELS, pinTimes, hasPins, setPin, removePin, movePin, movePinRipple,
          scaleRange,
          setCurveAt, isHoldAt, easeAt, easeShapeAt, channelValue, framePinTimes, valuesAt,
-         pinChX, pinChY, channelsOf, fmtTime } from '../engine/anim.js?v=437';
-import { isPano, PANO_CHANNELS } from '../engine/pano.js?v=437';
-import { isCam, is3D, camOf, CAM_CHANNELS } from '../engine/camera.js?v=437';
-import { A as AUD, hasAudio, speechSpans } from '../io/audio.js?v=437';
+         pinChX, pinChY, channelsOf, fmtTime } from '../engine/anim.js?v=438';
+import { isPano, PANO_CHANNELS } from '../engine/pano.js?v=438';
+import { isCam, is3D, camOf, CAM_CHANNELS } from '../engine/camera.js?v=438';
+import { A as AUD, hasAudio, speechSpans } from '../io/audio.js?v=438';
 
 const HIT = 14;   // キーフレームをつかめる範囲（px）
 
@@ -123,7 +123,20 @@ export function createTimeline(root, opts = {}){
   }
 
   /* ---------- 組み立て ---------- */
+  /* 前の 版で ずらした コマの レイヤーは、くり返しの はんいが 元の 場所に のこって いた。
+     コマより 前から はじまって いる ときは、コマの 頭に つけなおす */
+  function fixLeftLoops(){
+    S.proj.layers.forEach(l => {
+      const ks = l.loop && l.tracks && l.tracks.frame;
+      if(!ks || !ks.length || l.loop.from == null) return;
+      const t0 = Math.min(...ks.map(k => k.t));
+      if(l.loop.from >= t0 - 1e-3) return;   // コマより 前から はじまる くり返しは ずれの なごり
+      const d = t0 - l.loop.from;
+      l.loop = { ...l.loop, from: +(l.loop.from + d).toFixed(4), to: +(l.loop.to + d).toFixed(4) };
+    });
+  }
   function build(){
+    fixLeftLoops();
     // 再生バー
     root.querySelector('#tnow').textContent = S.time.toFixed(1);
     /* 指で 行を おさえて いる あいだは 行を 作りなおさない。
@@ -1347,6 +1360,8 @@ export function createTimeline(root, opts = {}){
       for(const ch of Object.keys(x.tracks || {})){ const ks = x.tracks[ch]; if(Array.isArray(ks)) ks.forEach(k => { k.t = +(k.t + dt).toFixed(4); }); }
       if(x.span) x.span = { from: +((x.span.from || 0) + dt).toFixed(4), to: x.span.to == null ? null : +(x.span.to + dt).toFixed(4) };
       else if(x === l) x.span = { from: +Math.max(0, dt).toFixed(4), to: null };
+      // くり返しの はんいも いっしょに ずらす（のこると コマと くり返しが ずれて 表示も 動きも おかしく なる）
+      if(x.loop && x.loop.from != null) x.loop = { ...x.loop, from: +(x.loop.from + dt).toFixed(4), to: +(x.loop.to + dt).toFixed(4) };
       if(x._tkKey) x._tkKey = null;
     });
     return dt;

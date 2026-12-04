@@ -6,10 +6,10 @@
      ・すける ところは すけた まま（WebP で しまう）
      ・作品の 長さいっぱい くり返す
    ほどき方 … ブラウザの ImageDecoder が あれば それ。なければ GIF だけ 自前で ほどく。 */
-import { S, addAsset } from '../state.js?v=437';
-import { newLayer } from '../engine/layer.js?v=437';
-import { loadImage } from './image.js?v=437';
-import { setPin } from '../engine/anim.js?v=437';
+import { S, addAsset } from '../state.js?v=438';
+import { newLayer } from '../engine/layer.js?v=438';
+import { loadImage } from './image.js?v=438';
+import { setPin } from '../engine/anim.js?v=438';
 
 const MAX_FRAMES = 300;
 const MAX_SIDE = 1080;
