@@ -7,7 +7,7 @@
    絵は 総合工房と 同じ 置き場（media）に かぎで 1回だけ 預ける。
    端末の 中の じどう保存（IndexedDB）は 落ちた とき用に そのまま 動く。
    PC の サーバーが 無い ときは 出さない（もとの「キャラ ▾」だけ）。 */
-import { hashStr, dataUrlParts, putMedia, blobToDataUrl, modal, ask } from './sakuhin.js?v=463';
+import { hashStr, dataUrlParts, putMedia, blobToDataUrl, modal, ask } from './sakuhin.js?v=464';
 
 const API = '/api/kobo/spine';
 const MEDIA = '/api/kobo/media/';
