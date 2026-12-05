@@ -21,12 +21,12 @@
 
    焼くと 中の うごき・ピンは もどせなくなる（「もどす」では 戻せる）。 */
 
-import { S, addAsset } from '../state.js?v=462';
-import { M } from '../engine/math.js?v=462';
-import { createRenderer } from '../render/renderer.js?v=462';
+import { S, addAsset } from '../state.js?v=463';
+import { M } from '../engine/math.js?v=463';
+import { createRenderer } from '../render/renderer.js?v=463';
 import { newLayer, isFolder, computeAll,
-         removeLayers } from '../engine/layer.js?v=462';
-import { contentBox, loadImage } from './image.js?v=462';
+         removeLayers } from '../engine/layer.js?v=463';
+import { contentBox, loadImage } from './image.js?v=463';
 
 /** そのレイヤーたち＋中身 */
 function coreOf(project, ids){
