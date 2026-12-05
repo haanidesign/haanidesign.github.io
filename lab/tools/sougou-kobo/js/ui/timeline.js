@@ -1,17 +1,17 @@
 /* タイムライン。レイヤーが上から並び、右にキーフレームが置かれる。
    時間軸は全体（0〜長さ）を横幅にぴったり収める。指1本でどこでも触れる。 */
 
-import { isTalk, talkStart, talkEnd, talkOut } from '../engine/talk.js?v=443';
-import { S, onChange, edit, beginEdit, commitEdit, frameAsset } from '../state.js?v=443';
+import { isTalk, talkStart, talkEnd, talkOut } from '../engine/talk.js?v=444';
+import { S, onChange, edit, beginEdit, commitEdit, frameAsset } from '../state.js?v=444';
 import { isFolder, treeRows, membersOf, removeLayers, willRemove, isDescendant,
-         nearestFolder, setParent } from '../engine/layer.js?v=443';
+         nearestFolder, setParent, duplicateLayers } from '../engine/layer.js?v=444';
 import { CHANNELS, STEP_CHANNELS, ALL_CHANNELS, pinTimes, hasPins, setPin, removePin, movePin, movePinRipple,
          scaleRange,
          setCurveAt, isHoldAt, easeAt, easeShapeAt, channelValue, framePinTimes, valuesAt,
-         pinChX, pinChY, channelsOf, fmtTime } from '../engine/anim.js?v=443';
-import { isPano, PANO_CHANNELS } from '../engine/pano.js?v=443';
-import { isCam, is3D, camOf, CAM_CHANNELS } from '../engine/camera.js?v=443';
-import { A as AUD, hasAudio, speechSpans } from '../io/audio.js?v=443';
+         pinChX, pinChY, channelsOf, fmtTime } from '../engine/anim.js?v=444';
+import { isPano, PANO_CHANNELS } from '../engine/pano.js?v=444';
+import { isCam, is3D, camOf, CAM_CHANNELS } from '../engine/camera.js?v=444';
+import { A as AUD, hasAudio, speechSpans } from '../io/audio.js?v=444';
 
 const HIT = 14;   // キーフレームをつかめる範囲（px）
 
@@ -25,6 +25,60 @@ export function createTimeline(root, opts = {}){
      作り直した あとに「ういている 見た目」を つけ直す ために おぼえておく。 */
   let liftedAt = null;      // { layer, t }
 
+  /* ---------- 2本指で ひろげる・ちぢめる・よこに うごかす（動画工房と おなじ） ----------
+     PC は ホイール：Ctrl＋ホイールで ひろげる、Shift＋ホイール（よこ ホイール）で よこへ */
+  const pts = new Map();
+  let pinch = null;
+  const listEl = rows.parentElement;
+  const timeAtClient = (cx) => {
+    const tr = rows.querySelector('.track') || ruler;
+    const r = tr.getBoundingClientRect();
+    return { t: x2t(cx - r.left), x: cx - r.left };
+  };
+  listEl.addEventListener('pointerdown', (e) => {
+    if(e.pointerType !== 'touch') return;
+    if(e.isPrimary){ pts.clear(); pinch = null; }   // 1本目の 指 ＝ ほかに さわって いる 指は ない
+    if(!e.target.closest('#tracks,#ruler')) return;
+    pts.set(e.pointerId, e.clientX);
+    if(pts.size === 2){
+      const [a, b] = [...pts.values()];
+      const at = timeAtClient((a + b) / 2);
+      pinch = { d: Math.abs(a - b), z: S.tlZoom, t: at.t, mid: (a + b) / 2 };
+      S._tlHold = false;
+    }
+  }, true);
+  /* 行は 作りなおされて 指を つかまえた 物が 消える ことが あるので、うごき・はなすは window で 聞く */
+  window.addEventListener('pointermove', (e) => {
+    if(!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, e.clientX);
+    if(pts.size !== 2 || !pinch) return;
+    const [a, b] = [...pts.values()];
+    const d = Math.abs(a - b), mid = (a + b) / 2;
+    if(pinch.d < 8) return;
+    const want = Math.max(1, Math.min(60, pinch.z * d / pinch.d));
+    const at = timeAtClient(mid);
+    /* 指の まん中に あった 時こくが、指の まん中に いつづける */
+    S._tlHold = false;
+    S.tlZoom = want;
+    tlScroll = pinch.t / Math.max(0.001, S.proj.duration) * contentWidth() - at.x;
+    tlScroll = scrollX();
+    onChange();
+  }, true);
+  const ptUp = (e) => { pts.delete(e.pointerId); if(pts.size < 2) pinch = null; };
+  window.addEventListener('pointerup', ptUp, true);
+  window.addEventListener('pointercancel', ptUp, true);
+  listEl.addEventListener('wheel', (e) => {
+    if(!e.target.closest('#tracks,#ruler')) return;
+    if(e.ctrlKey || e.metaKey){
+      e.preventDefault();
+      const at = timeAtClient(e.clientX);
+      zoomTime(e.deltaY < 0 ? 1.15 : 1 / 1.15, at.t, at.x, true);
+    } else if(e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)){
+      e.preventDefault();
+      if(setScroll(scrollX() + (e.shiftKey ? e.deltaY : e.deltaX))) onChange();
+    }
+  }, { passive: false });
+
   /* ---------- 時間 ⇄ 位置 ----------
      ズーム1のときは動画ぜんぶがトラックの幅に収まる。
      ズームを上げると横に伸びて、再生ヘッドがまん中に来るようにずらす。 */
@@ -35,23 +89,19 @@ export function createTimeline(root, opts = {}){
   };
   const contentWidth = () => trackWidth() * S.tlZoom;
 
-  /* 目もりを なぞって いる あいだは、横の ずれを 止めて おく。
-
-     ふだんは 再生ヘッドが まん中に 来るように 横を ずらして いる。
-     ところが その ずれは いまの 時こくから 出して いる ので、
-     さわって 時こくを 変えると ずれも 変わり、
-     指の 下で めもりが 動いて しまう。
-     ＝ さわった ところと ちがう 時こくに 行く、ずるずる 動く。
-     なぞって いる あいだ だけ 指を おいた ときの ずれで 止める。 */
-  let scrubFix = null;
-
-  /** 再生ヘッドがまん中に来る横のずれ量（px） */
+  /* 横の ずれ（px）。動画工房と おなじく、指で よこに すべらせて 見る ところを 決める。
+     再生中に 再生バーが 外へ 出たら、ついて いく（follow）。 */
+  let tlScroll = 0;
+  const maxScroll = () => Math.max(0, contentWidth() - trackWidth());
+  let lastTime = -1;
   function scrollX(){
-    if(scrubFix !== null) return scrubFix;
-    const w = trackWidth(), cw = contentWidth();
-    if(cw <= w) return 0;
-    const head = (S.time / Math.max(0.001, S.proj.duration)) * cw;
-    return Math.max(0, Math.min(cw - w, head - w / 2));
+    return Math.max(0, Math.min(maxScroll(), tlScroll));
+  }
+  function setScroll(px){
+    const v = Math.max(0, Math.min(maxScroll(), px));
+    if(Math.abs(v - scrollX()) < 0.5) return false;
+    tlScroll = v;
+    return true;
   }
 
   const t2x = (t) => (t / Math.max(0.001, S.proj.duration)) * contentWidth() - scrollX();
@@ -104,6 +154,8 @@ export function createTimeline(root, opts = {}){
   const snapEdge = (t, selfId) => {
     const pxPerSec = contentWidth() / Math.max(0.001, S.proj.duration);
     const th = 12 / Math.max(1e-6, pxPerSec);
+    /* 🧲 を 切って いる ときは すいつかない（きざみに まるめる だけ） */
+    if(S.tlSnap === false) return { v: Math.round(t / step()) * step(), why: null };
     let best = null;
     const see = (v, why) => { const d = Math.abs(v - t); if(d < th && (!best || d < best.d)) best = { v, d, why }; };
     const b = beatOf();
@@ -142,11 +194,26 @@ export function createTimeline(root, opts = {}){
   }
 
   /** 時間じくをひろげる・ちぢめる */
-  function zoomTime(k){
+  /* anchorT 秒が 画面の anchorX（px）に いたまま ひろがる。
+     ボタンの ときは 再生バー（見えて いなければ まん中）を 中心に */
+  function zoomTime(k, anchorT, anchorX, quiet){
     const z = Math.max(1, Math.min(60, S.tlZoom * k));
-    if(z === S.tlZoom) return;
+    if(Math.abs(z - S.tlZoom) < 1e-4) return;
+    const w = trackWidth(), dur = Math.max(0.001, S.proj.duration);
+    if(anchorT == null){
+      anchorX = t2x(S.time); anchorT = S.time;
+      if(anchorX < 0 || anchorX > w){ anchorX = w / 2; anchorT = x2t(w / 2); }
+    }
     S.tlZoom = z;
-    toast(z <= 1.01 ? 'ぜんたい表示' : 'きざみ ' + step().toFixed(2) + '秒');
+    tlScroll = anchorT / dur * contentWidth() - anchorX;
+    tlScroll = scrollX();
+    if(!quiet) toast(z <= 1.01 ? 'ぜんたい表示' : 'きざみ ' + step().toFixed(2) + '秒');
+    onChange();
+  }
+  /** ⤢ ぜんぶ 見える ように もどす */
+  function fitTime(){
+    S.tlZoom = 1; tlScroll = 0;
+    toast('ぜんたい表示');
     onChange();
   }
 
@@ -200,6 +267,17 @@ export function createTimeline(root, opts = {}){
     if(zo) zo.disabled = S.tlZoom <= 1.01;
 
 
+    /* 時こくが ほかの 所で かわって（◂◆ ◆▸ など）見えない 所へ 行ったら、見える ように よせる */
+    if(S.time !== lastTime){
+      lastTime = S.time;
+      const x = t2x(S.time), w = trackWidth();
+      if(x < 0 || x > w - 20) setScroll(S.time / Math.max(0.001, S.proj.duration) * contentWidth() - w * 0.35);
+    }
+    const fitB = root.querySelector('#tlFit');
+    if(fitB) fitB.disabled = S.tlZoom <= 1.01;
+    const sn = root.querySelector('#tlSnap');
+    if(sn){ sn.classList.toggle('on', S.tlSnap !== false); sn.setAttribute('aria-pressed', S.tlSnap !== false ? 'true' : 'false'); }
+
     buildPinbar();
     buildRuler();
 
@@ -223,6 +301,7 @@ export function createTimeline(root, opts = {}){
 
     treeRows(S.proj).forEach(r => rows.appendChild(buildRow(r.layer, r.depth)));
     rows.appendChild(buildPlayhead());
+    buildClipBar();
 
     // 行が へって 短くなっていることもあるので、はみ出さない所まで もどす
     rows.scrollTop = Math.min(keepTop, Math.max(0, rows.scrollHeight - rows.clientHeight));
@@ -240,12 +319,10 @@ export function createTimeline(root, opts = {}){
          ものさしは 目もりの わく で とる（めもりの 線も この わくに 置いて いる）。 */
       const rect = ruler.getBoundingClientRect();
       const edge = rect.left + ruler.clientLeft;   // わくの線のぶんを のぞく
-      scrubFix = scrollX();                        // 指を おいた ときの ずれで 止める
       const scrub = (ev) => { S.time = snap(x2t(ev.clientX - edge)); onChange(); };
       scrub(e);
       const end = () => {
-        scrubFix = null;
-        onChange();                                // 指を はなしたら まん中に もどす
+        onChange();
         ruler.removeEventListener('pointermove', scrub);
         ruler.removeEventListener('pointerup', end);
         ruler.removeEventListener('pointercancel', end);
@@ -810,6 +887,13 @@ export function createTimeline(root, opts = {}){
   }
 
   function updatePlayhead(ph){
+    /* 再生中に 再生バーが 見えて いる はんいの 外へ 出たら、ついて いく（動画工房と おなじ） */
+    if(!ph && S.playing && !S._tlHold && S.tlZoom > 1.01){
+      const x = t2x(S.time), w = trackWidth();
+      if((x < 0 || x > w - 40) && setScroll(S.time / Math.max(0.001, S.proj.duration) * contentWidth() - w * 0.15)){
+        lastTime = S.time; build(); return;
+      }
+    }
     ph = ph || root.querySelector('#playhead');
     if(!ph) return;
     const track = rows.querySelector('.track');
@@ -1198,6 +1282,7 @@ export function createTimeline(root, opts = {}){
     track.addEventListener('contextmenu', (e) => e.preventDefault());
     track.addEventListener('pointerdown', (e) => {
       if(e.target !== track) return;      // キーフレームの上は除く
+      if(pts.size > 1) return;             // 2本目の 指は ピンチ
       try{ track.setPointerCapture(e.pointerId); }catch(_){}
       S.sel = l.id;
       clearPins();
@@ -1205,12 +1290,23 @@ export function createTimeline(root, opts = {}){
       S._tlHold = true;
       const rect = track.getBoundingClientRect();
       const x0 = e.clientX, y0 = e.clientY;
-      let moving = null, far = false;
+      const sx0 = scrollX(), sy0 = rows.scrollTop;
+      let moving = null, far = false, pan = null;
+      /* 動画工房と おなじ。あいた 所を 指で なぞると 見る ところが 動く
+         （よこ ＝ 時間、たて ＝ レイヤー）。さわって はなすと その 時こくへ */
       const scrub = (ev) => {
+        if(ev.pointerId !== e.pointerId) return;
         if(moving){ shiftTo(ev); return; }
-        if(Math.hypot(ev.clientX - x0, ev.clientY - y0) > 12){ far = true; clearTimeout(lp); }
-        S.time = snap(x2t(ev.clientX - rect.left));
-        onChange();
+        if(pinch){ far = true; clearTimeout(lp); return; }
+        const dx = ev.clientX - x0, dy = ev.clientY - y0;
+        if(!pan){
+          if(Math.hypot(dx, dy) < 8) return;
+          far = true; clearTimeout(lp);
+          pan = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+          S._tlHold = false;
+        }
+        if(pan === 'x'){ if(setScroll(sx0 - dx)) onChange(); }
+        else rows.scrollTop = sy0 - dy;
       };
       /* ⏱ 長おし … この レイヤー（フォルダなら 中身ごと）の タイミングを まるごと ずらす。
          出す ところ と キーフレームを いっしょに うごかす */
@@ -1262,9 +1358,10 @@ export function createTimeline(root, opts = {}){
         if(m.lab) m.lab.textContent = '⏱ ' + (dt >= 0 ? '+' : '') + dt.toFixed(2) + '秒';
         onChange();
       };
-      scrub(e);
-      const end = () => {
+      const end = (ev) => {
+        if(ev && ev.pointerId !== e.pointerId) return;
         clearTimeout(lp);
+        if(!moving && !pan && !far){ S.time = snap(x2t(x0 - rect.left)); }
         S._tlHold = false;
         window.removeEventListener('pointermove', scrub);
         window.removeEventListener('pointerup', end);
@@ -1310,11 +1407,27 @@ export function createTimeline(root, opts = {}){
     bar.addEventListener('contextmenu', (e) => e.preventDefault());
     bar.addEventListener('pointerdown', (e) => {
       if(e.target.closest('.pin')) return;
+      if(pts.size > 1) return;             // 2本目の 指は ピンチ
       e.preventDefault();
       e.stopPropagation();
       const mode = e.target === hl ? 'L' : e.target === hr ? 'R' : 'M';
       const rect = track.getBoundingClientRect();
-      const x0 = e.clientX;
+      const x0 = e.clientX, y0 = e.clientY, pid = e.pointerId, sy0 = rows.scrollTop;
+      /* 行が 作りなおされても、いま つかんで いる ふだを 見うしなわない */
+      let tk = track, bb = bar, lb = lab, yRef = y0, baked = 0, vscroll = false, reordered = false;
+      const regrab = () => {
+        const r2 = rows.querySelector('.trow[data-id="' + l.id + '"]');
+        const t2 = r2 && r2.querySelector('.track');
+        if(!t2) return;
+        tk = t2; bb = t2.querySelector('.lbar') || bb; lb = bb.querySelector('.lbar-lab') || lb;
+        bb.classList.add('drag');
+      };
+      const placeB = () => {
+        const a = l.span ? (l.span.from || 0) : 0;
+        const b = l.span && l.span.to != null ? l.span.to : S.proj.duration;
+        bb.style.left = t2x(a) + 'px';
+        bb.style.width = Math.max(14, t2x(b) - t2x(a)) + 'px';
+      };
       const from0 = l.span ? (l.span.from || 0) : 0;
       const to0 = l.span && l.span.to != null ? l.span.to : S.proj.duration;
       let applied = 0, moved = false;
@@ -1327,8 +1440,34 @@ export function createTimeline(root, opts = {}){
       const lifted = true, scrub = false;
       const lp = 0;
       const move = (ev) => {
-        if(!moved && Math.abs(ev.clientX - x0) < 4) return;
+        if(ev.pointerId !== pid) return;
+        if(pinch){ if(!moved) vscroll = true; return; }   // 2本指に なったら この 指は ピンチ用（はなしても 時こくを 変えない）
+        if(vscroll){ rows.scrollTop = sy0 - (ev.clientY - y0); return; }
+        if(!moved){
+          const dx = ev.clientX - x0, dy = ev.clientY - y0;
+          if(Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+          /* たてに なぞり はじめたら 一覧の スクロール（帯が 横いっぱいでも 動かせる ように） */
+          if(mode === 'M' && Math.abs(dy) > Math.abs(dx)){ vscroll = true; rows.scrollTop = sy0 - dy; return; }
+          buzz(8);
+          const cb = rows.querySelector('.tlcbar'); if(cb) cb.style.display = 'none';
+        }
         moved = true;
+        /* つかんだ まま 上下の 行へ うつる（動画工房で ふだを ほかの 段へ 運ぶ のと おなじ） */
+        if(mode === 'M'){
+          const rh = (tk.parentElement && tk.parentElement.offsetHeight) || 44;
+          const dyy = ev.clientY - yRef;
+          if(Math.abs(dyy) >= rh * 0.6){
+            const dir = dyy > 0 ? 1 : -1;
+            if(moveRow(l, dir)){
+              reordered = true;
+              S._tlHold = false; onChange(); S._tlHold = true;
+              baked = applied;
+              regrab();
+              buzz(8);
+            }
+            yRef += dir * rh;
+          }
+        }
         const raw = x2t(ev.clientX - rect.left) - x2t(x0 - rect.left);
         if(mode === 'M'){
           /* あたまか おしりの どちらか 近い ほうを すいつかせる */
@@ -1340,41 +1479,45 @@ export function createTimeline(root, opts = {}){
           const dz = z && z.why ? Math.abs(z.v - (to0 + raw)) : Infinity;
           if(da <= dz && a.why){ dt = a.v - from0; at = a; }
           else if(z && z.why){ dt = z.v - to0; at = z; }
-          snapLine(track, at ? at.v : 0, at ? at.why : null);
+          snapLine(tk, at ? at.v : 0, at ? at.why : null);
           applied += shiftBy(l, dt - applied);
-          const px = t2x(applied) - t2x(0);
-          track.querySelectorAll('.pin,.pinline').forEach(el => { el.style.transform = 'translateX(' + px.toFixed(1) + 'px)'; });
-          lab.textContent = beatText(applied);
+          const px = t2x(applied - baked) - t2x(0);
+          tk.querySelectorAll('.pin,.pinline').forEach(el => { el.style.transform = 'translateX(' + px.toFixed(1) + 'px)'; });
+          lb.textContent = beatText(applied);
         } else if(mode === 'L'){
           const sn = snapEdge(from0 + raw, l.id);
-          snapLine(track, sn.v, sn.why);
+          snapLine(tk, sn.v, sn.why);
           const f = Math.max(0, Math.min(to0 - 0.05, sn.v));
           l.span = { from: +f.toFixed(3), to: to0 >= S.proj.duration - 1e-3 ? null : to0 };
-          lab.textContent = 'はじまり ' + f.toFixed(2) + '秒' + (beatOf() ? '・長さ ' + beatText(to0 - f).replace(/^\+/, '').replace(/（.*）/, '') : '');
+          lb.textContent = 'はじまり ' + f.toFixed(2) + '秒' + (beatOf() ? '・長さ ' + beatText(to0 - f).replace(/^\+/, '').replace(/（.*）/, '') : '');
         } else {
           const sn = snapEdge(to0 + raw, l.id);
-          snapLine(track, sn.v, sn.why);
+          snapLine(tk, sn.v, sn.why);
           const t = Math.max(from0 + 0.05, Math.min(S.proj.duration, sn.v));
           const full = t >= S.proj.duration - 1e-3;
           l.span = (from0 <= 1e-6 && full) ? null : { from: from0, to: full ? null : +t.toFixed(3) };
-          lab.textContent = 'おわり ' + t.toFixed(2) + '秒' + (beatOf() ? '・長さ ' + beatText(t - from0).replace(/^\+/, '').replace(/（.*）/, '') : '');
+          lb.textContent = 'おわり ' + t.toFixed(2) + '秒' + (beatOf() ? '・長さ ' + beatText(t - from0).replace(/^\+/, '').replace(/（.*）/, '') : '');
         }
         if(l._tkKey) l._tkKey = null;
-        bar.classList.add('drag');
-        place();
+        bb.classList.add('drag');
+        placeB();
         onChange();
       };
-      const up = () => {
+      const up = (ev) => {
+        if(ev && ev.pointerId !== pid) return;
         window.removeEventListener('pointermove', move);
         window.removeEventListener('pointerup', up);
         window.removeEventListener('pointercancel', up);
         clearTimeout(lp);
         S._tlHold = false;
-        snapLine(track, 0, null);
+        snapLine(tk, 0, null);
         commitEdit();
         /* うごかさずに はなした … ふつうに その 時こくへ（持ち上げた だけ の ときは そのまま） */
-        if(!moved){ S.time = snap(x2t(x0 - rect.left)); S.playing = false; }
-        if(moved && mode === 'M' && lifted && !scrub) toast(beatText(applied) + ' ずらしました');
+        if(!moved && !vscroll){ S.time = snap(x2t(x0 - rect.left)); S.playing = false; }
+        if(moved && mode === 'M' && lifted && !scrub){
+          if(Math.abs(applied) > 1e-6) toast(beatText(applied) + ' ずらしました' + (reordered ? '・ならびも かえました' : ''));
+          else if(reordered) toast('ならびを かえました');
+        }
         onChange();
       };
       window.addEventListener('pointermove', move);
@@ -1446,6 +1589,105 @@ export function createTimeline(root, opts = {}){
     p.style.top = Math.max(8, y - 150) + 'px';
   }
 
+  /* ---------- 🎞 ふだの 上の バー（動画工房と おなじ ⬆⬇◀▶✂⧉🗑） ---------- */
+  const buzz = (ms) => { try{ if(navigator.vibrate) navigator.vibrate(ms || 10); }catch(_){} };
+  /** 行の ならび（画面の 上から）で、となりの 行へ 運ぶ。フォルダは 中身ごと */
+  function moveRow(l, dir){
+    const order = [...rows.querySelectorAll('.trow')].map(r => r.dataset.id);
+    const ids = new Set([l.id]);
+    S.proj.layers.forEach(x => { if(isDescendant(S.proj, x.id, l.id)) ids.add(x.id); });
+    let i = order.indexOf(l.id);
+    if(i < 0) return false;
+    if(dir > 0){ while(i + 1 < order.length && ids.has(order[i + 1])) i++; }
+    const tid = order[i + dir];
+    if(!tid || ids.has(tid)) return false;
+    const target = S.proj.layers.find(x => x.id === tid);
+    if(!target || (target.kind === 'audio') !== (l.kind === 'audio')) return false;
+    const group = S.proj.layers.filter(x => ids.has(x.id));
+    const fromIdx = S.proj.layers.indexOf(group[0]);
+    const toIdx = S.proj.layers.indexOf(target);
+    S.proj.layers = S.proj.layers.filter(x => !ids.has(x.id));
+    let at = S.proj.layers.indexOf(target);
+    if(fromIdx < toIdx) at += 1;
+    S.proj.layers.splice(at, 0, ...group);
+    const keep = S.pick; S.pick = [];
+    settleFolder(l);
+    S.pick = keep;
+    return true;
+  }
+  function nudgeStep(){ return beatLen() ? beatLen() / 2 : 0.1; }
+  function buildClipBar(){
+    const l = S.proj.layers.find(x => x.id === S.sel);
+    if(!l || l.kind === 'cam' || pickDrag) return;
+    const row = rows.querySelector('.trow[data-id="' + l.id + '"]');
+    const track = row && row.querySelector('.track');
+    if(!track) return;
+    const bar = document.createElement('div');
+    bar.className = 'tlcbar';
+    const lock = !!l.locked;
+    const order = [...rows.querySelectorAll('.trow')].map(r => r.dataset.id);
+    const i = order.indexOf(l.id);
+    const b = (c, label, title, off) => {
+      const e = document.createElement('button');
+      e.type = 'button'; e.className = 'cb'; e.dataset.c = c;
+      e.textContent = label; e.title = title; e.setAttribute('aria-label', title);
+      if(off) e.disabled = true;
+      bar.appendChild(e);
+    };
+    b('up', '⬆', 'ひとつ 上の 段へ', lock || i <= 0);
+    b('dn', '⬇', 'ひとつ 下の 段へ', lock || i >= order.length - 1);
+    b('l', '◀', 'すこし 前へ', lock);
+    b('r', '▶', 'すこし うしろへ', lock);
+    b('cut', '✂', 'いまの ところで 切る', lock);
+    b('dup', '⧉', 'ふやす', lock);
+    b('del', '🗑', 'けす', lock);
+    bar.addEventListener('pointerdown', (e) => e.stopPropagation());
+    bar.addEventListener('click', (e) => {
+      const hit = e.target.closest('[data-c]');
+      if(!hit || hit.disabled) return;
+      e.stopPropagation();
+      const c = hit.dataset.c;
+      if(c === 'up' || c === 'dn'){
+        let ok = false;
+        edit('ならびかえ', () => { ok = moveRow(l, c === 'up' ? -1 : 1); });
+        if(ok) buzz(14); else toast('そこへは 動かせません');
+      } else if(c === 'l' || c === 'r'){
+        let d = 0;
+        edit('タイミングを ずらす', () => { d = shiftBy(l, (c === 'l' ? -1 : 1) * nudgeStep()); });
+        if(d) buzz(10);
+      } else if(c === 'cut'){
+        const k = document.getElementById('dkKiru'); if(k) k.click(); return;
+      } else if(c === 'dup'){
+        edit('ふやす', () => { const m = duplicateLayers(S.proj, [l.id]); if(m && m[0]) S.sel = m[0].id; });
+        toast('ふやしました'); buzz(12);
+      } else if(c === 'del'){
+        const all = willRemove(S.proj, [l.id]);
+        if(all.length > 1 && !confirm('フォルダの 中み ' + (all.length - 1) + 'まいも いっしょに けしますか？')) return;
+        edit('レイヤーを削除', () => { removeLayers(S.proj, [l.id]); });
+        S.sel = null;
+        S.selPins = { layer:null, times:[] };
+        toast('けしました（もどす で 戻せます）'); buzz(18);
+      }
+      onChange();
+    });
+    rows.appendChild(bar);
+    /* ふだの 横の あいた 所（同じ 段）に 出す。ほかの 段の ふだに かぶせない */
+    const a = l.span ? (l.span.from || 0) : 0;
+    const z = l.span && l.span.to != null ? l.span.to : S.proj.duration;
+    const bw = bar.offsetWidth, bh = bar.offsetHeight;
+    const tl = track.offsetLeft, tw = trackWidth();
+    const xa = tl + Math.max(0, t2x(a)), xz = tl + Math.min(tw, t2x(z));
+    const top = row.offsetTop;
+    const mid = top + (row.offsetHeight - bh) / 2;
+    if(tl + tw - xz >= bw + 10){ bar.style.left = (xz + 6) + 'px'; bar.style.top = mid + 'px'; }
+    else if(xa - tl >= bw + 10){ bar.style.left = (xa - bw - 6) + 'px'; bar.style.top = mid + 'px'; }
+    else {
+      /* あきが 無い（ふだが 横いっぱい）ときは、自分の ふだの 中（左の つまみの すぐ 右）に */
+      bar.style.left = Math.max(tl + 8, Math.min(tl + tw - bw - 8, xa + 24)) + 'px';
+      bar.style.top = mid + 'px';
+    }
+  }
+
   /* ---------- 並びかえ ---------- */
   /* 名前のところを 長おししても、つまみと 同じように 運べる。
      （つまみが 小さくて さわりにくい ため） */
@@ -1453,9 +1695,19 @@ export function createTimeline(root, opts = {}){
     let timer = null, sx = 0, sy = 0, id = null;
     const clear = () => { clearTimeout(timer); timer = null; };
 
+    let pt = 'mouse';
+    const handoff = () => {
+        clear();
+        if(navigator.vibrate) navigator.vibrate(12);
+        try{ grip.setPointerCapture(id); }catch(_){}
+        grip.dispatchEvent(new PointerEvent('pointerdown', {
+          bubbles: true, clientX: sx, clientY: sy, pointerId: id, pointerType: pt
+        }));
+    };
     head.addEventListener('pointerdown', (e) => {
       if(e.target.closest('button')) return;
-      sx = e.clientX; sy = e.clientY; id = e.pointerId;
+      if(e.target === grip) return;
+      sx = e.clientX; sy = e.clientY; id = e.pointerId; pt = e.pointerType;
       clear();
       timer = setTimeout(() => {
         timer = null;
@@ -1468,8 +1720,12 @@ export function createTimeline(root, opts = {}){
         }));
       }, 320);
     });
+    /* 動画工房と おなじ。たてに 10px ほど なぞると すぐ ならびかえ が はじまる */
     head.addEventListener('pointermove', (e) => {
-      if(timer && (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8)) clear();
+      if(!timer || e.pointerId !== id) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if(Math.abs(dy) >= 10 && Math.abs(dy) > Math.abs(dx)) handoff();
+      else if(Math.abs(dx) > 8) clear();
     });
     ['pointerup','pointercancel','pointerleave'].forEach(ev =>
       head.addEventListener(ev, clear));
@@ -1522,17 +1778,21 @@ export function createTimeline(root, opts = {}){
         S.proj.layers.splice(at, 0, ...group);
         onChange();
       };
-      const end = () => {
-        grip.removeEventListener('pointermove', move);
-        grip.removeEventListener('pointerup', end);
-        grip.removeEventListener('pointercancel', end);
+      /* 行は 作りなおされる ので、指の 行き先は window で 聞く */
+      const pid = e.pointerId;
+      const end = (ev) => {
+        if(ev && ev.pointerId !== pid) return;
+        window.removeEventListener('pointermove', mv);
+        window.removeEventListener('pointerup', end);
+        window.removeEventListener('pointercancel', end);
         settleFolder(l);
         commitEdit();
         onChange();
       };
-      grip.addEventListener('pointermove', move);
-      grip.addEventListener('pointerup', end);
-      grip.addEventListener('pointercancel', end);
+      const mv = (ev) => { if(ev.pointerId === pid) move(ev); };
+      window.addEventListener('pointermove', mv);
+      window.addEventListener('pointerup', end);
+      window.addEventListener('pointercancel', end);
     });
   }
 
@@ -1836,5 +2096,5 @@ export function createTimeline(root, opts = {}){
   return { openShift, build, updatePlayhead, putPin, delPins, delPicked, delPickedKeys, toPin, toggleHold, setLoop,
            askPinTime,
            setEase, currentEase, currentShape, clearPins,
-           copyPins, pastePins, zoomTime };
+           copyPins, pastePins, zoomTime, fitTime };
 }

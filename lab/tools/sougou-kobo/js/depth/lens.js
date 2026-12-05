@@ -7,8 +7,8 @@
      切り抜き … 距離で 被写体を 抜き出す
      立体   … 視点を ゆらして「動く 写真」（作品の 時間で 動く ので 書き出しにも 入る）
    l.dlens に 数字を もつ（深度レンズ と 同じ 0〜100 の 目もり）。深度は 素材として のこす。 */
-import { S, addAsset } from '../state.js?v=443';
-import { makeGL } from './gl.js?v=443';
+import { S, addAsset } from '../state.js?v=444';
+import { makeGL } from './gl.js?v=444';
 
 export function newLens(){
   return {
@@ -120,7 +120,7 @@ function stretch(c, w, h){
 
 /** 絵（img）の 深度を AI で 出して 素材に する。もどり: 素材の id */
 export async function readDepth(img, name, onProg){
-  const { estimate } = await import('./ai.js?v=443');
+  const { estimate } = await import('./ai.js?v=444');
   const src = sized(img);
   const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
   c.getContext('2d').drawImage(src, 0, 0);

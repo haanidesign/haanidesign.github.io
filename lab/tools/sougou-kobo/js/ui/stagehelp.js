@@ -1,8 +1,8 @@
 /* 絵の 上で 直に いじる ときの 手すけ（Lyrica を まねた ところ）。
    ・つまんで 動かす とき、まん中・はし・ほかの 絵の はしに すいつく。すいついた 線を 出す
    ・動かして いる あいだ、位置・大きさ・角度の 数字を 指の そばに 出す */
-import { cornersOf, isFolder } from '../engine/layer.js?v=443';
-import { frameAsset } from '../state.js?v=443';
+import { cornersOf, isFolder } from '../engine/layer.js?v=444';
+import { frameAsset } from '../state.js?v=444';
 
 export function quadOfLayer(l, pose){
   if(!l || !pose || isFolder(l)) return null;

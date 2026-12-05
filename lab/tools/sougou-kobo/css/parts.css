@@ -1244,3 +1244,21 @@ input[type=range].coarse{
   .thead .nm{ font-size:.8rem; }
 }
 @media (pointer:coarse){ #top .ver{ min-height:36px; } }
+
+/* ---------- 動画工房の さわり心地（ふだの バー・よこに すべらせる・ならびかえ） ---------- */
+.tlcbar{
+  position:absolute; z-index:8; display:flex; gap:4px; padding:3px;
+  background:#1E1C14; border-radius:999px; box-shadow:none;
+  -webkit-user-select:none; user-select:none;
+}
+.tlcbar .cb{
+  min-width:40px; min-height:32px; padding:0 .45rem;
+  border:0; border-radius:999px; box-shadow:none !important; transform:none !important;
+  background:#FFFEF7; color:#1E1C14; font-size:.95rem; line-height:1; cursor:pointer;
+}
+.tlcbar .cb:hover{ background:#E1DD60; }
+.tlcbar .cb:disabled{ opacity:.35; cursor:default; background:#FFFEF7; }
+@media (pointer:coarse){ .tlcbar .cb{ min-height:36px; min-width:44px; } }
+/* 名前の 欄は たてに なぞると ならびかえ（ブラウザの スクロールに 取られない ように） */
+.thead{ touch-action:none; }
+#tlSnap.on{ background:var(--main); }
