@@ -35,11 +35,24 @@
     <button id="mute" class="btn-sm" title="作業中の 音を 切る（書き出しには ちゃんと 入ります）" aria-label="音を 切る">🔊</button>
     <button id="undo" class="btn-sm" title="もどす（2本指で たたいても もどせます）" aria-label="もどす" disabled>↶</button>
     <button id="redo" class="btn-sm" title="やりなおし（3本指で たたく）" aria-label="やりなおし" disabled>↷</button>
+    <button id="spineBtn" class="btn-sm" title="ミニSpine に 切りかえる（骨で 動かす）。作った 動きは そのまま ここに 足せます" aria-label="ミニSpine">🦴 ミニSpine</button>
     <button id="guideBtn" class="btn-sm" title="ガイド（三分割・ショート動画の 字が かくれる ところ）。書き出しには 出ません" aria-label="ガイド">📐</button>
     <button id="ovBtn" class="btn-sm" title="俯瞰（シーンを 外から 見る）" aria-label="俯瞰">🛰</button>
     <button id="fit" class="btn-sm" title="画面にあわせる" aria-label="画面にあわせる">⤢</button>
     <button id="setting" class="btn-sm" title="作品の 設定（名前・長さ・画質・保存）" aria-label="設定">⚙</button>
     <button id="export" class="btn-sm btn-g" title="MP4で書き出す">▶ 書き出す</button>
+  </div>
+
+  <!-- 🦴 ミニSpine（同じ 画面の 中で 切りかえる。消さずに とっておくので 2回目からは すぐ） -->
+  <div id="spinePane" hidden>
+    <div class="sp-bar">
+      <b class="sp-ttl">🦴 ミニSpine</b>
+      <span class="sp-tip">動きを 作ったら「総合工房に 足す」。いまの 時こくに コマの レイヤーで 入ります</span>
+      <span class="spacer"></span>
+      <button id="spTake" class="btn-sm btn-g">＋ 総合工房に 足す</button>
+      <button id="spBack" class="btn-sm">← 総合工房に もどる</button>
+    </div>
+    <iframe id="spineFrame" title="ミニSpine"></iframe>
   </div>
 
   <div id="stage">

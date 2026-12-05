@@ -922,6 +922,31 @@ function busy(msg){
 }
 const nextPaint = () => new Promise(r => setTimeout(r, 40));   // 字を 出してから 重い 作業に 入る
 
+/* 総合工房の 中（iframe）で ひらかれて いるか。同じ サイトの ときだけ */
+function embedHost(){
+  try{ return window.parent !== window && typeof window.parent.__sougouTake === 'function' ? window.parent : null; }
+  catch(e){ return null; }
+}
+function spineBox(r){
+  return {
+    at: Date.now(),
+    name: (S.proj.name && S.proj.name !== 'untitled' ? S.proj.name : 'ミニSpine') + '・' + S.proj.current,
+    w: r.W, h: r.H, fps: r.fps, dur: r.dur, bg: S.proj.canvas.bg,
+    frames: r.frames.map(c => c.toDataURL('image/png'))
+  };
+}
+/* 総合工房の 上の「総合工房に 足す」から よばれる */
+window.__spineExport = async function(){
+  if(!S.proj.slots.length) throw new Error('絵が ありません');
+  busy('こまを つくっています…');
+  await nextPaint();
+  try{
+    const r = renderFrames(12, 1080);
+    await saveNow();
+    return spineBox(r);
+  }finally{ busy(''); }
+};
+
 /** 送り先: 'kobo'＝アニメ工房、'sougou'＝総合工房（どちらも 同じ 置き場 haani-handoff を 読む） */
 let SEND_KIND = 'kobo';
 async function sendToKobo(dest){
@@ -935,6 +960,14 @@ async function sendToKobo(dest){
     const r = renderFrames(12, 1080);
     busy((toSougou ? '総合工房' : 'アニメ工房') + 'へ 送っています…');
     await nextPaint();
+    /* 総合工房の 中で ひらいて いる ときは、ページを 移らずに そのまま 足す */
+    const host = embedHost();
+    if(toSougou && host){
+      await saveNow();
+      await host.__sougouTake(spineBox(r));
+      busy('');
+      return;
+    }
     await handoffPut('mini-spine', {
       at: Date.now(),
       name: (S.proj.name && S.proj.name !== 'untitled' ? S.proj.name : 'ミニSpine') + '・' + S.proj.current,

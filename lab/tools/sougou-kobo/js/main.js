@@ -1605,6 +1605,48 @@ $('#group').addEventListener('click', () => {
   toast(ids.length + 'まいを フォルダに入れました');
   refresh();
 });
+/* 🦴 ミニSpine を この 画面の 中で 切りかえて つかう。
+   まえは ページごと 行き来して いて（作品を ほぞん → 読みなおし）おそかった。
+   ここでは 1回 ひらいたら 消さずに かくして おくので、2回目からは すぐ もどれる。
+   動きは 端末の 置き場を とおさず、そのまま いまの 作品に 足す。 */
+const spinePane = $('#spinePane'), spineFrame = $('#spineFrame');
+function showSpine(on){
+  if(on && !spineFrame.src) spineFrame.src = '../mini-spine/index.html?embed=sougou';
+  spinePane.hidden = !on;
+  $('#spineBtn').classList.toggle('on', on);
+  if(!on){ dirty = true; refresh(); }
+}
+async function takeSpine(box){
+  if(!box || !(box.frames && box.frames.length || box.items && box.items.length)){ toast('足せる 動きが ありません'); return false; }
+  const at = +(S.time || 0).toFixed(3);
+  let len = 0;
+  edit('ミニSpine の 動きを 足す', () => {
+    len = appendHandoff(S.proj, box, at);
+    if(len) S.proj.duration = +Math.max(S.proj.duration || 0, at + len).toFixed(3);
+  });
+  if(!len){ toast('足せませんでした'); return false; }
+  for(const a of Object.values(S.proj.assets)){
+    if(!S.imgs[a.id] && a.src){ try{ S.imgs[a.id] = await loadImage(a.src); }catch(_){} }
+  }
+  S.sel = S.proj.layers[0] && S.proj.layers[0].id;
+  showSpine(false);
+  saver.now();
+  toast('🦴 ミニSpine の 動きを ' + at.toFixed(2) + '秒 から 足しました');
+  return true;
+}
+/* ミニSpine の「総合工房へ 送る」からも ここに 来る（ページを 移らない） */
+window.__sougouTake = takeSpine;
+$('#spineBtn').addEventListener('click', () => showSpine(spinePane.hidden));
+$('#spBack').addEventListener('click', () => showSpine(false));
+$('#spTake').addEventListener('click', async () => {
+  const w = spineFrame.contentWindow;
+  if(!w || typeof w.__spineExport !== 'function'){ toast('ミニSpine を 読みこみ中です。すこし まってね'); return; }
+  const b = $('#spTake'); b.disabled = true;
+  try{ await takeSpine(await w.__spineExport()); }
+  catch(err){ toast('足せませんでした: ' + (err && err.message || err)); }
+  finally{ b.disabled = false; }
+});
+
 /* 📏 ならべる（☑ の 絵を 一列・格子・円に／時間を 順に） */
 $('#narabe').addEventListener('click', () => sheet.open('📏 ならべる', (box) => buildNarabeSheet(box, toast)));
 
