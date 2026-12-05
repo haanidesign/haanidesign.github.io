@@ -13,9 +13,9 @@
    しゃべり はじめは その レイヤーの「出す ところ」の あたま。
    きめて いなければ 0秒から。 */
 
-import { fontFamily as mjFamily } from '../moji/text.js?v=460';
-import { S } from '../state.js?v=460';
-import { newLayer, newFolder } from './layer.js?v=460';
+import { fontFamily as mjFamily } from '../moji/text.js?v=461';
+import { S } from '../state.js?v=461';
+import { newLayer, newFolder } from './layer.js?v=461';
 
 export const isTalk = (l) => !!l && l.kind === 'talk';
 

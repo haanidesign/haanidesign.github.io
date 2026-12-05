@@ -13,10 +13,10 @@
    よこ回転・たて回転・ズーム は ふつうの チャンネルなので、
    タイミングピンで うごかせるし、そのまま 動画に 書き出せる。 */
 
-import { S, addAsset } from '../state.js?v=460';
-import { drawDeformed } from './puppet.js?v=460';
-import { newLayer } from './layer.js?v=460';
-import { setPin } from './anim.js?v=460';
+import { S, addAsset } from '../state.js?v=461';
+import { drawDeformed } from './puppet.js?v=461';
+import { newLayer } from './layer.js?v=461';
+import { setPin } from './anim.js?v=461';
 
 export const isPano = (l) => !!l && l.kind === 'pano';
 
