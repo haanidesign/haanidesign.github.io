@@ -1,16 +1,16 @@
 /* 起動と組み立て。 */
 
-import { M } from './engine/math.js?v=340';
+import { M } from './engine/math.js?v=341';
 import { S, newProject, onChange, onRestore, undo, redo, edit, resetUndo,
          beginEdit, commitEdit,
-         canUndo, canRedo, undoLabel, undoDepth, selected, frameAsset } from './state.js?v=340';
+         canUndo, canRedo, undoLabel, undoDepth, selected, frameAsset } from './state.js?v=341';
 import { groupInto, ungroup, isFolder, membersOf, newAudioLayer, setParent,
-         copyLayers, pasteLayers, removeLayers, computeAll } from './engine/layer.js?v=340';
-import { createStage, QUAL, quality, setQuality, qualName, nextQuality } from './ui/stage.js?v=340';
-import { createRenderer } from './render/renderer.js?v=340';
-import { createTimeline } from './ui/timeline.js?v=340';
-import { fmtTime, setPin } from './engine/anim.js?v=340';
-import { toMasks, newMask, maskAnimated, resamplePoly, setMaskKeys } from './engine/mask.js?v=340';
+         copyLayers, pasteLayers, removeLayers, computeAll } from './engine/layer.js?v=341';
+import { createStage, QUAL, quality, setQuality, qualName, nextQuality } from './ui/stage.js?v=341';
+import { createRenderer } from './render/renderer.js?v=341';
+import { createTimeline } from './ui/timeline.js?v=341';
+import { fmtTime, setPin } from './engine/anim.js?v=341';
+import { toMasks, newMask, maskAnimated, resamplePoly, setMaskKeys } from './engine/mask.js?v=341';
 import { createSheet, setDockHook, setFileOpener, buildLayerSheet, buildMotionSheet, buildTextSheet,
          buildEnterSheet, buildTraceSheet, buildBeatSheet, buildCamSheet,
          buildFinishSheet,
@@ -21,28 +21,28 @@ import { createSheet, setDockHook, setFileOpener, buildLayerSheet, buildMotionSh
          setNotifier, buildPathSheet, buildPaintSheet, setPainter,
          setEaseAsker, colorPick, buildFlipSheet, buildSwaySheet, buildCharaSheet, buildSabunSheet, setSpanner,
          setTrainer, setPathReopener, setCamOpener, setLayerOpener, setMasker, setAudioSync,
-         setWarper } from './ui/sheet.js?v=340';
+         setWarper } from './ui/sheet.js?v=341';
 
-import { showNewDoc } from './ui/newdoc.js?v=340';
-import { addImageFiles, addFramesToLayer, replaceLayerImages, loadImage } from './io/image.js?v=340';
-import { fitToCanvas, isBg } from './io/bg.js?v=340';
-import * as Audio from './io/audio.js?v=340';
-import { isTalk, blipTimes } from './engine/talk.js?v=340';
+import { showNewDoc } from './ui/newdoc.js?v=341';
+import { addImageFiles, addFramesToLayer, replaceLayerImages, loadImage } from './io/image.js?v=341';
+import { fitToCanvas, isBg } from './io/bg.js?v=341';
+import * as Audio from './io/audio.js?v=341';
+import { isTalk, blipTimes } from './engine/talk.js?v=341';
 import { autoSaver, listDocs, loadDoc, deleteDoc, migrateOld,
-         newId, whenText, MAX_DOCS } from './io/store.js?v=340';
-import { importPsd } from './io/psd.js?v=340';
-import { readHandoff, handoffProject, appendHandoff, doneHandoff, sendToDouga } from './io/handoff.js?v=340';
-import { autoRig, rigReport, rigRootOf } from './io/rig.js?v=340';
-import { makeSabun } from './io/sabun.js?v=340';
-import { addVideoFile, isVideoFile, VIDEO_MAX_SEC } from './io/video.js?v=340';
-import { splitTextChars } from './io/text.js?v=340';
-import { exportAE } from './io/ae.js?v=340';
+         newId, whenText, MAX_DOCS } from './io/store.js?v=341';
+import { importPsd } from './io/psd.js?v=341';
+import { readHandoff, handoffProject, appendHandoff, doneHandoff, sendToDouga } from './io/handoff.js?v=341';
+import { autoRig, rigReport, rigRootOf } from './io/rig.js?v=341';
+import { makeSabun } from './io/sabun.js?v=341';
+import { addVideoFile, isVideoFile, VIDEO_MAX_SEC } from './io/video.js?v=341';
+import { splitTextChars } from './io/text.js?v=341';
+import { exportAE } from './io/ae.js?v=341';
 import { exportVideo, exportGif, exportAlphaWebm, exportApng, saveVideo, canShareFile,
-         canUseWebCodecs } from './io/export.js?v=340';
-import { pathKeys, pathLength } from './engine/path.js?v=340';
-import { paintDirty } from './engine/paint.js?v=340';
+         canUseWebCodecs } from './io/export.js?v=341';
+import { pathKeys, pathLength } from './engine/path.js?v=341';
+import { paintDirty } from './engine/paint.js?v=341';
 import { newCage, resetCage, cageFlat, cageKeys, cageHasKeys,
-         clearCageKeys, clearLock, hasLock } from './engine/warp.js?v=340';
+         clearCageKeys, clearLock, hasLock } from './engine/warp.js?v=341';
 
 const $ = (s) => document.querySelector(s);
 

@@ -2936,7 +2936,7 @@ async function openTextDialog(dx, dy) {
       <button class="btn-sm ${st.textVertical ? 'on' : ''}" id="tV">たて書き</button>
       <button class="btn-sm ${!st.textVertical ? 'on' : ''}" id="tH">よこ書き</button>
       <button class="btn-sm ${st.textBold ? 'on' : ''}" id="tB">太字</button>
-      ${TEXT_FONTS.map((f, i) => `<button class="btn-sm ${st.textFont === i ? 'on' : ''}" data-tf="${i}">${f[0]}</button>`).join('')}
+      ${TEXT_FONTS.map((f, i) => `<button class="btn-sm ${st.textFont === i ? 'on' : ''}" data-tf="${i}" style="font-family:${f[1].replace(/"/g, "'")}">${f[0]}</button>`).join('')}
     </div>
     <p class="small">いまの 色で 新しい レイヤーに 入ります。あとから「囲って動かす」で 動かせます。</p>
     <div class="btnrow"><button class="btn-y" id="tOk">入れる</button><button id="tNo">やめる</button></div>`);
