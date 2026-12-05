@@ -117,12 +117,54 @@ function sample(keys, time, loopDur){
   if(a.c === 'stepped') return a.v;
   const h = b.t - a.t;
   const t = (time - a.t) / h;
+  if(a.e) return a.v + (b.v - a.v) * easeVal(a.e, t);
   if(a.c === 'linear') return lerp(a.v, b.v, t);
   const m0 = keyTangent(keys, i, loopDur), m1 = keyTangent(keys, i + 1, loopDur);
   const t2 = t*t, t3 = t2*t;
   return (2*t3 - 3*t2 + 1) * a.v + (t3 - 2*t2 + t) * h * m0
        + (-2*t3 + 3*t2) * b.v + (t3 - t2) * h * m1;
 }
+/* ---------- イージング（キー.e） ----------
+   キーに e が あると、次の キーまでを この 曲線で つなぐ。
+   0 → 1 が 「この キーの 値 → 次の キーの 値」。1 を こえたり 0 を 下まわったり しても よい。
+     bez  … 3次ベジェ（x1,y1,x2,y2）。CSS の cubic-bezier と おなじ
+     osc  … 循環。2つの 値の あいだを 行き来して、さいごは 次の キーの 値で 止まる（n 往復）
+     ela  … ぷるん。行きすぎて ふるえ ながら おちつく（n 回）
+     bou  … 弾む。床で はねる ように 止まる
+     draw … 手で 描いた 線（y の 表。x は 等間かく） */
+function easeVal(e, t){
+  t = t < 0 ? 0 : t > 1 ? 1 : t;
+  switch(e.type){
+    case 'bez': return bezY(e.x1, e.y1, e.x2, e.y2, t);
+    case 'osc': { const n = Math.max(1, e.n || 1); return (1 - Math.cos(Math.PI * (2 * n - 1) * t)) / 2; }
+    case 'ela': { const n = Math.max(1, e.n || 1); return 1 - (1 - t) * (1 - t) * Math.cos(Math.PI * 2 * (n - .25) * t); }
+    case 'bou': {
+      const n1 = 7.5625, d1 = 2.75;
+      if(t < 1 / d1) return n1 * t * t;
+      if(t < 2 / d1){ t -= 1.5 / d1; return n1 * t * t + .75; }
+      if(t < 2.5 / d1){ t -= 2.25 / d1; return n1 * t * t + .9375; }
+      t -= 2.625 / d1; return n1 * t * t + .984375;
+    }
+    case 'draw': {
+      const p = e.pts || [0, 1], L = p.length - 1, f = t * L, i = Math.min(L - 1, Math.floor(f));
+      return p[i] + (p[i + 1] - p[i]) * (f - i);
+    }
+  }
+  return t;
+}
+/** ベジェの x が t に なる ところの y（x は 0→1 で 増える だけ なので 2分さがし） */
+function bezY(x1, y1, x2, y2, x){
+  const B = (a, b, s) => 3 * a * s * (1 - s) * (1 - s) + 3 * b * s * s * (1 - s) + s * s * s;
+  let lo = 0, hi = 1, s = x;
+  for(let i = 0; i < 32; i++){
+    const v = B(x1, x2, s);
+    if(Math.abs(v - x) < 1e-5) break;
+    if(v < x) lo = s; else hi = s;
+    s = (lo + hi) / 2;
+  }
+  return B(y1, y2, s);
+}
+
 /** そのキーでの 傾き（Fritsch–Carlson）。はしや 山・谷では 0 */
 function keyTangent(keys, i, loopDur){
   const k = keys[i];

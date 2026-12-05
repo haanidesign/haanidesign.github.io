@@ -1,10 +1,10 @@
 /* JPEG / PNG の読み込み。
    PNG を複数枚まとめて選んだときは、名前順に並べて1レイヤーのコマ列にする。 */
 
-import { S, addAsset, edit, WORK_KEYS } from '../state.js?v=340';
-import { newLayer } from '../engine/layer.js?v=340';
-import { pinChX, pinChY, warpChX, warpChY, maskChX, maskChY, valuesAt } from '../engine/anim.js?v=340';
-import { masksOf } from '../engine/mask.js?v=340';
+import { S, addAsset, edit, WORK_KEYS } from '../state.js?v=341';
+import { newLayer } from '../engine/layer.js?v=341';
+import { pinChX, pinChY, warpChX, warpChY, maskChX, maskChY, valuesAt } from '../engine/anim.js?v=341';
+import { masksOf } from '../engine/mask.js?v=341';
 
 /** File を dataURL にする */
 export function readAsDataURL(file){

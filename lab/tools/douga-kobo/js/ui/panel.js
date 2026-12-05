@@ -3,28 +3,29 @@
 import {
   S, $, $$, clamp, r2, tc, toast, duration, clipEnd, allClips, findClip, selected, selectedAll, setMany, newTrack, newClip,
   snap as pushUndo, syncLinked, uid, linkedOf, unlink
-} from '../state.js?v=82';
-import { MEDIA, paintPoster, mediaLabel, importFiles, LOG } from '../media.js?v=82';
-import { storeOk } from '../store.js?v=82';
-import { bus } from '../bus.js?v=82';
-import { haishokuPicker } from '../../../skin/haishoku.js?v=82';
-import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=82';
-import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=82';
+} from '../state.js?v=83';
+import { MEDIA, paintPoster, mediaLabel, importFiles, LOG } from '../media.js?v=83';
+import { storeOk } from '../store.js?v=83';
+import { bus } from '../bus.js?v=83';
+import { haishokuPicker } from '../../../skin/haishoku.js?v=83';
+import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=83';
+import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=83';
 import { ready as jzReady, styles as jzStyles, newJz, durOf as jzDur, clearCache as jzClear, linesOf as jzLines, cutsOf as jzCuts,
   EDIT_GROUPS as JZ_EDIT, partList as jzParts, cutNow as jzCutNow, partPool as jzPool,
   techOf as jzTech, setTech as jzSetTech, setCutCount as jzSetCuts, cutCountOf as jzCutCount, ovOf as jzOv,
-  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=82';
-import { FX_IN, FX_OUT, FX_LOOP, EASES, ORDERS, fontList, addFontFile,
-  offOf, setOff, clearOff } from '../text.js?v=82';
+  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=83';
+import { fontPick } from './fontpick.js?v=83';
+import { FX_IN, FX_OUT, FX_LOOP, EASES, ORDERS, fontList, fontFamily, addFontFile,
+  offOf, setOff, clearOff } from '../text.js?v=83';
 import {
   addFromMedia, addText, addColor, addLyrics, delSel, dupSel, fitToMedia,
   addTrack, moveTrack, delTrack, renameTrack, saveProject, relink
-} from '../edit.js?v=82';
+} from '../edit.js?v=83';
 
 import {
   groupScene, openScene, sceneClips, keysFor, addArg, REP_PROPS, REP_MODES, newRep,
   copyFx, pasteFx, copyReps, pasteReps, hasFx, hasReps, BLENDS
-} from '../scene.js?v=82';
+} from '../scene.js?v=83';
 
 const DOCK_Q = '(min-width:980px) and (orientation:landscape)';
 export const docked = () => window.matchMedia(DOCK_Q).matches;
@@ -548,7 +549,8 @@ function clipBody(c) {
     w.appendChild(group('もじ', [
       row(null, ta),
       range('大きさ', T.size, 12, 320, 1, 'px', v => { T.size = v; live(); }),
-      pick('書たい', fontList(), T.font || 'rounded', v => { T.font = v; live(); }),
+      row('書たい', fontPick({ list: fontList(), get: () => T.font || 'rounded', fam: fontFamily,
+        set: v => { T.font = v; live(); pushUndo(); bus.all(); } })),
       grid('しくみ', [
         btn(T.vertical ? 'たて書き' : 'よこ書き', 'btn-sm' + (T.vertical ? ' on' : ''),
           () => { T.vertical = !T.vertical; pushUndo(); live(); draw(); }),
@@ -1555,7 +1557,10 @@ function autoBody(w) {
       '「🎲 おまかせ」の ままの ところだけ くじを ひきます。'));
     fixWrap.appendChild(group('いろ・字', [
       fsel('配色', PALETTES.map(x => [x[0], x[0]]), 'palette'),
-      fsel('フォント', fontList(), 'font'),
+      row('フォント', fontPick({ list: [['auto', '🎲 おまかせ'], ...fontList()],
+        get: () => lyFix.font === undefined ? 'auto' : String(lyFix.font),
+        fam: k => k === 'auto' ? null : fontFamily(k),
+        set: v => { if (v === 'auto') delete lyFix.font; else lyFix.font = v; reCount(); draw(); } })),
       fnum('字の 大きさ', 'size', 'おまかせ'),
       fsel('ふとさ', [['400', 'ほそい'], ['700', 'ふつう'], ['800', 'ふとい'], ['900', 'いちばん ふとい']], 'weight'),
       fsel('たて書き', [['no', 'よこ書き'], ['yes', 'たて書き']], 'vertical')

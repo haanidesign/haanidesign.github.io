@@ -1,26 +1,26 @@
 /* ステージ。絵を見せて、指で直接さわれるようにするところ。 */
 
-import { M, clamp } from '../engine/math.js?v=340';
-import { cleanPath } from '../engine/path.js?v=340';
+import { M, clamp } from '../engine/math.js?v=341';
+import { cleanPath } from '../engine/path.js?v=341';
 import { computeAll, pickLayer, hitsLayer, isFolder, membersOf,
-         keepChildren, moveAnchorKeepAll, cornersOf } from '../engine/layer.js?v=340';
-import { liveMasks } from '../engine/mask.js?v=340';
-import { S, beginEdit, commitEdit, edit, onChange, selected, frameAsset, frameImage } from '../state.js?v=340';
-import { hasPins, setPin, valuesAt, pinChX, pinChY, shiftTrack } from '../engine/anim.js?v=340';
+         keepChildren, moveAnchorKeepAll, cornersOf } from '../engine/layer.js?v=341';
+import { liveMasks } from '../engine/mask.js?v=341';
+import { S, beginEdit, commitEdit, edit, onChange, selected, frameAsset, frameImage } from '../state.js?v=341';
+import { hasPins, setPin, valuesAt, pinChX, pinChY, shiftTrack } from '../engine/anim.js?v=341';
 import { buildMesh, buildMeshRect, meshSizeFor, newPin, precompute, needsPrecompute, deform, strokeMesh,
-         bendChain } from '../engine/puppet.js?v=340';
-import { createRenderer } from '../render/renderer.js?v=340';
-import { attachInput } from './input.js?v=340';
-import { bubbleGeom } from '../engine/talk.js?v=340';
-import { newStroke, paintDirty } from '../engine/paint.js?v=340';
+         bendChain } from '../engine/puppet.js?v=341';
+import { createRenderer } from '../render/renderer.js?v=341';
+import { attachInput } from './input.js?v=341';
+import { bubbleGeom } from '../engine/talk.js?v=341';
+import { newStroke, paintDirty } from '../engine/paint.js?v=341';
 import { newCage, idxAt, restAt, movePoint, quadOf, setQuad,
          resetCage, cageFlat, cageHasKeys, cageKeys,
          cageToTime, paintLock, hasLock, transformLock,
-         copyPts, setPts } from '../engine/warp.js?v=340';
+         copyPts, setPts } from '../engine/warp.js?v=341';
 
-import { camOf, camMatrix, depthLen, isCam, withShake } from '../engine/camera.js?v=340';
-import { inCamView } from '../render/camview.js?v=340';
-import { ORBIT_MAX } from '../engine/camera.js?v=340';
+import { camOf, camMatrix, depthLen, isCam, withShake } from '../engine/camera.js?v=341';
+import { inCamView } from '../render/camview.js?v=341';
+import { ORBIT_MAX } from '../engine/camera.js?v=341';
 
 /* ---- 作業中の 画質 ----
    絵を のせると、毎コマ ぜんぶ 描き直すのが おもい。

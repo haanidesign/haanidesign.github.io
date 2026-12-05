@@ -261,6 +261,17 @@ const WHOLE = [
       keys(a, B.head, 'rot', [[0,0],[.12,9],[.2,7],[.62,7],[.75,0],[1,0]]);
       eyeHold(a, [[.12, .66]]);
   }},
+  /* 上下に ぽよぽよ つぶれる。足もと → 体 → 頭 → 腕 の じゅんに すこしずつ おくれて
+     うごくので、ゼリーの ように はずむ（Alight Motion の「弾力＋ずらし」と おなじ 考え） */
+  { name:'ぽよぽよ', icon:'🍡', dur:1.2, fn:(a,B) => {
+      const sq = (b, amp, lag) => squash(a, b, wave(2, amp, lag).map(([f, v]) => [f, 1 + v]));
+      sq(B.root, .035, 0);
+      if(B.body !== B.root) sq(B.body, .025, -.08);
+      if(B.head !== B.body) sq(B.head, .02, -.16);
+      keys(a, B.head, 'rot', wave(1, 3, -.12));
+      keys(a, B.armR, 'rot', wave(2, 6, -.22));
+      keys(a, B.armL, 'rot', wave(2, -6, -.22));
+  }},
   /* 頭と 体を こきざみに ゆらして、髪や 飾りを なびかせ つづける */
   { name:'風に なびく', icon:'🌬', dur:1.6, fn:(a,B) => {
       keys(a, B.head, 'rot', wave(3, 1.6));
@@ -304,6 +315,16 @@ const ONE = [
       const walk = (id, d) => {
         const x = boneById(id); if(!x) return;
         keys(a, x, 'rot', wave(1, 14 * Math.pow(0.85, d), -0.09 * d));
+        (kids[id] || []).forEach(k => walk(k, d + 1));
+      };
+      walk(b.id, 0);
+  }},
+  /* えらんだ 骨から 先まで、上下に ぽよぽよ。先へ 行くほど おくれて、すこし 小さく ゆれる */
+  { name:'ぽよぽよ（先まで ずらす）', icon:'🍡', fn:(a,b) => {
+      const kids = childMap(S.proj);
+      const walk = (id, d) => {
+        const x = boneById(id); if(!x) return;
+        squash(a, x, wave(2, .035 * Math.pow(0.8, d), -0.08 * d).map(([f, v]) => [f, 1 + v]));
         (kids[id] || []).forEach(k => walk(k, d + 1));
       };
       walk(b.id, 0);
@@ -864,7 +885,7 @@ function renderFrames(fps, maxSide, onStep){
   const st = {}, useSpring = S.spring || S.proj.bones.some(b => b.spring);
   const pose = t => { const p = computePose(S.proj, a, t); applyIKs(S.proj, p); applySprings(S.proj, p, dt, st, useSpring); return p; };
   // 揺れが おちつくまで 1ループ 空回し（つなぎ目が とばないように）
-  if(useSpring) for(let i = 0; i < n; i++) pose(i * dt);
+  if(useSpring || (typeof jigSlots === 'function' && jigSlots().length)) for(let i = 0; i < n; i++) pose(i * dt);
   const out = [], spFrames = setupPose();
   for(let i = 0; i < n; i++){
     const p = pose(i * dt);
@@ -901,14 +922,18 @@ function busy(msg){
 }
 const nextPaint = () => new Promise(r => setTimeout(r, 40));   // 字を 出してから 重い 作業に 入る
 
-async function sendToKobo(){
+/** 送り先: 'kobo'＝アニメ工房、'sougou'＝総合工房（どちらも 同じ 置き場 haani-handoff を 読む） */
+let SEND_KIND = 'kobo';
+async function sendToKobo(dest){
   if(!S.proj.slots.length) return setStatus('絵が ありません');
+  const toSougou = dest === 'sougou';
+  SEND_KIND = toSougou ? 'sougou' : 'kobo';
   sheet.hide();
   busy('こまを つくっています…');
   await nextPaint();
   try{
     const r = renderFrames(12, 1080);
-    busy('アニメ工房へ 送っています…');
+    busy((toSougou ? '総合工房' : 'アニメ工房') + 'へ 送っています…');
     await nextPaint();
     await handoffPut('mini-spine', {
       at: Date.now(),
@@ -917,7 +942,7 @@ async function sendToKobo(){
       frames: r.frames.map(c => c.toDataURL('image/png'))
     });
     await saveNow();
-    location.href = '../anime-kobo/?from=mini-spine';
+    location.href = toSougou ? '../sougou-kobo/?from=mini-spine' : '../anime-kobo/?from=mini-spine';
   }catch(err){
     busy('');
     alert('送れませんでした: ' + (err && err.message || err));
@@ -1065,6 +1090,7 @@ function openExport(){
       g.appendChild(b);
     };
     big('🎬', 'アニメ工房へ 送る', 'こま（12まい/秒）の レイヤーに なって ひらきます。文字や 背景を 足して 仕上げる 用。', sendToKobo);
+    big('🧩', '総合工房へ 送る', 'こまの レイヤーに なって ひらきます。文字・音・カメラ・エフェクトを 足して 動画に する 用。', () => sendToKobo('sougou'));
     big('📼', '動画工房へ 送る', 'すける アニメPNG に して ひらきます（背景は 動画工房で 下に しける）。音楽や ほかの 動画と つなぐ 用。', sendToDouga);
     big('🎞', '動画で 保存（背景あり）', 'mp4 か webm。くり返しの 回数は 下で えらべます。', () => saveVideo(true));
     big('🫥', 'アニメPNG で 保存（すける）', '背景なしで ずっと くり返す 動く 画像。ふちも きれいに すける。重ねて 使う 用。', saveApng);
@@ -2374,7 +2400,7 @@ $('#btnRec').title = 'いまの アニメを 動画で 保存（キャンバス�
 /* ================= ボタンを 足す ================= */
 (() => {
   const exp = el('button', 'btn btn-sm btn-y', '📤 書き出し'); exp.id = 'btnExport';
-  exp.onclick = openExport;
+  exp.onclick = () => openExport();   // あとから 足した 書き出し（GIF など）も 出る ように、押した ときに 呼ぶ
   const nw = el('button', 'btn btn-sm', '🆕 新しく'); nw.id = 'btnNew';
   nw.onclick = newDoc;
   const acts = $('.tb-actions');

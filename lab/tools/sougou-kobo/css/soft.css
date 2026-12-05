@@ -22,7 +22,7 @@
   /* ---- 文字 ---- */
   --ink:       #1E1C14;   /* ほぼ黒（動画工房と 同じ） */
   --ink2:      #5C5843;   /* 本文の そえ書き */
-  --gray:      #8A8470;   /* うすい そえ書き */
+  --gray:      #6E6857;   /* そえ書き（うすく しすぎない。紙の 上で 読める こさ） */
 
   /* ---- 強調 ---- */
   --main:      #E1DD60;   /* ライム */
@@ -44,8 +44,9 @@
   /* 枠の そとに かける まく（描画が 読む）。作業面と 同じ 黒 */
   --outside:   rgba(244,242,228,.86);
 
-  --shadow:    0 1px 2px rgba(30,28,20,.05), 0 10px 30px rgba(30,28,20,.07);
-  --shadow-sm: 0 1px 2px rgba(30,28,20,.06);
+  /* はぁにデザインは 影なし。区切りは 細い 線で */
+  --shadow:    none;
+  --shadow-sm: none;
 
   --bd:  none;
   --bd2: none;
@@ -95,7 +96,7 @@ button.on{ background:var(--ink); color:#fff; border-color:var(--ink); transform
 }
 /* 押せない ボタンは 白ぬけ＋うすい 字（すけさせるだけ だと 分かりにくい） */
 button:disabled{
-  opacity:1; background:var(--paper); color:#C2C6CD;
+  opacity:1; background:var(--paper); color:#ABA691;
   border-color:var(--line); box-shadow:none;
 }
 button:disabled:hover{ background:var(--paper); }
@@ -137,7 +138,7 @@ input[type=range]{ background:transparent; accent-color:var(--ink); }
   background:rgba(255,255,255,.6); color:var(--ink);
   font-weight:700; padding:.15rem .7rem; border-color:transparent;
 }
-#top .ver{ color:rgba(30,28,20,.4); border-color:transparent; }
+#top .ver{ color:rgba(30,28,20,.62); border-color:transparent; }
 #top .ver:hover{ background:rgba(255,255,255,.55); }
 #top button{ border-radius:999px; background:rgba(255,255,255,.72); border-color:transparent; }
 #top button:hover{ background:#fff; }
@@ -179,9 +180,9 @@ input[type=range]{ background:transparent; accent-color:var(--ink); }
 /* ---------- タイムライン ---------- */
 #list{
   background:var(--paper);
-  border-top:0;
+  border-top:1.5px solid var(--ink);
   border-radius:16px 16px 0 0;
-  box-shadow:0 -2px 26px rgba(16,17,20,.06);
+  box-shadow:none;
 }
 #tracks{ gap:.3rem; padding:.4rem .5rem .55rem; }
 /* トラックの 名前は 白い カード、帯は 黒い 作業面 ―― 対比を はっきり */
@@ -269,13 +270,13 @@ input[type=range]{ background:transparent; accent-color:var(--ink); }
 .playhead{
   background:var(--ink);
   width:2px; border-radius:2px;
-  box-shadow:0 0 6px rgba(16,17,20,.25);
+  box-shadow:none;
 }
 
 .pin{
   border:0; border-radius:5px;
   background:var(--main);
-  box-shadow:0 1px 3px rgba(16,17,20,.2);
+  box-shadow:inset 0 0 0 1px rgba(30,28,20,.35);
 }
 .pin:hover{ background:#C8C24A; }
 .pin.on{ background:var(--ink); }
@@ -285,8 +286,8 @@ input[type=range]{ background:transparent; accent-color:var(--ink); }
 /* ---------- シート（せってい） ---------- */
 #sheet{
   background:var(--paper);
-  border:0; border-radius:18px 18px 0 0;
-  box-shadow:0 -10px 44px rgba(16,17,20,.13);
+  border:0; border-top:1.5px solid var(--ink); border-radius:18px 18px 0 0;
+  box-shadow:none;
 }
 #sheet .handle{ background:#DCD8C2; opacity:1; }
 /* 見出しは 黒ピルを やめて、ライムの 点＋太字（見本の 小見出しに 近い） */
@@ -327,12 +328,12 @@ hr,.sep{ border-color:var(--line); }
 #exFill{ background:var(--main); }
 #newdoc .card,#exporting .card{
   background:var(--paper);
-  border:0; border-radius:26px;
-  box-shadow:var(--shadow);
+  border:0; border-top:1.5px solid var(--ink); border-radius:26px;
+  box-shadow:none;
 }
 #newdoc{
   background:var(--cream);
-  background-image:radial-gradient(circle, rgba(16,17,20,.055) 1.3px, transparent 1.4px);
+  background-image:none;
 }
 
 
@@ -345,10 +346,10 @@ hr,.sep{ border-color:var(--line); }
 }
 #newdoc .docopen:hover{ background:#F4F1C8 !important; border-color:#DED8A4; }
 #newdoc .docopen img{ border:1px solid #E9E5BD; border-radius:9px; background:#fff; }
-#newdoc .doctext i{ color:#8A8567; }
+#newdoc .doctext i{ color:var(--gray); }
 #newdoc .docdel{
   background:#FBFAEC; border:1px solid #E9E5BD; border-radius:14px;
-  color:#8A8567; box-shadow:none;
+  color:var(--gray); box-shadow:none;
 }
 #newdoc .docdel:hover{ background:#FBE3E0; border-color:#F0C9C3; color:#C0392B; }
 .sizepick{ background:var(--paper); border:1px solid var(--line); box-shadow:var(--shadow-sm); }

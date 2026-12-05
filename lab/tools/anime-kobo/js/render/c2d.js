@@ -3,22 +3,22 @@
    renderer.js の中身だけを変えれば済むようにしてある。 */
 
 import { computeAll, cornersOf, drawOrder, isFolder, isAdjust, membersOf,
-         nearestFolder } from '../engine/layer.js?v=340';
-import { camOf, fishK, fishMap } from '../engine/camera.js?v=340';
-import { liveMasks } from '../engine/mask.js?v=340';
-import { valuesAt } from '../engine/anim.js?v=340';
-import { S, frameAsset, frameImage, isDraft } from '../state.js?v=340';
+         nearestFolder } from '../engine/layer.js?v=341';
+import { camOf, fishK, fishMap } from '../engine/camera.js?v=341';
+import { liveMasks } from '../engine/mask.js?v=341';
+import { valuesAt } from '../engine/anim.js?v=341';
+import { S, frameAsset, frameImage, isDraft } from '../state.js?v=341';
 import { deform, drawDeformed, precompute, needsPrecompute, buildMesh, buildMeshRect,
-         meshSizeFor } from '../engine/puppet.js?v=340';
-import { handOn, handFrame, handMeshSize, boil, boilPx, handShift } from '../engine/hand.js?v=340';
-import { paintCanvas } from '../engine/paint.js?v=340';
-import { panoCanvas } from '../engine/pano.js?v=340';
-import { ballOn, ballCanvas } from '../engine/ball.js?v=340';
-import { roomCanvas } from '../engine/room.js?v=340';
-import { talkCanvas } from '../engine/talk.js?v=340';
-import { homography, applyH } from '../engine/warp.js?v=340';
-import { drawCamView } from './camview.js?v=340';
-import { cageMesh, cageXY, cageFlat, cagePoint } from '../engine/warp.js?v=340';
+         meshSizeFor } from '../engine/puppet.js?v=341';
+import { handOn, handFrame, handMeshSize, boil, boilPx, handShift } from '../engine/hand.js?v=341';
+import { paintCanvas } from '../engine/paint.js?v=341';
+import { panoCanvas } from '../engine/pano.js?v=341';
+import { ballOn, ballCanvas } from '../engine/ball.js?v=341';
+import { roomCanvas } from '../engine/room.js?v=341';
+import { talkCanvas } from '../engine/talk.js?v=341';
+import { homography, applyH } from '../engine/warp.js?v=341';
+import { drawCamView } from './camview.js?v=341';
+import { cageMesh, cageXY, cageFlat, cagePoint } from '../engine/warp.js?v=341';
 
 const INK = '#1E1C14', MAIN = '#E1DD60', PAPER = '#FFFEF7', PINK = '#F2A0B8';
 

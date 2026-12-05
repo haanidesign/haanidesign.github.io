@@ -1,13 +1,13 @@
 /* ステージ（プレビュー）に えがく。 */
-import { S, clamp, findClip } from './state.js?v=82';
-import { MEDIA, animFrame } from './media.js?v=82';
-import { drawText as paintText, textBox, glyphSpots } from './text.js?v=82';
-import { beatOn, beatAt } from './beat.js?v=82';
-import { drawPat, drawDeco } from './pattern.js?v=82';
-import { drawTrans } from './trans.js?v=82';
-import { camAt } from './camera.js?v=82';
-import { draw as jzDraw } from './jz.js?v=82';
-import { sceneTime, withArgs, repPose } from './scene.js?v=82';
+import { S, clamp, findClip } from './state.js?v=83';
+import { MEDIA, animFrame } from './media.js?v=83';
+import { drawText as paintText, textBox, glyphSpots } from './text.js?v=83';
+import { beatOn, beatAt } from './beat.js?v=83';
+import { drawPat, drawDeco } from './pattern.js?v=83';
+import { drawTrans } from './trans.js?v=83';
+import { camAt } from './camera.js?v=83';
+import { draw as jzDraw } from './jz.js?v=83';
+import { sceneTime, withArgs, repPose } from './scene.js?v=83';
 
 /* えがく 先は 2つ。
      out  … 作品の 大きさ そのまま。書き出し・録画・見本の 絵に つかう

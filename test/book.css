@@ -1,0 +1,64 @@
+/* 本棚 */
+.shelf2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:3rem;align-items:center;margin-bottom:5rem;}
+.shelf2-books{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:.5rem;
+  padding:2.6rem 2rem 0;border-radius:20px;background:var(--ink);perspective:1600px;min-height:440px;overflow:hidden;}
+.shelf2-board{position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(#3a3628,#2a271d);border-top:2px solid #4b4634;}
+/* 本は 背表紙を こちらに 向けて 立てる。押せる 本は 手前に 引き出すと 表紙が 見える */
+.book3{all:unset;position:relative;z-index:1;display:block;height:330px;aspect-ratio:800/1132;margin:0 -96px 34px;cursor:pointer;
+  transform-style:preserve-3d;transform:rotateY(90deg);transition:transform .8s var(--ease),margin .8s var(--ease);}
+.book3:hover,.book3:focus-visible,.book3.peek{transform:rotateY(18deg) translateZ(40px);margin:0 10px 34px;z-index:3;}
+.b-cover{position:absolute;inset:0;border-radius:2px 8px 8px 2px;overflow:hidden;background:#fff;transform:translateZ(14px);
+  box-shadow:0 24px 30px -12px rgba(0,0,0,.6);}
+.b-cover img{width:100%;height:100%;object-fit:cover;}
+.b-cover::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.25),rgba(255,255,255,.15) 5%,transparent 12%);}
+.b-spine{position:absolute;top:0;bottom:0;left:0;width:28px;transform-origin:left;transform:rotateY(-90deg) translateX(-14px);
+  display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:.8rem 0;border-radius:2px;
+  background:var(--main);color:var(--ink);box-shadow:inset -3px 0 6px rgba(0,0,0,.15),inset 3px 0 6px rgba(255,255,255,.3);}
+.book3.b2 .b-spine{background:var(--pink);}
+.b-spine em{font-style:normal;writing-mode:vertical-rl;font-size:.72rem;font-weight:900;background:var(--ink);color:var(--main);border-radius:3px;padding:.3rem .1rem;}
+.book3.b2 .b-spine em{color:var(--pink);}
+.b-spine i{font-style:normal;writing-mode:vertical-rl;font-size:.78rem;font-weight:900;letter-spacing:.08em;flex:1;}
+.b-spine b{font-family:var(--en);font-size:.5rem;writing-mode:vertical-rl;letter-spacing:.1em;}
+/* 飾りの 本（押せない） */
+.deco{position:relative;z-index:0;width:22px;margin-bottom:34px;border-radius:2px;
+  box-shadow:inset -3px 0 6px rgba(0,0,0,.25),inset 3px 0 6px rgba(255,255,255,.12);}
+
+/* 読む画面 */
+.reader{position:fixed;inset:0;z-index:160;background:#1b1a14;display:flex;flex-direction:column;color:var(--paper);}
+.reader[hidden]{display:none;}
+.r-top{display:flex;align-items:center;gap:1rem;padding:1rem 1.2rem;}
+.r-title{font-size:1rem;margin-right:auto;}
+.r-link{color:var(--main);font-weight:700;font-size:.9rem;text-decoration:none;}
+.r-x,.r-bar button{width:2.8rem;height:2.8rem;border-radius:50%;border:none;background:var(--paper);color:var(--ink);font-size:1.2rem;cursor:pointer;}
+.r-x:hover,.r-bar button:hover{background:var(--main);}
+.r-bar button:disabled{opacity:.3;cursor:default;}
+.r-stage{flex:1;display:flex;align-items:center;justify-content:center;perspective:2200px;padding:0 1rem;min-height:0;}
+.r-book{position:relative;height:min(78vh,calc((100vw - 2rem) * 1132 / 1600));aspect-ratio:1600/1132;transform-style:preserve-3d;}
+.r-base{position:absolute;top:0;bottom:0;width:50%;background:#fff;}
+.r-base img,.leaf img{width:100%;height:100%;object-fit:contain;background:#fff;display:block;}
+.r-base.r{right:0;box-shadow:0 30px 50px -20px rgba(0,0,0,.7);}
+.leaf{position:absolute;top:0;bottom:0;left:0;width:50%;transform-origin:right center;transform-style:preserve-3d;
+  transition:transform .9s cubic-bezier(.45,.05,.25,1);}
+.leaf.on{transform:rotateY(180deg);}
+.leaf>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;background:#fff;}
+.leaf>.bk{transform:rotateY(180deg);}
+.leaf>div::after{content:'';position:absolute;inset:0;pointer-events:none;}
+.leaf>.fr::after{background:linear-gradient(270deg,rgba(0,0,0,.18),transparent 8%);}
+.leaf>.bk::after{background:linear-gradient(90deg,rgba(0,0,0,.18),transparent 8%);}
+.r-bar{display:flex;align-items:center;justify-content:center;gap:1.4rem;padding:1rem;}
+.r-no{font-family:var(--en);font-size:.85rem;color:var(--main);min-width:5em;text-align:center;}
+/* スマホは 1ページずつ */
+.reader.single .r-book{height:min(76vh,calc((100vw - 1.2rem) * 1132 / 800));aspect-ratio:800/1132;}
+.reader.single .r-base,.reader.single .leaf{display:none;}
+.r-one{position:absolute;inset:0;background:#fff;display:none;}
+.r-one img{width:100%;height:100%;object-fit:contain;}
+.reader.single .r-one{display:block;}
+
+@media (max-width:860px){
+  .shelf2{grid-template-columns:1fr;gap:2rem;}
+  .shelf2-books{min-height:320px;padding:2rem 1rem 0;}
+  .book3{height:250px;margin:0 -74px 34px;}
+  .book3:hover,.book3:focus-visible,.book3.peek{margin:0 6px 34px;}
+}
+@media (max-width:860px){.deco:nth-of-type(n+6){display:none}}
+.tcy{text-combine-upright:all;-webkit-text-combine:horizontal}
