@@ -6,10 +6,10 @@
    ひらき おわったら doneHandoff() で 置き場と ?from= を 消す
    （とちゅうで 読みなおしに なっても、もう いちど 受けとれる ように）。 */
 
-import { newProject } from '../state.js?v=461';
-import { newLayer } from '../engine/layer.js?v=461';
-import { spreadFrames } from '../engine/anim.js?v=461';
-import { uid } from '../engine/math.js?v=461';
+import { newProject } from '../state.js?v=462';
+import { newLayer } from '../engine/layer.js?v=462';
+import { spreadFrames } from '../engine/anim.js?v=462';
+import { uid } from '../engine/math.js?v=462';
 
 const DB = 'haani-handoff';
 
@@ -55,7 +55,7 @@ export function appendHandoff(pj, box, start){
       pj.assets[id] = { id, name: (it.name || 'コマ') + (i + 1), src, w: it.w || box.w, h: it.h || box.h };
       return id;
     });
-    const l = newLayer(single ? 'ミニSpine' : (it.name || 'ミニSpine' + (n + 1)), ids);
+    const l = newLayer(single ? ('🦴 ' + (box.name || 'ミニSpine')) : (it.name || 'ミニSpine' + (n + 1)), ids);
     l.x = cx; l.y = cy;
     spreadFrames(l, dur / it.frames.length, t);
     l.loop = { from: +t.toFixed(3), to: +(t + dur).toFixed(3), mode: 'loop' };

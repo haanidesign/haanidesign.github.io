@@ -1410,3 +1410,13 @@ body.has-sk.docked #top #docSize, body.has-sk.docked #top #qBtn{ display:none; }
 #spPip.mini{ width:auto; }
 #spPip.mini .pip-cv, #spPip.mini .pip-msg{ display:none; }
 #spPip.mini .pip-bar{ border-bottom:0; }
+#spinePane .sp-chara{ max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; background:var(--paper); border:1px solid var(--ink); }
+#spinePane .sp-cn{ font-weight:800; }
+#spinePane .sp-sk{ display:flex; align-items:center; gap:.3rem; min-width:0; }
+#spinePane .sp-sk .sk-name{ display:flex; align-items:center; gap:.2rem; min-width:3rem; max-width:11rem; font-weight:800;
+  overflow:hidden; white-space:nowrap; padding:0 .3rem; }
+#spinePane .sp-sk .sp-nm{ overflow:hidden; text-overflow:ellipsis; }
+#spinePane .sp-sk .sk-dot{ font-size:.75rem; }
+#spinePane .sp-sk .sk-dot[hidden]{ display:none; }
+#spinePane .sp-sk .sk-save{ background:var(--ink); color:var(--main); }
+.sp-newchara{ margin:0 0 .8rem; }

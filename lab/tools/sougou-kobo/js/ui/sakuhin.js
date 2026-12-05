@@ -10,7 +10,7 @@
 
    サーバーが 無い（公開版）ときは ボタンを 出さない。 */
 
-import { S, changeCount, onBump } from '../state.js?v=461';
+import { S, changeCount, onBump } from '../state.js?v=462';
 
 const API = '/api/kobo';
 let H = null;               // main.js から もらう 呼び出し口
@@ -19,7 +19,7 @@ let busy = false;
 let enabled = false;
 
 /* ---------- かぎ（ハッシュ）。http の タブレットでは crypto.subtle が 使えない ので 自前で ---------- */
-function hashStr(s){
+export function hashStr(s){
   let h1 = 0xdeadbeef ^ s.length, h2 = 0x41c6ce57 ^ s.length;
   for(let i = 0; i < s.length; i++){
     const c = s.charCodeAt(i);
@@ -43,7 +43,7 @@ function hashBytes(buf){
 }
 const sent = new Set();     // この ページで もう 預けた かぎ
 
-function dataUrlParts(src){
+export function dataUrlParts(src){
   const m = /^data:([^;,]+)(;base64)?,/.exec(src || '');
   if(!m) return null;
   const body = src.slice(m[0].length);
@@ -56,7 +56,7 @@ function dataUrlParts(src){
   return { type: m[1], bytes };
 }
 
-async function putMedia(key, bytes, type){
+export async function putMedia(key, bytes, type){
   if(sent.has(key)) return;
   try{
     const r = await fetch(API + '/media/' + key + '/exists', { cache: 'no-store' });
@@ -67,7 +67,7 @@ async function putMedia(key, bytes, type){
   sent.add(key);
 }
 
-function blobToDataUrl(b){
+export function blobToDataUrl(b){
   return new Promise((ok, ng) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = ng; r.readAsDataURL(b); });
 }
 
@@ -88,7 +88,7 @@ export function markClean(){ savedAt = changeCount(); paint(); }
 export function markNew(){ savedAt = changeCount() - (S.proj && S.proj.layers && S.proj.layers.length ? 1 : 0); paint(); }
 
 /* ---------- 小窓 ---------- */
-function modal(title){
+export function modal(title){
   const back = document.createElement('div');
   back.className = 'sk-back';
   back.innerHTML = '<div class="sk-box" role="dialog" aria-modal="true"><div class="sk-head"><h2></h2><button class="sk-close" aria-label="とじる">✕</button></div><div class="sk-body"></div></div>';
@@ -101,7 +101,7 @@ function modal(title){
   return { back, body: back.querySelector('.sk-body'), close };
 }
 
-function ask(title, text, opt = {}){
+export function ask(title, text, opt = {}){
   return new Promise((resolve) => {
     const m = modal(title);
     m.back.querySelector('.sk-box').classList.add('sk-small');

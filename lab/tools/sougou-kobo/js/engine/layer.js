@@ -1,16 +1,16 @@
 /* レイヤーの形と、そこから世界の位置を出す計算。
    PHASE 1 ではトランスフォームは静的な値。PHASE 2 でここにピン（キーフレーム）が乗る。 */
 
-import { M, uid, ptInQuad } from './math.js?v=461';
-import { valuesAt as evalAt, setPin, shiftTrack, remapTime } from './anim.js?v=461';
+import { M, uid, ptInQuad } from './math.js?v=462';
+import { valuesAt as evalAt, setPin, shiftTrack, remapTime } from './anim.js?v=462';
 import { isCam, camOf, camMatrix, depthLen, is3D, quad3D,
          camOrbiting, sheetQuad3D, quadFromM, camDefocus,
-         withShake } from './camera.js?v=461';
-import { deformPoint, swayPose, swayTilt } from './puppet.js?v=461';
-import { cageDeformPoint, cageMoved, homography, applyH } from './warp.js?v=461';
-import { handTime } from './hand.js?v=461';
-import { physAngle } from './phys.js?v=461';
-import { WORK_KEYS } from '../state.js?v=461';
+         withShake } from './camera.js?v=462';
+import { deformPoint, swayPose, swayTilt } from './puppet.js?v=462';
+import { cageDeformPoint, cageMoved, homography, applyH } from './warp.js?v=462';
+import { handTime } from './hand.js?v=462';
+import { physAngle } from './phys.js?v=462';
+import { WORK_KEYS } from '../state.js?v=462';
 
 /** レイヤーを1つ作る。frames はアセットIDの配列＝コマ列（PHASE 1 では1枚） */
 /** カメラを 1つ 作る。まん中に、ズーム1で 置く。

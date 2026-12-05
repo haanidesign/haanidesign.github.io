@@ -936,7 +936,7 @@ function projUid(){
 function liveSig(){
   const imgs = S.proj.images;
   const j = JSON.stringify(S.proj, (k, v) =>
-    (k === 'bind' || k === '_xy' || k === 'current' || k === 'name' || k === 'uid') ? undefined
+    (k === 'bind' || k === '_xy' || k === 'current' || k === 'name' || k === 'uid' || k === 'saveId') ? undefined
     : (k === 'images' && v === imgs ? Object.keys(v) : v));
   let h = 5381;
   for(let i = 0; i < j.length; i++) h = ((h << 5) + h + j.charCodeAt(i)) | 0;
