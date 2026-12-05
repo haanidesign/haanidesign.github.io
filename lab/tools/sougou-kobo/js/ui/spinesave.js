@@ -53,7 +53,13 @@ export async function initSpineSave({ pane, frame, toast, busy, spineWin }){
     nm.title = saveId ? '「' + name + '」（PC に 保存ずみ）' : 'まだ PC に 保存して いません';
     dot.hidden = !dirty();
     /* ミニSpine の 中の「🗂 作品」（端末の 中の 一覧）は かくす。こちらの「作品一覧」を つかう */
-    try{ const b = frame.contentDocument.getElementById('btnWorks'); if(b && !b.hidden) b.hidden = true; }catch(e){}
+    try{
+      const d = frame.contentDocument;
+      const b = d.getElementById('btnWorks'); if(b && b.style.display !== 'none') b.style.display = 'none';
+      /* 中の「💾 保存」「📂 開く」は ファイルに 書き出す／ファイルから 読む もの。名前を かえて まちがえない ように */
+      const sv = d.getElementById('btnSave'); if(sv && !sv.dataset.re){ sv.dataset.re = '1'; sv.textContent = '📄 ファイルへ'; sv.title = 'キャラを .json ファイルに して ダウンロード（PC への 保存は 上の「保存」）'; }
+      const ld = d.getElementById('btnLoad'); if(ld && !ld.dataset.re){ ld.dataset.re = '1'; ld.textContent = '📂 ファイルから'; }
+    }catch(e){}
   }
   setInterval(paint, 700);
 
