@@ -1438,3 +1438,8 @@ body.has-sk.docked #top #docSize{ display:none; }
 /* 名前の 欄は たてに なぞると ならびかえ（ブラウザの スクロールに 取られない ように） */
 .thead{ touch-action:none; }
 #tlSnap.on{ background:var(--main); }
+
+/* ひらがなだけ の3つボタン：欄からはみ出さない */
+.rowbtns.kanarow{ flex-wrap:wrap; min-width:0; }
+.rowbtns.kanarow button{ flex:1 1 0; min-width:0; padding-left:8px; padding-right:8px; }
+@media (pointer:coarse){ .rowbtns.kanarow button{ min-height:40px; } }

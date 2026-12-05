@@ -1,7 +1,7 @@
 /* もじの 組み方（よこ書き・たて書き・ツメ）と、うごき（エフェクト）。
    1文字ずつ 置き場を 出して、1文字ずつ うごかす。 */
 /* 動画工房（douga-kobo/js/text.js）から もってきた。動画工房の S・拍・bus は shim.js が かわりに 出す。 */
-import { S, clamp, beatOn, beatSec, beatAt, bus } from './shim.js?v=465';
+import { S, clamp, beatOn, beatSec, beatAt, bus } from './shim.js?v=468';
 
 /* ---------- フォント ---------- */
 export const FONTS = [
@@ -162,6 +162,10 @@ export async function removeFont(key){
 const ROT = new Set('ー-—―‐~〜ｰ（）()「」『』【】〔〕［］｛｝〈〉《》＜＞<>['+']…‥'.split(''));
 const SMALL = new Set('ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ'.split(''));
 const PUNCT = new Set('、。，．,.'.split(''));
+/* ひらがなだけ 小さく（漢字・カタカナは そのまま）。T.kana ＝ ひらがなの 大きさ（1 ＝ ふつう） */
+export const isHira = (ch) => /[\u3041-\u309F]/.test(ch);
+export const KANA_STEPS = [[1, 'ふつう'], [0.85, '小さく'], [0.7, 'もっと']];
+const kanaK = (T, ch) => (T.kana && T.kana < 1 && isHira(ch)) ? T.kana : 1;
 
 /* ---------- 組み方 ---------- */
 /** もじの 置き場を 出す。返すのは 1文字ずつの {ch,x,y,rot,line,idx,word} */
@@ -180,22 +184,28 @@ export function layout(G, T) {
     const colW = lh;
     const totalW = (lines.length - 1) * colW;
     const step = size * (1 - tsume * 0.18);
+    let maxH = step;
     lines.forEach((ln, li) => {
       const chars = [...ln];
       const x = totalW / 2 - li * colW;
-      const y = -((chars.length - 1) * step) / 2;
+      const hs = chars.map(ch => step * kanaK(T, ch));
+      const tot = hs.reduce((a, b) => a + b, 0);
+      maxH = Math.max(maxH, tot);
+      let cy = -tot / 2;
       chars.forEach((ch, ci) => {
+        const k = kanaK(T, ch);
         let dx = 0, dy = 0, rot = 0;
         if (ROT.has(ch)) rot = 90;
-        if (SMALL.has(ch)) { dx += size * .08; dy -= size * .08; }
-        if (PUNCT.has(ch)) { dx += size * .32; dy -= size * .32; }
-        glyphs.push({ ch, x: x + dx, y: y + ci * step + dy, rot, line: li, idx: idx++, word: ci });
+        if (SMALL.has(ch)) { dx += size * k * .08; dy -= size * k * .08; }
+        if (PUNCT.has(ch)) { dx += size * k * .32; dy -= size * k * .32; }
+        glyphs.push({ ch, x: x + dx, y: cy + hs[ci] / 2 + dy, rot, line: li, idx: idx++, word: ci, k });
+        cy += hs[ci];
       });
     });
     return {
       glyphs,
       w: totalW + size,
-      h: Math.max(1, ...lines.map(l => [...l].length)) * step,
+      h: maxH,
       vertical: true
     };
   }
@@ -205,7 +215,7 @@ export function layout(G, T) {
   let maxW = 0;
   const rows = lines.map(ln => {
     const chars = [...ln];
-    const ws = chars.map(ch => advance(G, ch, size, tsume) + track);
+    const ws = chars.map(ch => advance(G, ch, size, tsume) * kanaK(T, ch) + track);
     const w = ws.reduce((a, b) => a + b, 0);
     maxW = Math.max(maxW, w);
     return { chars, ws, w };
@@ -229,7 +239,9 @@ export function layout(G, T) {
         gy += sgn * (rad - rad * Math.cos(a)) * -1 * 1;
         grot = sgn * a * 180 / Math.PI;
       }
-      glyphs.push({ ch, x: cx, y: gy, rot: grot, line: li, idx: idx++, word: wordN });
+      /* 小さく した ひらがなは 下を そろえる（字の 足もとが 漢字と ならぶ） */
+      const k = kanaK(T, ch);
+      glyphs.push({ ch, x: cx, y: gy + size * (1 - k) * 0.36, rot: grot, line: li, idx: idx++, word: wordN, k });
       x += r.ws[ci];
     });
   });
@@ -828,7 +840,7 @@ export function drawText(G, c, local, absT) {
       if (g.rot) G.rotate(g.rot * Math.PI / 180);
       if (st.rot) G.rotate(st.rot * Math.PI / 180);
       if (o.r) G.rotate(o.r * Math.PI / 180);
-      G.scale(st.sx * o.s, st.sy * o.s);
+      G.scale(st.sx * o.s * (g.k || 1), st.sy * o.s * (g.k || 1));
       if (st.blur > .05) G.filter = `blur(${st.blur.toFixed(2)}px)`;
 
       const base = o.c || T.color;

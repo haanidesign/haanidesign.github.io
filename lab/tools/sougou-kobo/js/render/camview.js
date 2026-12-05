@@ -15,9 +15,9 @@
    ここは 見せるだけ。じっさいの 絵は c2d が 描く。 */
 
 import { CAM_F, DEPTH_UNIT, depthLen, camOf, camDolly, camTarget,
-         camMatrix, withShake } from '../engine/camera.js?v=465';
-import { valuesAt } from '../engine/anim.js?v=465';
-import { M } from '../engine/math.js?v=465';
+         camMatrix, withShake } from '../engine/camera.js?v=468';
+import { valuesAt } from '../engine/anim.js?v=468';
+import { M } from '../engine/math.js?v=468';
 
 /** のぞき窓の 大きさ（画面の ドット）と すみからの あき */
 export const VIEW_W = 168;
