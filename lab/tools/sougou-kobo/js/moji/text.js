@@ -1,7 +1,7 @@
 /* もじの 組み方（よこ書き・たて書き・ツメ）と、うごき（エフェクト）。
    1文字ずつ 置き場を 出して、1文字ずつ うごかす。 */
 /* 動画工房（douga-kobo/js/text.js）から もってきた。動画工房の S・拍・bus は shim.js が かわりに 出す。 */
-import { S, clamp, beatOn, beatSec, beatAt, bus } from './shim.js?v=440';
+import { S, clamp, beatOn, beatSec, beatAt, bus } from './shim.js?v=441';
 
 /* ---------- フォント ---------- */
 export const FONTS = [
@@ -831,8 +831,9 @@ export function drawText(G, c, local, absT) {
       G.scale(st.sx * o.s, st.sy * o.s);
       if (st.blur > .05) G.filter = `blur(${st.blur.toFixed(2)}px)`;
 
-      const col = st.hue ? shiftHue(T.color, st.hue) : T.color;
-      const fill = T.grad ? gradFor(G, T, g, lay, size) : col;
+      const base = o.c || T.color;
+      const col = st.hue ? shiftHue(base, st.hue) : base;
+      const fill = (T.grad && !o.c) ? gradFor(G, T, g, lay, size) : col;
 
       /* ■から … 出はじめの あいだは ■ を 出して、とちゅうで 文字に かわる（AviUtl の よく ある やり方） */
       const ch = (T.fxIn === 'blockin' && st.pin < .55) ? '■' : g.ch;
@@ -890,14 +891,15 @@ export const OFF0 = { x: 0, y: 0, s: 1, r: 0 };
 export function offOf(T, idx) {
   const o = T.off && T.off[idx];
   if (!o) return OFF0;
-  return { x: o.x || 0, y: o.y || 0, s: o.s === undefined ? 1 : o.s, r: o.r || 0 };
+  return { x: o.x || 0, y: o.y || 0, s: o.s === undefined ? 1 : o.s, r: o.r || 0, c: o.c || null };
 }
 export function setOff(T, idx, part) {
   if (!T.off) T.off = {};
   const cur = T.off[idx] || { x: 0, y: 0, s: 1, r: 0 };
   T.off[idx] = Object.assign(cur, part);
   const o = T.off[idx];
-  if (!o.x && !o.y && !o.r && (o.s === 1 || o.s === undefined)) delete T.off[idx];
+  if (!o.c) delete o.c;
+  if (!o.x && !o.y && !o.r && (o.s === 1 || o.s === undefined) && !o.c) delete T.off[idx];
 }
 export const clearOff = (T, idx) => {
   if (!T.off) return;

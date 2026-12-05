@@ -1,17 +1,17 @@
 /* タイムライン。レイヤーが上から並び、右にキーフレームが置かれる。
    時間軸は全体（0〜長さ）を横幅にぴったり収める。指1本でどこでも触れる。 */
 
-import { isTalk, talkStart, talkEnd, talkOut } from '../engine/talk.js?v=440';
-import { S, onChange, edit, beginEdit, commitEdit, frameAsset } from '../state.js?v=440';
+import { isTalk, talkStart, talkEnd, talkOut } from '../engine/talk.js?v=441';
+import { S, onChange, edit, beginEdit, commitEdit, frameAsset } from '../state.js?v=441';
 import { isFolder, treeRows, membersOf, removeLayers, willRemove, isDescendant,
-         nearestFolder, setParent } from '../engine/layer.js?v=440';
+         nearestFolder, setParent } from '../engine/layer.js?v=441';
 import { CHANNELS, STEP_CHANNELS, ALL_CHANNELS, pinTimes, hasPins, setPin, removePin, movePin, movePinRipple,
          scaleRange,
          setCurveAt, isHoldAt, easeAt, easeShapeAt, channelValue, framePinTimes, valuesAt,
-         pinChX, pinChY, channelsOf, fmtTime } from '../engine/anim.js?v=440';
-import { isPano, PANO_CHANNELS } from '../engine/pano.js?v=440';
-import { isCam, is3D, camOf, CAM_CHANNELS } from '../engine/camera.js?v=440';
-import { A as AUD, hasAudio, speechSpans } from '../io/audio.js?v=440';
+         pinChX, pinChY, channelsOf, fmtTime } from '../engine/anim.js?v=441';
+import { isPano, PANO_CHANNELS } from '../engine/pano.js?v=441';
+import { isCam, is3D, camOf, CAM_CHANNELS } from '../engine/camera.js?v=441';
+import { A as AUD, hasAudio, speechSpans } from '../io/audio.js?v=441';
 
 const HIT = 14;   // キーフレームをつかめる範囲（px）
 
@@ -97,6 +97,49 @@ export function createTimeline(root, opts = {}){
     }
     return Math.round(t / step()) * step();
   };
+
+  /* ふだの はしを すいつかせる（Lyrica の ように）。
+     拍（半拍）・いまの 時こく・ほかの ふだの はし・はじめ／おわり の うち、
+     指の 近く（12ドット）に ある いちばん 近い もの。なければ きざみに まるめる */
+  const snapEdge = (t, selfId) => {
+    const pxPerSec = contentWidth() / Math.max(0.001, S.proj.duration);
+    const th = 12 / Math.max(1e-6, pxPerSec);
+    let best = null;
+    const see = (v, why) => { const d = Math.abs(v - t); if(d < th && (!best || d < best.d)) best = { v, d, why }; };
+    const b = beatOf();
+    if(b && b.snap !== false){
+      const sub = beatLen() / 2;
+      if(sub > 0.001 && sub * pxPerSec >= 10){
+        const off = b.offset || 0;
+        see(off + Math.round((t - off) / sub) * sub, 'beat');
+      }
+    }
+    S.proj.layers.forEach(x => {
+      if(x.id === selfId || !x.span) return;
+      see(x.span.from || 0, 'edge');
+      if(x.span.to != null) see(x.span.to, 'edge');
+    });
+    see(0, 'edge'); see(S.proj.duration, 'edge');
+    see(S.time, 'now');          // いまの 時こくが いちばん（同じ 近さなら あとの もの）
+    if(best) return { v: +best.v.toFixed(3), why: best.why };
+    return { v: Math.round(t / step()) * step(), why: null };
+  };
+  /** 秒を「+2拍（0.73秒）」の ように */
+  const beatText = (dt) => {
+    const b = beatOf();
+    const sec = (dt >= 0 ? '+' : '') + dt.toFixed(2) + '秒';
+    if(!b) return sec;
+    const n = Math.round(dt * b.bpm / 60 * 2) / 2;
+    return (n >= 0 ? '+' : '') + n + '拍（' + sec + '）';
+  };
+  /** すいついた ところの たて線（行の 中） */
+  function snapLine(track, v, why){
+    let ln = track.querySelector('.tlsnap');
+    if(!why){ if(ln) ln.remove(); return; }
+    if(!ln){ ln = document.createElement('div'); ln.className = 'tlsnap'; track.appendChild(ln); }
+    ln.style.left = t2x(v) + 'px';
+    ln.dataset.why = why;
+  }
 
   /** 時間じくをひろげる・ちぢめる */
   function zoomTime(k){
@@ -1286,21 +1329,35 @@ export function createTimeline(root, opts = {}){
       const move = (ev) => {
         if(!moved && Math.abs(ev.clientX - x0) < 4) return;
         moved = true;
-        const dt = snap(x2t(ev.clientX - rect.left)) - snap(x2t(x0 - rect.left));
+        const raw = x2t(ev.clientX - rect.left) - x2t(x0 - rect.left);
         if(mode === 'M'){
+          /* あたまか おしりの どちらか 近い ほうを すいつかせる */
+          const a = snapEdge(from0 + raw, l.id);
+          const hasEnd = to0 < S.proj.duration - 1e-3;
+          const z = hasEnd ? snapEdge(to0 + raw, l.id) : null;
+          let dt = Math.round(raw / step()) * step(), at = null;
+          const da = a.why ? Math.abs(a.v - (from0 + raw)) : Infinity;
+          const dz = z && z.why ? Math.abs(z.v - (to0 + raw)) : Infinity;
+          if(da <= dz && a.why){ dt = a.v - from0; at = a; }
+          else if(z && z.why){ dt = z.v - to0; at = z; }
+          snapLine(track, at ? at.v : 0, at ? at.why : null);
           applied += shiftBy(l, dt - applied);
           const px = t2x(applied) - t2x(0);
           track.querySelectorAll('.pin,.pinline').forEach(el => { el.style.transform = 'translateX(' + px.toFixed(1) + 'px)'; });
-          lab.textContent = (applied >= 0 ? '+' : '') + applied.toFixed(2) + '秒';
+          lab.textContent = beatText(applied);
         } else if(mode === 'L'){
-          const f = Math.max(0, Math.min(to0 - 0.05, from0 + dt));
+          const sn = snapEdge(from0 + raw, l.id);
+          snapLine(track, sn.v, sn.why);
+          const f = Math.max(0, Math.min(to0 - 0.05, sn.v));
           l.span = { from: +f.toFixed(3), to: to0 >= S.proj.duration - 1e-3 ? null : to0 };
-          lab.textContent = 'はじまり ' + f.toFixed(2) + '秒';
+          lab.textContent = 'はじまり ' + f.toFixed(2) + '秒' + (beatOf() ? '・長さ ' + beatText(to0 - f).replace(/^\+/, '').replace(/（.*）/, '') : '');
         } else {
-          const t = Math.max(from0 + 0.05, Math.min(S.proj.duration, to0 + dt));
+          const sn = snapEdge(to0 + raw, l.id);
+          snapLine(track, sn.v, sn.why);
+          const t = Math.max(from0 + 0.05, Math.min(S.proj.duration, sn.v));
           const full = t >= S.proj.duration - 1e-3;
           l.span = (from0 <= 1e-6 && full) ? null : { from: from0, to: full ? null : +t.toFixed(3) };
-          lab.textContent = 'おわり ' + t.toFixed(2) + '秒';
+          lab.textContent = 'おわり ' + t.toFixed(2) + '秒' + (beatOf() ? '・長さ ' + beatText(t - from0).replace(/^\+/, '').replace(/（.*）/, '') : '');
         }
         if(l._tkKey) l._tkKey = null;
         bar.classList.add('drag');
@@ -1313,10 +1370,11 @@ export function createTimeline(root, opts = {}){
         window.removeEventListener('pointercancel', up);
         clearTimeout(lp);
         S._tlHold = false;
+        snapLine(track, 0, null);
         commitEdit();
         /* うごかさずに はなした … ふつうに その 時こくへ（持ち上げた だけ の ときは そのまま） */
         if(!moved){ S.time = snap(x2t(x0 - rect.left)); S.playing = false; }
-        if(moved && mode === 'M' && lifted && !scrub) toast((applied >= 0 ? '+' : '') + applied.toFixed(2) + '秒 ずらしました');
+        if(moved && mode === 'M' && lifted && !scrub) toast(beatText(applied) + ' ずらしました');
         onChange();
       };
       window.addEventListener('pointermove', move);

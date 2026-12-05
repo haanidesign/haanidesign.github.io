@@ -1179,3 +1179,40 @@ input[type=range].coarse{
 .fpick-it span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .fpick-it.on{ background:var(--main); }
 .fpick-it img{ height:1.9rem; }
+
+/* タイムラインの すいつき線（拍・いま・ほかの ふだ） */
+.tlsnap{ position:absolute; top:-2px; bottom:-2px; width:0; border-left:2px solid #E8508A; pointer-events:none; z-index:4; }
+.tlsnap[data-why="beat"]{ border-left-color:#1E1C14; }
+.tlsnap::after{ position:absolute; top:-2px; left:3px; font-size:.7rem; font-weight:800; white-space:nowrap;
+  background:#1E1C14; color:#E1DD60; border-radius:999px; padding:0 6px; }
+.tlsnap[data-why="beat"]::after{ content:'拍'; }
+.tlsnap[data-why="now"]::after{ content:'いま'; }
+.tlsnap[data-why="edge"]::after{ content:'はし'; }
+
+/* 🔤 動く文字: 出かた／ずっと／消えかた（Lyrica の In・Clip・Out FX を まねた） */
+.mfx{ display:flex; flex-direction:column; gap:.55rem; margin:.2rem 0 .6rem; }
+.mfx-tabs{ display:flex; gap:4px; padding:4px; background:rgba(30,28,20,.07); border-radius:999px; }
+.mfx-tab{ flex:1; position:relative; min-height:40px; border:0; border-radius:999px; background:transparent;
+  color:#1E1C14; font:inherit; font-weight:800; font-size:.95rem; cursor:pointer; }
+.mfx-tab.on{ background:#1E1C14; color:#E1DD60; }
+.mfx-dot{ display:inline-block; width:8px; height:8px; border-radius:50%; background:#E8508A; margin-left:6px; vertical-align:middle; }
+.mfx-pv{ width:100%; max-width:300px; aspect-ratio:300/96; height:auto; align-self:center; border-radius:14px; background:#3A372C; }
+.mfx-bar{ display:flex; gap:6px; align-items:center; }
+.mfx-q{ flex:1; min-width:0; }
+.mfx-fav{ flex:none; min-height:var(--tap); padding:0 .9rem; border:1px solid rgba(30,28,20,.25); border-radius:999px;
+  background:transparent; color:#1E1C14; font:inherit; font-weight:800; cursor:pointer; }
+.mfx-fav.on{ background:#E1DD60; border-color:#E1DD60; }
+.mfx-chips{ display:flex; flex-wrap:wrap; gap:6px; max-height:216px; overflow-y:auto; overscroll-behavior:contain; padding:2px; }
+.mfx-chip{ min-height:40px; padding:0 .85rem; border:1px solid rgba(30,28,20,.2); border-radius:999px; background:#FFFEF7;
+  color:#1E1C14; font:inherit; font-weight:700; font-size:.92rem; cursor:pointer; -webkit-touch-callout:none; user-select:none; }
+.mfx-chip.on{ background:#E1DD60; border-color:#1E1C14; }
+.mfx-none,.mfx-tip{ margin:0; font-size:.85rem; color:#5a5546; }
+
+/* 🔤 1文字ずつ（Lyrica の Character Offset） */
+.mch{ display:flex; flex-direction:column; gap:.5rem; margin:.2rem 0 .6rem; }
+.mch-tip{ margin:0; font-size:.88rem; line-height:1.6; color:#5a5546; }
+.mch-row{ display:flex; flex-wrap:wrap; gap:6px; }
+.mch-c{ position:relative; width:44px; height:44px; border-radius:50%; border:1px solid rgba(30,28,20,.3);
+  background:#FFFEF7; color:#1E1C14; font:inherit; font-weight:800; font-size:1.1rem; cursor:pointer; }
+.mch-c.on{ background:#E1DD60; border-color:#1E1C14; }
+.mch-c.ed::after{ content:''; position:absolute; right:3px; top:3px; width:8px; height:8px; border-radius:50%; background:#E8508A; }

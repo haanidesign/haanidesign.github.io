@@ -1,16 +1,16 @@
 /* レイヤーの形と、そこから世界の位置を出す計算。
    PHASE 1 ではトランスフォームは静的な値。PHASE 2 でここにピン（キーフレーム）が乗る。 */
 
-import { M, uid, ptInQuad } from './math.js?v=440';
-import { valuesAt as evalAt, setPin, shiftTrack, remapTime } from './anim.js?v=440';
+import { M, uid, ptInQuad } from './math.js?v=441';
+import { valuesAt as evalAt, setPin, shiftTrack, remapTime } from './anim.js?v=441';
 import { isCam, camOf, camMatrix, depthLen, is3D, quad3D,
          camOrbiting, sheetQuad3D, quadFromM, camDefocus,
-         withShake } from './camera.js?v=440';
-import { deformPoint, swayPose, swayTilt } from './puppet.js?v=440';
-import { cageDeformPoint, cageMoved, homography, applyH } from './warp.js?v=440';
-import { handTime } from './hand.js?v=440';
-import { physAngle } from './phys.js?v=440';
-import { WORK_KEYS } from '../state.js?v=440';
+         withShake } from './camera.js?v=441';
+import { deformPoint, swayPose, swayTilt } from './puppet.js?v=441';
+import { cageDeformPoint, cageMoved, homography, applyH } from './warp.js?v=441';
+import { handTime } from './hand.js?v=441';
+import { physAngle } from './phys.js?v=441';
+import { WORK_KEYS } from '../state.js?v=441';
 
 /** レイヤーを1つ作る。frames はアセットIDの配列＝コマ列（PHASE 1 では1枚） */
 /** カメラを 1つ 作る。まん中に、ズーム1で 置く。
@@ -484,9 +484,15 @@ export function computeAll(project, time){
 /** レイヤーの画像がキャンバス上で占める四隅を返す */
 export function cornersOf(layer, m, asset){
   if(!asset) return null;
-  const w = asset.w, h = asset.h;
-  const ox = -w * layer.pivot.x;
-  const oy = -h * layer.pivot.y;
+  let w = asset.w, h = asset.h;
+  let ox = -w * layer.pivot.x;
+  let oy = -h * layer.pivot.y;
+  /* 動く文字は 紙が 画面ぜんたいの 大きさ。わくも つかむ ところも
+     文字の まわりだけに する（Lyrica の ように 文字に ぴったりの わく） */
+  const t = layer._tight;
+  if(t && t.x1 > t.x0 && t.y1 > t.y0){
+    ox += t.x0; oy += t.y0; w = t.x1 - t.x0; h = t.y1 - t.y0;
+  }
   return [
     M.apply(m, ox,     oy),
     M.apply(m, ox + w, oy),

@@ -1,28 +1,30 @@
 /* ステージ。絵を見せて、指で直接さわれるようにするところ。 */
 
-import { kataStep, kataDone } from '../engine/bonekata.js?v=440';
-import { newSway as newSwayK } from '../engine/puppet.js?v=440';
-import { M, clamp } from '../engine/math.js?v=440';
-import { cleanPath } from '../engine/path.js?v=440';
+import { kataStep, kataDone } from '../engine/bonekata.js?v=441';
+import { newSway as newSwayK } from '../engine/puppet.js?v=441';
+import { M, clamp } from '../engine/math.js?v=441';
+import { cleanPath } from '../engine/path.js?v=441';
 import { computeAll, pickLayer, hitsLayer, isFolder, membersOf,
-         keepChildren, moveAnchorKeepAll, cornersOf } from '../engine/layer.js?v=440';
-import { liveMasks } from '../engine/mask.js?v=440';
-import { S, beginEdit, commitEdit, edit, onChange, selected, frameAsset, frameImage } from '../state.js?v=440';
-import { hasPins, setPin, valuesAt, pinChX, pinChY, shiftTrack } from '../engine/anim.js?v=440';
+         keepChildren, moveAnchorKeepAll, cornersOf } from '../engine/layer.js?v=441';
+import { liveMasks } from '../engine/mask.js?v=441';
+import { quadOfLayer, boxOf, snapTargets, snapMove, drawGuides, drawReadout } from './stagehelp.js?v=441';
+import { glyphSpots, setOff, offOf } from '../moji/text.js?v=441';
+import { S, beginEdit, commitEdit, edit, onChange, selected, frameAsset, frameImage } from '../state.js?v=441';
+import { hasPins, setPin, valuesAt, pinChX, pinChY, shiftTrack } from '../engine/anim.js?v=441';
 import { buildMesh, buildMeshRect, meshSizeFor, newPin, precompute, needsPrecompute, deform, strokeMesh,
-         bendChain } from '../engine/puppet.js?v=440';
-import { createRenderer } from '../render/renderer.js?v=440';
-import { attachInput } from './input.js?v=440';
-import { bubbleGeom } from '../engine/talk.js?v=440';
-import { newStroke, paintDirty } from '../engine/paint.js?v=440';
+         bendChain } from '../engine/puppet.js?v=441';
+import { createRenderer } from '../render/renderer.js?v=441';
+import { attachInput } from './input.js?v=441';
+import { bubbleGeom } from '../engine/talk.js?v=441';
+import { newStroke, paintDirty } from '../engine/paint.js?v=441';
 import { newCage, idxAt, restAt, movePoint, quadOf, setQuad,
          resetCage, cageFlat, cageHasKeys, cageKeys,
          cageToTime, paintLock, hasLock, transformLock,
-         copyPts, setPts } from '../engine/warp.js?v=440';
+         copyPts, setPts } from '../engine/warp.js?v=441';
 
-import { camOf, camMatrix, depthLen, isCam, withShake } from '../engine/camera.js?v=440';
-import { inCamView } from '../render/camview.js?v=440';
-import { ORBIT_MAX } from '../engine/camera.js?v=440';
+import { camOf, camMatrix, depthLen, isCam, withShake } from '../engine/camera.js?v=441';
+import { inCamView } from '../render/camview.js?v=441';
+import { ORBIT_MAX } from '../engine/camera.js?v=441';
 
 /* ---- 作業中の 画質 ----
    絵を のせると、毎コマ ぜんぶ 描き直すのが おもい。
@@ -209,7 +211,66 @@ export function createStage(canvas, host, toast, onTraced, onGesture){
        カメラの 行を えらんで いなくても つかえる ように して ある。
        （ペイント中・ワープ中 は 絵の じゃまに なる ので 出さない） */
     if(camWidget()) R.camView(S.proj, S.time, l ? l.id : null);
+    if(l && l.kind === 'moji' && !S.pinMode && !S.traceMode && !S.paintMode && !S.warpMode) drawGlyphBoxes(l);
+    if(S._guides) drawGuides(R.ctx, S.view, S.proj, S._guides);
+    if(S._readout) drawReadout(R.ctx, S._readout.text, S._readout.p);
   }
+
+  /* ---- 🔤 動く文字の 1文字ずつ（Lyrica の 文字オフセット）----
+     えらんで いる 動く文字の 字ごとに うすい わくを 出す。
+     わくを タップ ＝ その 字を えらぶ（もう一度で はずす）。
+     えらんだ 字を つまむと、その 字だけ 動く。 */
+  function mjSel(l){
+    if(!l || l.kind !== 'moji') return [];
+    if(S.mjCharLayer !== l.id) return [];
+    return S.mjChars || [];
+  }
+  function glyphRects(l){
+    const pose = poses[l.id] || livePoses()[l.id];
+    if(!pose || !l._mjC) return null;
+    let spots;
+    try{ spots = glyphSpots(l._mjC.getContext('2d'), l.moji); }catch(e){ return null; }
+    const w = l.pw || S.proj.w, h = l.ph || S.proj.h;
+    return { pose, w, h, spots: spots.map(s => ({ idx: s.idx, ch: s.ch,
+      x0: w / 2 + s.x - s.w / 2, x1: w / 2 + s.x + s.w / 2,
+      y0: h / 2 + s.y - s.h / 2, y1: h / 2 + s.y + s.h / 2 })) };
+  }
+  function glyphAt(l, cp){
+    if(!l || l.kind !== 'moji') return null;
+    const G = glyphRects(l); if(!G) return null;
+    const ip = toImage(l, G.pose, cp); if(!ip) return null;
+    const pad = 6 / Math.max(0.05, S.view.z);
+    let best = null, bd = Infinity;
+    for(const r of G.spots){
+      if(ip.x < r.x0 - pad || ip.x > r.x1 + pad || ip.y < r.y0 - pad || ip.y > r.y1 + pad) continue;
+      const d = Math.hypot(ip.x - (r.x0 + r.x1) / 2, ip.y - (r.y0 + r.y1) / 2);
+      if(d < bd){ bd = d; best = r; }
+    }
+    return best;
+  }
+  function drawGlyphBoxes(l){
+    const G = glyphRects(l); if(!G) return;
+    const sel = mjSel(l);
+    const ctx = R.ctx, z = S.view.z;
+    ctx.save();
+    ctx.setTransform(z, 0, 0, z, S.view.x, S.view.y);
+    for(const r of G.spots){
+      const on = sel.includes(r.idx);
+      const q = [[r.x0, r.y0], [r.x1, r.y0], [r.x1, r.y1], [r.x0, r.y1]]
+        .map(([x, y]) => fromImage(l, G.pose, { x, y }));
+      if(q.some(v => !v)) continue;
+      ctx.beginPath();
+      ctx.moveTo(q[0].x, q[0].y); for(let i = 1; i < 4; i++) ctx.lineTo(q[i].x, q[i].y); ctx.closePath();
+      if(on){ ctx.fillStyle = 'rgba(225,221,96,.28)'; ctx.fill(); }
+      ctx.setLineDash(on ? [] : [4 / z, 3 / z]);
+      ctx.lineWidth = (on ? 2.5 : 1) / z;
+      ctx.strokeStyle = on ? '#E1DD60' : 'rgba(255,254,247,.75)';
+      ctx.stroke();
+      if(!on){ ctx.strokeStyle = 'rgba(30,28,20,.45)'; ctx.lineDashOffset = 3.5 / z; ctx.stroke(); ctx.lineDashOffset = 0; }
+    }
+    ctx.restore();
+  }
+  let downWasSel = false;
 
   /* ---------- 🎥 カメラの みち ----------
 
@@ -803,8 +864,12 @@ export function createStage(canvas, host, toast, onTraced, onGesture){
     /* 指は マウスより 太い。つまみの まわりを ひろめに とる
        （18 だと 指では よく はずれて、下の レイヤーを つかんで しまう）。 */
     const r = 26 / S.view.z;
+    /* 動く文字は じくが 文字の まん中に ある。つかむと 文字を 動かしたい のに
+       じくが 動いて しまう ので、文字では じくを つかませない */
+    const curL = selected();
+    const noAnchor = curL && curL.kind === 'moji';
     // じく（まん中）は他のハンドルより先に見る
-    if(handles.anchor && Math.hypot(cp.x - handles.anchor.x, cp.y - handles.anchor.y) < r) return 'anchor';
+    if(!noAnchor && handles.anchor && Math.hypot(cp.x - handles.anchor.x, cp.y - handles.anchor.y) < r) return 'anchor';
     for(const [k, h] of Object.entries(handles)){
       if(k === 'anchor') continue;
       if(Math.hypot(cp.x - h.x, cp.y - h.y) < r) return k;
@@ -868,6 +933,7 @@ export function createStage(canvas, host, toast, onTraced, onGesture){
       if(S.warpMode) return;              // ワープ中も 変えない
       if(hitHandle(cp)) return;           // ハンドルはドラッグ開始時に処理する
       const hit = pickPreferSelected(cp, livePoses());
+      downWasSel = !!hit && hit.id === S.sel;
       if(hit && hit.id !== S.sel){ S.sel = hit.id; onChange(); }
     },
 
@@ -891,6 +957,18 @@ export function createStage(canvas, host, toast, onTraced, onGesture){
       if(S.warpMode) return;
       if(S.pinMode){ tapInPinMode(cp); return; }
       if(hitHandle(cp)) return;
+      /* 🔤 えらんで いた 動く文字の 字を タップ ＝ その 字を えらぶ */
+      const cur = selected();
+      if(cur && cur.kind === 'moji' && downWasSel){
+        const g = glyphAt(cur, cp);
+        if(g){
+          const was = mjSel(cur);
+          S.mjCharLayer = cur.id;
+          S.mjChars = was.length === 1 && was[0] === g.idx ? [] : [g.idx];
+          onChange();
+          return;
+        }
+      }
       const hit = pickPreferSelected(cp, livePoses());
       if(!hit && S.sel){ S.sel = null; onChange(); }   // なにもない所を押したら選択を外す
     },
@@ -1085,11 +1163,30 @@ export function createStage(canvas, host, toast, onTraced, onGesture){
         return;
       }
 
+      /* 🔤 えらんだ 字を つまんだ ＝ その 字だけ 動かす */
+      if(l && l.kind === 'moji' && mjSel(l).length){
+        const g = glyphAt(l, cp);
+        if(g && mjSel(l).includes(g.idx)){
+          const ip = toImage(l, P[l.id], cp);
+          beginEdit('1文字を うごかす');
+          drag = { kind:'mjchar', l, ip0: ip, o0: mjSel(l).map(i => ({ i, o: offOf(l.moji, i) })) };
+          return;
+        }
+      }
+
       const hit = pickPreferSelected(cp, P);
       if(hit){
         if(hit.id !== S.sel){ S.sel = hit.id; onChange(); }
         beginEdit('うごかす');
         drag = { kind:'move', l: hit, x0: hit.x, y0: hit.y, cp0: cp };
+        /* すいつき（Lyrica の ように まん中・はし・ほかの 絵に）。
+           自分と 子・親は 先に のぞく */
+        const skip = new Set([hit.id]);
+        const kids = (id) => S.proj.layers.forEach(x => { if(x.parent === id && !skip.has(x.id)){ skip.add(x.id); kids(x.id); } });
+        kids(hit.id);
+        for(let pp = hit.parent; pp && !skip.has(pp); ){ skip.add(pp); const o = S.proj.layers.find(x => x.id === pp); pp = o && o.parent; }
+        drag.box0 = boxOf(quadOfLayer(hit, P[hit.id]));
+        drag.targets = drag.box0 ? snapTargets(S.proj, P, skip) : null;
         if(byLongPress) toast('つかんだ');
         return;
       }
@@ -1262,9 +1359,29 @@ export function createStage(canvas, host, toast, onTraced, onGesture){
         return;
       }
 
+      if(drag.kind === 'mjchar'){
+        const l = drag.l, pose = poses[l.id] || livePoses()[l.id];
+        const ip = pose ? toImage(l, pose, cp) : null;
+        if(ip && drag.ip0){
+          const sz = Math.max(1, l.moji.size || 100);
+          const ex = (ip.x - drag.ip0.x) / sz, ey = (ip.y - drag.ip0.y) / sz;
+          drag.o0.forEach(({ i, o }) => setOff(l.moji, i, { x: +(o.x + ex).toFixed(3), y: +(o.y + ey).toFixed(3) }));
+          S._readout = { text: 'よこ ' + (drag.o0[0].o.x + ex).toFixed(2) + '  たて ' + (drag.o0[0].o.y + ey).toFixed(2), p };
+        }
+        onChange();
+        return;
+      }
+
       if(drag.kind === 'move'){
         const l = drag.l;
-        const dx = cp.x - drag.cp0.x, dy = cp.y - drag.cp0.y;
+        let dx = cp.x - drag.cp0.x, dy = cp.y - drag.cp0.y;
+        S._guides = null;
+        if(drag.box0 && drag.targets){
+          const dpr = canvas.width / Math.max(1, canvas.clientWidth || canvas.width);
+          const sn = snapMove(drag.box0, dx, dy, drag.targets, 9 * dpr / Math.max(0.01, S.view.z));
+          dx = sn.dx; dy = sn.dy;
+          if(sn.gx != null || sn.gy != null) S._guides = sn;
+        }
         const pm = l.parent && poses[l.parent] ? poses[l.parent].m : null;
         if(pm){
           const inv = M.inv(pm);
@@ -1278,6 +1395,7 @@ export function createStage(canvas, host, toast, onTraced, onGesture){
           l.x = drag.x0 + d.x; l.y = drag.y0 + d.y;
         }
         liveKey(l, ['x','y']);
+        S._readout = { text: 'X ' + Math.round(l.x) + '  Y ' + Math.round(l.y), p };
       } else if(drag.kind === 'scale'){
         const l = drag.l;
         if(l.lockAspect !== false){
@@ -1294,11 +1412,14 @@ export function createStage(canvas, host, toast, onTraced, onGesture){
           l.scaleY = clamp(drag.sy0 * (py / drag.py0), 0.02, 40);
         }
         liveKey(l, ['scaleX', 'scaleY']);
+        S._readout = { text: Math.abs(l.scaleX - l.scaleY) < 1e-3 ? Math.round(l.scaleX * 100) + '%'
+          : Math.round(l.scaleX * 100) + '% × ' + Math.round(l.scaleY * 100) + '%', p };
       } else if(drag.kind === 'rotate'){
         const a = Math.atan2(cp.y - drag.c.y, cp.x - drag.c.x);
         let deg = drag.r0 + (a - drag.a0) * 180 / Math.PI;
         drag.l.rot = Math.abs(deg % 15) < 2.2 ? Math.round(deg / 15) * 15 : deg;  // 15度に軽く吸い付く
         liveKey(drag.l, ['rot']);
+        S._readout = { text: Math.round(drag.l.rot) + '°', p };
       } else if(drag.kind === 'pan'){
         S.view.x = drag.vx + (p.x - drag.p0.x);
         S.view.y = drag.vy + (p.y - drag.p0.y);
@@ -1307,6 +1428,8 @@ export function createStage(canvas, host, toast, onTraced, onGesture){
     },
 
     onDragEnd(){
+      if(S._guides || S._readout){ S._guides = null; S._readout = null; setTimeout(() => onChange(), 0); }
+      if(drag && drag.kind === 'mjchar'){ drag = null; commitEdit(); onChange(); return; }
       if(drag && drag.kind === 'trace'){
         drag = null;
         S.tracePts = cleanPath(S.tracePts || [], 3);

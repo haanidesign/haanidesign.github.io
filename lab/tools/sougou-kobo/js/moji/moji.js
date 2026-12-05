@@ -3,8 +3,8 @@
    作品と 同じ 大きさの 紙に、まん中を 0 に して 文字を 描く。
    レイヤーの 動かす・大きさ・回転・効果は ほかと 同じに きく。
    時間は レイヤーの「出す ところ」の はじまりが 0。おわりで 消えかたが 出る。 */
-import { newLayer } from '../engine/layer.js?v=440';
-import { drawText, ensureFont } from './text.js?v=440';
+import { newLayer } from '../engine/layer.js?v=441';
+import { drawText, ensureFont, glyphSpots } from './text.js?v=441';
 
 export function newMojiText(){
   return {
@@ -54,5 +54,22 @@ export function mojiCanvas(l, time, project){
   g.clearRect(0, 0, w, h);
   g.translate(w / 2, h / 2);
   drawText(g, { text: T, dur }, local, time);
+  l._tight = tightOf(g, T, w, h);
   return l._mjC;
+}
+
+/* 文字の まわりの 四角（紙の 中の ざひょう）。わくと つかむ ところに つかう */
+function tightOf(g, T, w, h){
+  let spots;
+  try{ spots = glyphSpots(g, T); }catch(e){ return null; }
+  if(!spots || !spots.length) return null;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for(const s of spots){
+    const r = Math.max(s.w, s.h) * (s.rot ? 0.75 : 0.5);
+    const hw = s.rot ? r : s.w / 2, hh = s.rot ? r : s.h / 2;
+    x0 = Math.min(x0, s.x - hw); x1 = Math.max(x1, s.x + hw);
+    y0 = Math.min(y0, s.y - hh); y1 = Math.max(y1, s.y + hh);
+  }
+  const pad = (T.size || 100) * 0.12 + (T.sw || 0) / 2;
+  return { x0: w / 2 + x0 - pad, y0: h / 2 + y0 - pad, x1: w / 2 + x1 + pad, y1: h / 2 + y1 + pad };
 }
