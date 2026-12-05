@@ -1,8 +1,8 @@
 /* 絵の 上で 直に いじる ときの 手すけ（Lyrica を まねた ところ）。
    ・つまんで 動かす とき、まん中・はし・ほかの 絵の はしに すいつく。すいついた 線を 出す
    ・動かして いる あいだ、位置・大きさ・角度の 数字を 指の そばに 出す */
-import { cornersOf, isFolder } from '../engine/layer.js?v=441';
-import { frameAsset } from '../state.js?v=441';
+import { cornersOf, isFolder } from '../engine/layer.js?v=443';
+import { frameAsset } from '../state.js?v=443';
 
 export function quadOfLayer(l, pose){
   if(!l || !pose || isFolder(l)) return null;
@@ -91,5 +91,69 @@ export function drawReadout(ctx, text, p){
   ctx.fillStyle = '#E1DD60';
   ctx.textBaseline = 'middle';
   ctx.fillText(text, x + 10 * dpr, y + h / 2 + dpr);
+  ctx.restore();
+}
+
+/* ---------- 📐 ガイド（書き出しには 出ない）----------
+   ショート動画は 上と下と 右に アプリの ボタンや 字が かぶる。
+   その あたりを うすく ぬって、字を 置いて よい ところを 見せる。
+   数字は 各アプリの よく 言われる 目安（ぴったりでは ない）。 */
+export const GUIDES = [
+  ['none',   'なし'],
+  ['thirds', '三分割'],
+  ['tiktok', 'TikTok'],
+  ['shorts', 'YouTube ショート'],
+  ['reels',  'インスタ リール'],
+  ['title',  'テレビ・YouTube（タイトルセーフ）']
+];
+/* 上・右・下・左 の かくれる わりあい */
+const SAFE = {
+  tiktok: [0.08, 0.13, 0.20, 0.05],
+  shorts: [0.07, 0.12, 0.20, 0.04],
+  reels:  [0.11, 0.11, 0.22, 0.06],
+  title:  [0.10, 0.10, 0.10, 0.10]
+};
+export function drawSafe(ctx, view, project, mode){
+  if(!mode || mode === 'none') return;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const dpr = ctx.canvas.width / Math.max(1, ctx.canvas.clientWidth || ctx.canvas.width);
+  const X = v => view.x + v * view.z, Y = v => view.y + v * view.z;
+  const W = project.w, H = project.h;
+  ctx.lineWidth = 1 * dpr;
+  if(mode === 'thirds'){
+    ctx.strokeStyle = 'rgba(30,28,20,.55)';
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    for(const k of [1 / 3, 2 / 3]){
+      ctx.moveTo(X(W * k), Y(0)); ctx.lineTo(X(W * k), Y(H));
+      ctx.moveTo(X(0), Y(H * k)); ctx.lineTo(X(W), Y(H * k));
+    }
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(232,80,138,.8)';
+    const c = 10 * dpr;
+    ctx.beginPath();
+    ctx.moveTo(X(W / 2) - c, Y(H / 2)); ctx.lineTo(X(W / 2) + c, Y(H / 2));
+    ctx.moveTo(X(W / 2), Y(H / 2) - c); ctx.lineTo(X(W / 2), Y(H / 2) + c);
+    ctx.stroke();
+  } else if(SAFE[mode]){
+    const [t, r, b, l] = SAFE[mode];
+    const x0 = W * l, x1 = W * (1 - r), y0 = H * t, y1 = H * (1 - b);
+    ctx.fillStyle = 'rgba(232,80,138,.16)';
+    ctx.beginPath();
+    ctx.rect(X(0), Y(0), W * view.z, H * view.z);
+    ctx.rect(X(x0), Y(y1), (x1 - x0) * view.z, (y0 - y1) * view.z);   // 内がわを くりぬく
+    ctx.fill('evenodd');
+    ctx.strokeStyle = '#E8508A';
+    ctx.setLineDash([6 * dpr, 4 * dpr]);
+    ctx.lineWidth = 1.5 * dpr;
+    ctx.strokeRect(X(x0), Y(y0), (x1 - x0) * view.z, (y1 - y0) * view.z);
+    const name = (GUIDES.find(g => g[0] === mode) || [, ''])[1];
+    ctx.setLineDash([]);
+    ctx.font = `700 ${11 * dpr}px 'Zen Maru Gothic', sans-serif`;
+    ctx.fillStyle = '#E8508A';
+    ctx.textBaseline = 'top';
+    ctx.fillText(name + ' の 目安', X(x0) + 6 * dpr, Y(y0) + 6 * dpr);
+  }
   ctx.restore();
 }

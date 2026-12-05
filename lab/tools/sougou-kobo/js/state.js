@@ -2,7 +2,7 @@
    Undo はスナップショット方式（ミニSpineで動いている仕組みと同じ）。
    画像そのものは assets の外（imgs）に置いて、スナップショットに含めない。 */
 
-import { uid } from './engine/math.js?v=441';
+import { uid } from './engine/math.js?v=443';
 
 /** SNS でよく使う書き出しサイズ */
 export const SIZE_PRESETS = [

@@ -3,8 +3,8 @@
       さがす・★お気に入り・小さな ためし見 つき。
    ② 1文字ずつ（文字オフセット）。字の まるボタンを おして、その 字だけ
       大きさ・位置・回転・色を かえる。画面で 字を タップ／つまんでも おなじ。 */
-import { S, edit, onChange, beginEdit, commitEdit } from '../state.js?v=441';
-import { FX_IN, FX_LOOP, FX_OUT, drawText, offOf, setOff, clearOff, layout } from '../moji/text.js?v=441';
+import { S, edit, onChange, beginEdit, commitEdit } from '../state.js?v=443';
+import { FX_IN, FX_LOOP, FX_OUT, drawText, offOf, setOff, clearOff, layout } from '../moji/text.js?v=443';
 
 const TABS = [
   { k: 'in',   label: '出かた',   key: 'fxIn',   list: FX_IN },

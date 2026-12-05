@@ -1196,7 +1196,7 @@ input[type=range].coarse{
   color:#1E1C14; font:inherit; font-weight:800; font-size:.95rem; cursor:pointer; }
 .mfx-tab.on{ background:#1E1C14; color:#E1DD60; }
 .mfx-dot{ display:inline-block; width:8px; height:8px; border-radius:50%; background:#E8508A; margin-left:6px; vertical-align:middle; }
-.mfx-pv{ width:100%; max-width:300px; aspect-ratio:300/96; height:auto; align-self:center; border-radius:14px; background:#3A372C; }
+.mfx-pv{ width:100%; max-width:300px; aspect-ratio:300/96; height:auto; align-self:center; border-radius:14px; background:repeating-conic-gradient(#D9D5C2 0 25%, #E9E6D3 0 50%) 0 0/16px 16px; }
 .mfx-bar{ display:flex; gap:6px; align-items:center; }
 .mfx-q{ flex:1; min-width:0; }
 .mfx-fav{ flex:none; min-height:var(--tap); padding:0 .9rem; border:1px solid rgba(30,28,20,.25); border-radius:999px;
@@ -1216,3 +1216,31 @@ input[type=range].coarse{
   background:#FFFEF7; color:#1E1C14; font:inherit; font-weight:800; font-size:1.1rem; cursor:pointer; }
 .mch-c.on{ background:#E1DD60; border-color:#1E1C14; }
 .mch-c.ed::after{ content:''; position:absolute; right:3px; top:3px; width:8px; height:8px; border-radius:50%; background:#E8508A; }
+
+/* 📐 ガイドの 小窓 */
+#guideBtn.on{ background:#E1DD60; color:#1E1C14; }
+.gdmenu{ position:fixed; z-index:80; background:#FFFEF7; border-radius:18px; padding:8px;
+  border-top:1.5px solid #1E1C14; display:flex; flex-direction:column; gap:2px; min-width:220px; }
+.gdmenu-h{ font-size:.8rem; color:#5A5546; padding:4px 10px 6px; }
+.gdmenu-it{ text-align:left; min-height:40px; padding:0 14px; border-radius:999px; border:0;
+  background:transparent; font:inherit; font-size:1rem; color:#1E1C14; cursor:pointer; }
+.gdmenu-it:hover{ background:#F1EFE2; }
+.gdmenu-it.on{ background:#E1DD60; font-weight:700; }
+
+/* 📏 ならべる */
+.nrb-tip{ font-size:.9rem; color:#5A5546; margin:4px 0 8px; line-height:1.6; }
+.nrb-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:6px; margin:6px 0 10px; }
+.nrb-b{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  min-height:64px; padding:6px 4px; border:0; border-radius:16px; background:#F1EFE2;
+  font:inherit; font-size:.78rem; color:#1E1C14; cursor:pointer; line-height:1.3; }
+.nrb-b b{ font-family:Unbounded, sans-serif; font-size:1.3rem; line-height:1; }
+.nrb-b:hover{ background:#E9E6D3; }
+.nrb-b:active{ background:#E1DD60; }
+
+/* ブラッシュアップ: タブレット横（1180×820）では 名前欄を ひろげる。
+   164px だと なまえが 2文字 しか 見えなかった（「動…」「セリ…」）。 */
+@media (min-width:1000px) and (min-height:561px){
+  :root{ --thead-w:212px; }
+  .thead .nm{ font-size:.8rem; }
+}
+@media (pointer:coarse){ #top .ver{ min-height:36px; } }

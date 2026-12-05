@@ -1,30 +1,30 @@
 /* ステージ。絵を見せて、指で直接さわれるようにするところ。 */
 
-import { kataStep, kataDone } from '../engine/bonekata.js?v=441';
-import { newSway as newSwayK } from '../engine/puppet.js?v=441';
-import { M, clamp } from '../engine/math.js?v=441';
-import { cleanPath } from '../engine/path.js?v=441';
+import { kataStep, kataDone } from '../engine/bonekata.js?v=443';
+import { newSway as newSwayK } from '../engine/puppet.js?v=443';
+import { M, clamp } from '../engine/math.js?v=443';
+import { cleanPath } from '../engine/path.js?v=443';
 import { computeAll, pickLayer, hitsLayer, isFolder, membersOf,
-         keepChildren, moveAnchorKeepAll, cornersOf } from '../engine/layer.js?v=441';
-import { liveMasks } from '../engine/mask.js?v=441';
-import { quadOfLayer, boxOf, snapTargets, snapMove, drawGuides, drawReadout } from './stagehelp.js?v=441';
-import { glyphSpots, setOff, offOf } from '../moji/text.js?v=441';
-import { S, beginEdit, commitEdit, edit, onChange, selected, frameAsset, frameImage } from '../state.js?v=441';
-import { hasPins, setPin, valuesAt, pinChX, pinChY, shiftTrack } from '../engine/anim.js?v=441';
+         keepChildren, moveAnchorKeepAll, cornersOf } from '../engine/layer.js?v=443';
+import { liveMasks } from '../engine/mask.js?v=443';
+import { quadOfLayer, boxOf, snapTargets, snapMove, drawGuides, drawReadout, drawSafe } from './stagehelp.js?v=443';
+import { glyphSpots, setOff, offOf } from '../moji/text.js?v=443';
+import { S, beginEdit, commitEdit, edit, onChange, selected, frameAsset, frameImage } from '../state.js?v=443';
+import { hasPins, setPin, valuesAt, pinChX, pinChY, shiftTrack } from '../engine/anim.js?v=443';
 import { buildMesh, buildMeshRect, meshSizeFor, newPin, precompute, needsPrecompute, deform, strokeMesh,
-         bendChain } from '../engine/puppet.js?v=441';
-import { createRenderer } from '../render/renderer.js?v=441';
-import { attachInput } from './input.js?v=441';
-import { bubbleGeom } from '../engine/talk.js?v=441';
-import { newStroke, paintDirty } from '../engine/paint.js?v=441';
+         bendChain } from '../engine/puppet.js?v=443';
+import { createRenderer } from '../render/renderer.js?v=443';
+import { attachInput } from './input.js?v=443';
+import { bubbleGeom } from '../engine/talk.js?v=443';
+import { newStroke, paintDirty } from '../engine/paint.js?v=443';
 import { newCage, idxAt, restAt, movePoint, quadOf, setQuad,
          resetCage, cageFlat, cageHasKeys, cageKeys,
          cageToTime, paintLock, hasLock, transformLock,
-         copyPts, setPts } from '../engine/warp.js?v=441';
+         copyPts, setPts } from '../engine/warp.js?v=443';
 
-import { camOf, camMatrix, depthLen, isCam, withShake } from '../engine/camera.js?v=441';
-import { inCamView } from '../render/camview.js?v=441';
-import { ORBIT_MAX } from '../engine/camera.js?v=441';
+import { camOf, camMatrix, depthLen, isCam, withShake } from '../engine/camera.js?v=443';
+import { inCamView } from '../render/camview.js?v=443';
+import { ORBIT_MAX } from '../engine/camera.js?v=443';
 
 /* ---- 作業中の 画質 ----
    絵を のせると、毎コマ ぜんぶ 描き直すのが おもい。
@@ -212,6 +212,7 @@ export function createStage(canvas, host, toast, onTraced, onGesture){
        （ペイント中・ワープ中 は 絵の じゃまに なる ので 出さない） */
     if(camWidget()) R.camView(S.proj, S.time, l ? l.id : null);
     if(l && l.kind === 'moji' && !S.pinMode && !S.traceMode && !S.paintMode && !S.warpMode) drawGlyphBoxes(l);
+    if(S.guide) drawSafe(R.ctx, S.view, S.proj, S.guide);
     if(S._guides) drawGuides(R.ctx, S.view, S.proj, S._guides);
     if(S._readout) drawReadout(R.ctx, S._readout.text, S._readout.p);
   }

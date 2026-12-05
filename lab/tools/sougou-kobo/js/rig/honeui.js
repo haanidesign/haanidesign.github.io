@@ -12,15 +12,15 @@
    骨の 上・先の まる を おした ときだけ ここで うけとる。
    それ以外（2本指の ズーム など）は ステージに そのまま 通す。
    ➕ と 🔗 の ときは 1本指は ぜんぶ ここで うけとる。 */
-import { S, edit, beginEdit, commitEdit, onChange, selected } from '../state.js?v=441';
-import { computeAll } from '../engine/layer.js?v=441';
-import { setPin } from '../engine/anim.js?v=441';
-import { M } from './core.js?v=441';
-import { paintWeight } from './core.js?v=441';
+import { S, edit, beginEdit, commitEdit, onChange, selected } from '../state.js?v=443';
+import { computeAll } from '../engine/layer.js?v=443';
+import { setPin } from '../engine/anim.js?v=443';
+import { M } from './core.js?v=443';
+import { paintWeight } from './core.js?v=443';
 import { isHone, setupPose, honePose, honePoseLive, rebind, addBoneAt, removeBone, autoWeigh, boneCh, keyedValue,
-         addIK, autoBonesFromNames, autoBonesFromPose, setupCanvas, SOFT } from './hone.js?v=441';
-import { openHoneMap } from './honemap.js?v=441';
-import { fitMesh, hairChain, HAIR_RX } from './rigplus.js?v=441';
+         addIK, autoBonesFromNames, autoBonesFromPose, setupCanvas, SOFT } from './hone.js?v=443';
+import { openHoneMap } from './honemap.js?v=443';
+import { fitMesh, hairChain, HAIR_RX } from './rigplus.js?v=443';
 
 /* 👆 関節を おして 組む ときの じゅんばん（[COCO の 番号, 名前]）。人に とっての 右 ＝ 画面の 左 */
 const JOINTS = [[0, '顔の まん中（はな）'], [6, '右肩（画面の 左がわ）'], [8, '右ひじ'], [10, '右手首'],
@@ -429,7 +429,7 @@ export function createHoneUI({ canvas, bar, toast, redraw }){
     aiBusy = true; aiJoint.disabled = true;
     toast('AI で 関節を さがして います…');
     try {
-      const { findJoints } = await import('./pose.js?v=441');
+      const { findJoints } = await import('./pose.js?v=443');
       const full = setupCanvas(l, S.proj);
       /* 絵の ある ところだけ 切りぬいて、白い 紙に のせて 見せる */
       const W = full.width, H = full.height, d = full.getContext('2d').getImageData(0, 0, W, H).data;
