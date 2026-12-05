@@ -13,6 +13,7 @@ import { isHone, newHoneLayer, setMouthSource } from './rig/hone.js?v=460';
 import { computeAll as computeAllH } from './engine/layer.js?v=460';
 import { createOverview } from './ui/overview.js?v=460';
 import { buildNarabeSheet } from './ui/narabe.js?v=460';
+import { initSpineLive } from './ui/spinelive.js?v=460';
 import { GUIDES } from './ui/stagehelp.js?v=460';
 import { setMojiRedraw } from './moji/shim.js?v=460';
 import { BONE_KATA, kataStep } from './engine/bonekata.js?v=460';
@@ -1610,6 +1611,8 @@ $('#group').addEventListener('click', () => {
    ここでは 1回 ひらいたら 消さずに かくして おくので、2回目からは すぐ もどれる。
    動きは 端末の 置き場を とおさず、そのまま いまの 作品に 足す。 */
 const spinePane = $('#spinePane'), spineFrame = $('#spineFrame');
+/* #app は position:fixed で 重なりの 箱を つくる ので、その 中だと 右の 設定（#sheet）の 下に なる。body の 直下へ */
+document.body.appendChild(spinePane);
 function showSpine(on){
   if(on && !spineFrame.src) spineFrame.src = '../mini-spine/index.html?embed=sougou';
   spinePane.hidden = !on;
@@ -1636,6 +1639,16 @@ async function takeSpine(box){
 }
 /* ミニSpine の「総合工房へ 送る」からも ここに 来る（ページを 移らない） */
 window.__sougouTake = takeSpine;
+/* 🔗 ミニSpine で なおすと、つながった レイヤーを その場で 描きなおす */
+let liveToastAt = 0;
+initSpineLive({
+  pane: spinePane,
+  onLive: (n) => {
+    dirty = true; refresh();
+    if(Date.now() - liveToastAt > 6000){ liveToastAt = Date.now(); toast('🔗 総合工房の ' + n + 'まいも かわりました'); }
+  },
+  save: () => saver.now()
+});
 $('#spineBtn').addEventListener('click', () => showSpine(spinePane.hidden));
 $('#spBack').addEventListener('click', () => showSpine(false));
 $('#spTake').addEventListener('click', async () => {

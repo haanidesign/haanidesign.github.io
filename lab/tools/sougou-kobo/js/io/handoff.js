@@ -60,6 +60,8 @@ export function appendHandoff(pj, box, start){
     spreadFrames(l, dur / it.frames.length, t);
     l.loop = { from: +t.toFixed(3), to: +(t + dur).toFixed(3), mode: 'loop' };
     if(!single) l.span = { from: +t.toFixed(3), to: +(t + len).toFixed(3) };
+    /* 🔗 ミニSpine と つながったまま（総合工房の 中で 足した とき） */
+    if(box.link && items.length === 1) l.spine = { uid: box.link.uid, anim: box.link.anim, sig: box.link.sig };
     pj.layers.unshift(l);
     end = Math.max(end, t + len);   // どれも 同じ ところから はじまる（つぎも t の まま）
   });

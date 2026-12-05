@@ -927,14 +927,56 @@ function embedHost(){
   try{ return window.parent !== window && typeof window.parent.__sougouTake === 'function' ? window.parent : null; }
   catch(e){ return null; }
 }
+/* この 作品の しるし。総合工房の レイヤーが どの ミニSpine と つながって いるか を 見わける */
+function projUid(){
+  if(!S.proj.uid) S.proj.uid = 'ms_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  return S.proj.uid;
+}
+/* 動きの 指もん。骨・絵の 置きかた・動き が かわると かわる（絵の 中身は 名前だけ 見る） */
+function liveSig(){
+  const imgs = S.proj.images;
+  const j = JSON.stringify(S.proj, (k, v) =>
+    (k === 'bind' || k === '_xy' || k === 'current' || k === 'name' || k === 'uid') ? undefined
+    : (k === 'images' && v === imgs ? Object.keys(v) : v));
+  let h = 5381;
+  for(let i = 0; i < j.length; i++) h = ((h << 5) + h + j.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36) + '.' + j.length + '.' + (blinkOn ? 1 : 0) + (S.spring ? 1 : 0);
+}
 function spineBox(r){
   return {
     at: Date.now(),
     name: (S.proj.name && S.proj.name !== 'untitled' ? S.proj.name : 'ミニSpine') + '・' + S.proj.current,
     w: r.W, h: r.H, fps: r.fps, dur: r.dur, bg: S.proj.canvas.bg,
+    link: { uid: projUid(), anim: S.proj.current, sig: liveSig() },
     frames: r.frames.map(c => c.toDataURL('image/png'))
   };
 }
+
+/* 🔗 つながったまま。総合工房の 中で ひらいて いる ときだけ。
+   骨や 動きを なおすと（指を はなした ところで）、総合工房に 足した
+   同じ 動きの レイヤーを その場で 描きなおす。絵は キャンバスの まま わたす
+   （PNG に する のは 総合工房が あとで ゆっくり やる）。 */
+let liveBusy = false;
+async function liveTick(){
+  const host = embedHost();
+  if(!host || liveBusy || typeof host.__spineLinked !== 'function') return;
+  if(document.visibilityState !== 'visible' || UNDO.pending || !S.proj.slots.length) return;
+  if(S.drag) return;
+  const uid = S.proj.uid; if(!uid) return;
+  const sigs = host.__spineLinked(uid, S.proj.current);
+  if(!sigs || !sigs.length) return;
+  const sig = liveSig();
+  if(sigs.every(x => x === sig)) return;
+  liveBusy = true;
+  try{
+    await nextPaint();
+    if(UNDO.pending) return;                 // その あいだに また さわりはじめた
+    const r = renderFrames(12, 1080);
+    await host.__spineLive({ uid, anim: S.proj.current, sig: liveSig(), w: r.W, h: r.H, fps: r.fps, dur: r.dur, canvases: r.frames });
+  }catch(e){ console.warn('live', e); }
+  finally{ liveBusy = false; }
+}
+if(embedHost()) setInterval(liveTick, 450);
 /* 総合工房の 上の「総合工房に 足す」から よばれる */
 window.__spineExport = async function(){
   if(!S.proj.slots.length) throw new Error('絵が ありません');
@@ -942,8 +984,9 @@ window.__spineExport = async function(){
   await nextPaint();
   try{
     const r = renderFrames(12, 1080);
+    const box = spineBox(r);      // しるし（uid）を つけてから しまう
     await saveNow();
-    return spineBox(r);
+    return box;
   }finally{ busy(''); }
 };
 
@@ -963,8 +1006,9 @@ async function sendToKobo(dest){
     /* 総合工房の 中で ひらいて いる ときは、ページを 移らずに そのまま 足す */
     const host = embedHost();
     if(toSougou && host){
+      const box = spineBox(r);
       await saveNow();
-      await host.__sougouTake(spineBox(r));
+      await host.__sougouTake(box);
       busy('');
       return;
     }
