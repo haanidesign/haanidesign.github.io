@@ -1215,12 +1215,12 @@ input[type=range].coarse{
 #top #skBar .sk-save{ background:var(--ink) !important; color:var(--main) !important; }
 /* 保存の ボタンが 入る ときは、左上の「総合工房」の かわりに 作品の 名前と ● を 出す
    （作品えらびは「作品一覧」と「新規」が 引きつぐ）。
-   大きさ・画質の 札は ⚙ 設定の 中にも あるので、せまい ときは 引っこめる */
+   大きさの 札は ⚙ 設定の 中にも あるので、せまい ときは 引っこめる（画質は よく さわるので のこす） */
 body.has-sk #top #home{ display:none; }
 #top{ min-width:0; }
 #top .spacer{ min-width:.3rem; }
 @media (max-width:1240px){ body.has-sk #top #docSize{ display:none; } }
-body.has-sk.docked #top #docSize, body.has-sk.docked #top #qBtn{ display:none; }
+body.has-sk.docked #top #docSize{ display:none; }
 @media (max-width:1000px){ body.has-sk #top #qBtn{ display:none; } #top #skBar .sk-name{ max-width:8rem; } }
 @media (max-width:820px){ #top #skSaveAs{ display:none; } }
 
