@@ -1,15 +1,15 @@
 /* ステージ（プレビュー）に えがく。 */
-import { S, clamp, findClip } from './state.js?v=93';
-import { MEDIA, animFrame } from './media.js?v=93';
-import { drawText as paintText, textBox, glyphSpots } from './text.js?v=93';
-import { beatOn, beatAt } from './beat.js?v=93';
-import { drawPat, drawDeco } from './pattern.js?v=93';
-import { drawTrans } from './trans.js?v=93';
-import { camAt } from './camera.js?v=93';
-import { draw as jzDraw } from './jz.js?v=93';
-import { sceneTime, withArgs, repPose } from './scene.js?v=93';
-import { drawUgoku, ugSize } from './ugoku.js?v=93';
-import { paperOver } from './paper.js?v=93';
+import { S, clamp, findClip } from './state.js?v=94';
+import { MEDIA, animFrame } from './media.js?v=94';
+import { drawText as paintText, textBox, glyphSpots } from './text.js?v=94';
+import { beatOn, beatAt } from './beat.js?v=94';
+import { drawPat, drawDeco } from './pattern.js?v=94';
+import { drawTrans } from './trans.js?v=94';
+import { camAt } from './camera.js?v=94';
+import { draw as jzDraw } from './jz.js?v=94';
+import { sceneTime, withArgs, repPose } from './scene.js?v=94';
+import { drawUgoku, ugSize } from './ugoku.js?v=94';
+import { paperOver } from './paper.js?v=94';
 
 /* えがく 先は 2つ。
      out  … 作品の 大きさ そのまま。書き出し・録画・見本の 絵に つかう
@@ -508,6 +508,23 @@ export function renderStage(t = S.time, handles = true) {
   V.restore();
 
   if (handles && !S.playing && !S.hideOv) drawHandles(V, dpr);
+  if (handles && S._guides) drawGuides(V, dpr, bx, by, z);
+}
+
+/* 絵を つまんで 動かして いる とき、すいついた 線（前の 総合工房と おなじ ピンクの 点線） */
+function drawGuides(g, dpr, bx, by, z) {
+  const G = S._guides;
+  if (!G || (G.gx == null && G.gy == null)) return;
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.lineWidth = 1.5 * dpr;
+  g.strokeStyle = '#E8508A';
+  g.setLineDash([6 * dpr, 4 * dpr]);
+  g.beginPath();
+  if (G.gx != null) { const x = bx + G.gx * z; g.moveTo(x, by - 20 * dpr); g.lineTo(x, by + S.H * z + 20 * dpr); }
+  if (G.gy != null) { const y = by + G.gy * z; g.moveTo(bx - 20 * dpr, y); g.lineTo(bx + S.W * z + 20 * dpr, y); }
+  g.stroke();
+  g.restore();
 }
 
 /* ---------- カット間の つなぎ ----------

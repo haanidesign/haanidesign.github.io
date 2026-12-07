@@ -2,10 +2,10 @@
    ・ステージ … 1本で うごかす、2本で 大きさと かたむき
    ・どこでも … 2本指トン＝もどす、3本指トン＝やりなおし
    ・タイムライン … 2本指で つまんで 時間じくを のばす／ちぢめる */
-import { S, clamp, findClip, selected, snap as pushUndo, buzz } from '../state.js?v=93';
-import { clipBox, handlePoints, toProject, panView, zoomAt, charSpots } from '../render.js?v=93';
-import { setOff, offOf } from '../text.js?v=93';
-import { bus } from '../bus.js?v=93';
+import { S, clamp, findClip, selected, snap as pushUndo, buzz } from '../state.js?v=94';
+import { clipBox, handlePoints, toProject, panView, zoomAt, charSpots, view } from '../render.js?v=94';
+import { setOff, offOf } from '../text.js?v=94';
+import { bus } from '../bus.js?v=94';
 
 const TAP_MS = 360;     // これより 長く さわって いたら トンでは ない
 const TAP_SLOP = 18;    // これくらいの ずれなら 止まって いたと みなす
@@ -88,6 +88,40 @@ export function attachStage(cv) {
                  h.y - (e.clientY - cv.getBoundingClientRect().top)) < 26);
     return near || null;
   };
+  /* ---- すいつき（前の 総合工房と おなじ）----
+     つまんで 動かすと、画面の はし・まん中、ほかの 絵の はし・まん中に「かちっ」と 止まる */
+  const boxAt = (c, x, y) => {
+    const { w, h } = clipBox(c);
+    const a = c.rot * Math.PI / 180, co = Math.abs(Math.cos(a)), si = Math.abs(Math.sin(a));
+    const hw = (w * co + h * si) / 2, hh = (w * si + h * co) / 2;
+    const cx = S.W / 2 + x, cy = S.H / 2 + y;
+    return { x0: cx - hw, cx, x1: cx + hw, y0: cy - hh, cy, y1: cy + hh };
+  };
+  const snapTargets = self => {
+    const xs = [0, S.W / 2, S.W], ys = [0, S.H / 2, S.H];
+    for (const tr of S.tracks) {
+      if (tr.hidden || tr.kind === 'audio') continue;
+      for (const c of tr.clips) {
+        if (c === self || c.kind === 'color' || c.kind === 'jz') continue;
+        if (S.time < c.start || S.time >= c.start + c.dur) continue;
+        const b = boxAt(c, c.x, c.y);
+        // 画面いっぱいの 絵は はしが 画面と おなじ なので 足さない
+        if (b.x1 - b.x0 >= S.W * .98 && b.y1 - b.y0 >= S.H * .98) continue;
+        xs.push(b.x0, b.cx, b.x1); ys.push(b.y0, b.cy, b.y1);
+      }
+    }
+    return { xs, ys };
+  };
+  const pull = (vals, cands, th) => {
+    let b = null;
+    for (const v of vals) for (const c of cands) {
+      const d = c - v;
+      if (Math.abs(d) < th && (!b || Math.abs(d) < Math.abs(b.d))) b = { d, at: c };
+    }
+    return b;
+  };
+  let lastGuide = '';
+
   const two = () => {
     const [a, b] = [...pts.values()];
     return {
@@ -149,7 +183,8 @@ export function attachStage(cv) {
     const c = (target() && inside(target(), p)) ? target() : hit(p);
     if (c) {
       if (S.sel !== c.id) { S.sel = c.id; S.selChar = null; bus.all(); }
-      st = { mode: 'move', c, p, x0: c.x, y0: c.y, moved: false };
+      st = { mode: 'move', c, p, x0: c.x, y0: c.y, moved: false, T: snapTargets(c) };
+      lastGuide = '';
     } else {
       st = { mode: 'pan', sx: e.clientX, sy: e.clientY, moved: false };
     }
@@ -204,8 +239,20 @@ export function attachStage(cv) {
     }
     // うごかす
     const p = toProject(e.clientX, e.clientY);
-    st.c.x = st.x0 + (p.x - st.p.x);
-    st.c.y = st.y0 + (p.y - st.p.y);
+    let nx = st.x0 + (p.x - st.p.x), ny = st.y0 + (p.y - st.p.y);
+    S._guides = null;
+    if (st.T && !e.altKey) {
+      const th = 9 / Math.max(.01, view.z);          // 画面で 9ドット
+      const b = boxAt(st.c, nx, ny);
+      const gx = pull([b.x0, b.cx, b.x1], st.T.xs, th);
+      const gy = pull([b.y0, b.cy, b.y1], st.T.ys, th);
+      if (gx) nx += gx.d;
+      if (gy) ny += gy.d;
+      if (gx || gy) S._guides = { gx: gx ? gx.at : null, gy: gy ? gy.at : null };
+      const key = (gx ? gx.at : '') + '/' + (gy ? gy.at : '');
+      if (key !== lastGuide) { if (gx || gy) buzz(6); lastGuide = key; }
+    }
+    st.c.x = nx; st.c.y = ny;
     if (Math.abs(p.x - st.p.x) > 2 || Math.abs(p.y - st.p.y) > 2) st.moved = true;
     bus.stage();
   });
@@ -213,6 +260,7 @@ export function attachStage(cv) {
   const end = e => {
     pts.delete(e.pointerId);
     if (pts.size < 2) pinch = null;
+    if (S._guides) { S._guides = null; bus.stage(); }
     if (pts.size === 0 && st) {
       if (st.moved && st.mode !== 'pan') { pushUndo(); bus.panel(); }
       st = null;
