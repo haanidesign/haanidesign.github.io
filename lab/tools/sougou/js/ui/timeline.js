@@ -2,12 +2,12 @@
 import {
   S, $, $$, clamp, r2, tc, uid, toast, buzz, snap as pushUndo,
   allClips, findClip, trackOf, duration, clipEnd, newTrack, freeSlot, selectedAll, setMany, syncLinked, fitsTrack
-} from '../state.js?v=105';
-import { MEDIA, paintPoster, paintPeaks } from '../media.js?v=105';
-import { bus } from '../bus.js?v=105';
-import { beatOn, stepSec, beatSec, nearestStep, beatAt } from '../beat.js?v=105';
-import { durOf as jzDur } from '../jz.js?v=105';
-import { moveTrack, delTrack, renameTrack, delSel, dupSel } from '../edit.js?v=105';
+} from '../state.js?v=106';
+import { MEDIA, paintPoster, paintPeaks } from '../media.js?v=106';
+import { bus } from '../bus.js?v=106';
+import { beatOn, stepSec, beatSec, nearestStep, beatAt } from '../beat.js?v=106';
+import { durOf as jzDur } from '../jz.js?v=106';
+import { moveTrack, delTrack, renameTrack, delSel, dupSel } from '../edit.js?v=106';
 
 const el = {};
 export function init() {
@@ -26,6 +26,8 @@ export function init() {
   });
   el.ruler.addEventListener('pointerdown', scrub);
   el.lanes.addEventListener('pointerdown', grab);
+  /* 段の あたまの 上で ホイール → 段の 一覧を 上下に */
+  $('#heads').addEventListener('wheel', e => { el.scroll.scrollTop += e.deltaY; e.preventDefault(); }, { passive: false });
   el.lanes.addEventListener('dragover', e => e.preventDefault());
   el.lanes.addEventListener('drop', onDrop);
 }
@@ -174,6 +176,8 @@ let hdrag = null;
 function headDrag(d, tr) {
   d.addEventListener('pointerdown', e => {
     if (e.target.closest && e.target.closest('button')) return;
+    /* ⠿ の ところ だけ ならべかえ。ほかは 上下に なぞると 段の 一覧が スクロール する */
+    if (!(e.target.closest && e.target.closest('.grip'))) { headScroll(e); return; }
     let armed = { x: e.clientX, y: e.clientY, id: e.pointerId };
     const begin = () => {
       hdrag = { id: tr.id, y0: armed.y, el: d, moved: false };
@@ -221,6 +225,24 @@ function headDrag(d, tr) {
     document.addEventListener('pointerup', up);
     document.addEventListener('pointercancel', up);
   });
+}
+
+function headScroll(e) {
+  const y0 = e.clientY, st0 = el.scroll.scrollTop, id = e.pointerId;
+  const move = ev => {
+    if (ev.pointerId !== id) return;
+    ev.preventDefault();
+    el.scroll.scrollTop = st0 - (ev.clientY - y0);
+  };
+  const up = ev => {
+    if (ev.pointerId !== id) return;
+    document.removeEventListener('pointermove', move);
+    document.removeEventListener('pointerup', up);
+    document.removeEventListener('pointercancel', up);
+  };
+  document.addEventListener('pointermove', move, { passive: false });
+  document.addEventListener('pointerup', up);
+  document.addEventListener('pointercancel', up);
 }
 
 function drawBeatGrid(w, h) {
