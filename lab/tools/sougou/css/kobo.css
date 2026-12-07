@@ -290,7 +290,7 @@ body.dropping #stageCv{ cursor:crosshair; outline:3px dashed #E8508A; outline-of
 .keyrow kbd{ flex:0 0 44%; font-family:inherit; font-weight:700; font-size:.82rem; }
 
 /* かんたん: よく つかう 道具だけ */
-#top #basicBtn.on{ background:#fff !important; }
+#top #basicBtn.on{ background:#fff !important; color:var(--ink) !important; border-color:transparent !important; font-weight:700; }
 #top #home{ flex-shrink:0; }
 body.basic #spineBtn, body.basic #guideBtn, body.basic #qBtn, body.basic #ver,
 body.basic #opGroup, body.basic #opNarabe, body.basic #opLoop, body.basic #dan,
