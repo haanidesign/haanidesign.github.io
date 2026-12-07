@@ -2,12 +2,12 @@
 import {
   S, $, $$, clamp, r2, tc, uid, toast, buzz, snap as pushUndo,
   allClips, findClip, trackOf, duration, clipEnd, newTrack, freeSlot, selectedAll, setMany, syncLinked, fitsTrack
-} from '../state.js?v=95';
-import { MEDIA, paintPoster, paintPeaks } from '../media.js?v=95';
-import { bus } from '../bus.js?v=95';
-import { beatOn, stepSec, beatSec, nearestStep, beatAt } from '../beat.js?v=95';
-import { durOf as jzDur } from '../jz.js?v=95';
-import { moveTrack, delTrack, renameTrack, delSel, dupSel } from '../edit.js?v=95';
+} from '../state.js?v=96';
+import { MEDIA, paintPoster, paintPeaks } from '../media.js?v=96';
+import { bus } from '../bus.js?v=96';
+import { beatOn, stepSec, beatSec, nearestStep, beatAt } from '../beat.js?v=96';
+import { durOf as jzDur } from '../jz.js?v=96';
+import { moveTrack, delTrack, renameTrack, delSel, dupSel } from '../edit.js?v=96';
 
 const el = {};
 export function init() {
@@ -622,10 +622,6 @@ document.addEventListener('pointermove', e => {
 const endDrag = e => {
   if (!drag || (e && e.pointerId !== drag.id)) return;
   const moved = drag.moved;
-  if (moved && drag.mode === 'move') {
-    const dt = drag.f.c.start - drag.start0;
-    if (Math.abs(dt) > 1e-4) toast((dt > 0 ? '+' : '') + dt.toFixed(2) + '秒 ずらしました');
-  }
   drag = null; hideSnap();
   if (moved) pushUndo();
   bus.all();
