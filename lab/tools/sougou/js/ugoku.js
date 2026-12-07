@@ -10,15 +10,17 @@
 
    えがくのは 総合工房の えがき方を そのまま つかう。
    なおす ときは 総合工房を この 画面の 上に ひらき、もどる ときに 読みとる。 */
-import { S, clamp, toast, snap as pushUndo, newClip, freeLane, freeSlot, findClip, undo } from './state.js?v=103';
-import { bus } from './bus.js?v=103';
-import { MEDIA } from './media.js?v=103';
+import { S, clamp, toast, snap as pushUndo, newClip, freeLane, freeSlot, findClip, undo } from './state.js?v=104';
+import { bus } from './bus.js?v=104';
+import { MEDIA } from './media.js?v=104';
 import { createRenderer } from '../../sougou-kobo/js/render/renderer.js?v=475';
 import { S as KS, plain } from '../../sougou-kobo/js/state.js?v=475';
 
 const KDB = 'sougou-kobo';
 
 export const projOf = c => (c && c.ug && S.ugp && S.ugp[c.ug.key]) || null;
+/** 🦴 ミニSpine で 作った 動きが 入って いる 動く絵か（キャラと つながった レイヤーが ある） */
+export const hasSpine = c => { const pj = c && c.kind === 'ugoku' && projOf(c); return !!(pj && (pj.layers || []).some(l => l.spine)); };
 let kn = 0;
 function putProj(proj) {
   if (!S.ugp) S.ugp = {};
@@ -160,7 +162,7 @@ export function addUgokuBlank(at) { const c = addUgoku(blankProj(), at, true); i
 
 /* ---------- なおす（総合工房を 上に ひらく） ---------- */
 let open = null;
-export async function editUgoku(c, tool, page) {
+export async function editUgoku(c, tool, page, redo) {
   if (!c || c.kind !== 'ugoku' || open) return;
   const id = c.ug.doc || ('ug_' + c.id);
   c.ug.doc = id;
@@ -170,7 +172,7 @@ export async function editUgoku(c, tool, page) {
   const box = document.createElement('div');
   box.className = 'ugbox';
   const fr = document.createElement('iframe');
-  fr.src = '../sougou-kobo/index.html?embed=' + encodeURIComponent(id) + (tool ? '&tool=' + encodeURIComponent(tool) : '') + (page != null && page !== '' ? '&page=' + encodeURIComponent(page) : '');
+  fr.src = '../sougou-kobo/index.html?embed=' + encodeURIComponent(id) + (tool ? '&tool=' + encodeURIComponent(tool) : '') + (page != null && page !== '' ? '&page=' + encodeURIComponent(page) : '') + (redo ? '&redo=1' : '');
   fr.allow = 'autoplay; fullscreen';
   box.appendChild(fr);
   document.body.appendChild(box);
@@ -267,8 +269,10 @@ export async function toUgoku(f) {
 }
 /** 左の 列の 総合工房の 道具。tool … 総合工房の ボタンの id */
 export async function runTool(tool, { adds = false, fresh = false, page } = {}) {
-  if (fresh) return editUgoku(addUgokuBlank(S.time), tool, page);
   const f = S.sel ? findClip(S.sel) : null;
+  /* 🦴 で 作った 動く絵を えらんで 骨の ボタン → その キャラを ひらいて 作り直す */
+  if ((tool === 'spineBtn' || tool === 'hone') && f && hasSpine(f.c)) return editUgoku(f.c, 'spineBtn', null, true);
+  if (fresh) return editUgoku(addUgokuBlank(S.time), tool, page);
   if (f && f.c.kind === 'ugoku') return editUgoku(f.c, tool);
   if (f && f.c.kind === 'image') {
     const c = await toUgoku(f);

@@ -1,34 +1,34 @@
 /* 起動と組み立て。 */
 
-import { initFavTools } from './ui/favtools.js?v=475';
-import { initToolGroups } from './ui/toolgroups.js?v=475';
-import { loadSavedFonts } from './moji/text.js?v=475';
-import { addAnimImageFile, mayAnimate } from './io/animimg.js?v=475';
-import './ui/uiscale.js?v=475';
-import { setJzRedraw } from './moji/jizura.js?v=475';
-import { setJzToast } from './moji/jzshim.js?v=475';
-import { duplicateLayers } from './engine/layer.js?v=475';
-import { createHoneUI } from './rig/honeui.js?v=475';
-import { isHone, newHoneLayer, setMouthSource } from './rig/hone.js?v=475';
-import { computeAll as computeAllH } from './engine/layer.js?v=475';
-import { createOverview } from './ui/overview.js?v=475';
-import { buildNarabeSheet } from './ui/narabe.js?v=475';
-import { initSpineLive } from './ui/spinelive.js?v=475';
-import { initSpineSave } from './ui/spinesave.js?v=475';
-import { GUIDES } from './ui/stagehelp.js?v=475';
-import { setMojiRedraw } from './moji/shim.js?v=475';
-import { BONE_KATA, kataStep } from './engine/bonekata.js?v=475';
-import { M } from './engine/math.js?v=475';
+import { initFavTools } from './ui/favtools.js?v=476';
+import { initToolGroups } from './ui/toolgroups.js?v=476';
+import { loadSavedFonts } from './moji/text.js?v=476';
+import { addAnimImageFile, mayAnimate } from './io/animimg.js?v=476';
+import './ui/uiscale.js?v=476';
+import { setJzRedraw } from './moji/jizura.js?v=476';
+import { setJzToast } from './moji/jzshim.js?v=476';
+import { duplicateLayers } from './engine/layer.js?v=476';
+import { createHoneUI } from './rig/honeui.js?v=476';
+import { isHone, newHoneLayer, setMouthSource } from './rig/hone.js?v=476';
+import { computeAll as computeAllH } from './engine/layer.js?v=476';
+import { createOverview } from './ui/overview.js?v=476';
+import { buildNarabeSheet } from './ui/narabe.js?v=476';
+import { initSpineLive } from './ui/spinelive.js?v=476';
+import { initSpineSave } from './ui/spinesave.js?v=476';
+import { GUIDES } from './ui/stagehelp.js?v=476';
+import { setMojiRedraw } from './moji/shim.js?v=476';
+import { BONE_KATA, kataStep } from './engine/bonekata.js?v=476';
+import { M } from './engine/math.js?v=476';
 import { S, newProject, onChange, onRestore, undo, redo, edit, resetUndo,
          beginEdit, commitEdit,
-         canUndo, canRedo, undoLabel, undoDepth, selected, frameAsset } from './state.js?v=475';
+         canUndo, canRedo, undoLabel, undoDepth, selected, frameAsset } from './state.js?v=476';
 import { groupInto, ungroup, isFolder, membersOf, newAudioLayer, setParent,
-         copyLayers, pasteLayers, removeLayers, computeAll } from './engine/layer.js?v=475';
-import { createStage, finishKata, setKataNotify, QUAL, quality, setQuality, qualName, nextQuality } from './ui/stage.js?v=475';
-import { createRenderer } from './render/renderer.js?v=475';
-import { createTimeline } from './ui/timeline.js?v=475';
-import { fmtTime, setPin } from './engine/anim.js?v=475';
-import { toMasks, newMask, maskAnimated, resamplePoly, setMaskKeys } from './engine/mask.js?v=475';
+         copyLayers, pasteLayers, removeLayers, computeAll } from './engine/layer.js?v=476';
+import { createStage, finishKata, setKataNotify, QUAL, quality, setQuality, qualName, nextQuality } from './ui/stage.js?v=476';
+import { createRenderer } from './render/renderer.js?v=476';
+import { createTimeline } from './ui/timeline.js?v=476';
+import { fmtTime, setPin } from './engine/anim.js?v=476';
+import { toMasks, newMask, maskAnimated, resamplePoly, setMaskKeys } from './engine/mask.js?v=476';
 import { createSheet, setDockHook, canDock, setFileOpener, buildLayerSheet, buildMotionSheet, buildTextSheet,
          buildEnterSheet, buildTraceSheet, buildBeatSheet, buildCamSheet,
          buildFinishSheet,
@@ -39,34 +39,34 @@ import { createSheet, setDockHook, canDock, setFileOpener, buildLayerSheet, buil
          setNotifier, buildPathSheet, buildPaintSheet, setPainter,
          setEaseAsker, colorPick, buildFlipSheet, buildSwaySheet, buildCharaSheet, buildShigusaSheet, buildPartsSheet, buildUtaSheet, buildMojiSheet, buildHayasaSheet, buildShiageSheet, buildTsunagiSheet, buildHoneMotionSheet, buildHoneFaceSheet, buildSozaiSheet, buildDanSheet, buildFudaSheet, buildSabunSheet, setSpanner,
          setTrainer, setPathReopener, setCamOpener, setLayerOpener, setMasker, setAudioSync,
-         setWarper } from './ui/sheet.js?v=475';
+         setWarper } from './ui/sheet.js?v=476';
 
-import { showNewDoc } from './ui/newdoc.js?v=475';
-import { addImageFiles, addFramesToLayer, replaceLayerImages, loadImage } from './io/image.js?v=475';
-import { fitToCanvas, isBg } from './io/bg.js?v=475';
-import * as Audio from './io/audio.js?v=475';
-import { isTalk, blipTimes } from './engine/talk.js?v=475';
+import { showNewDoc } from './ui/newdoc.js?v=476';
+import { addImageFiles, addFramesToLayer, replaceLayerImages, loadImage } from './io/image.js?v=476';
+import { fitToCanvas, isBg } from './io/bg.js?v=476';
+import * as Audio from './io/audio.js?v=476';
+import { isTalk, blipTimes } from './engine/talk.js?v=476';
 import { autoSaver, listDocs, loadDoc, deleteDoc, copyDoc, migrateOld,
-         newId, whenText, MAX_DOCS, saveDoc } from './io/store.js?v=475';
-import { importPsd } from './io/psd.js?v=475';
-import { buildEffectSheet } from './io/effect.js?v=475';
-import { readHandoff, handoffProject, appendHandoff, doneHandoff, sendToDouga } from './io/handoff.js?v=475';
-import { autoRig, rigReport, rigRootOf } from './io/rig.js?v=475';
-import { makeSabun } from './io/sabun.js?v=475';
-import { addVideoFile, isVideoFile, VIDEO_MAX_SEC } from './io/video.js?v=475';
-import { splitTextChars } from './io/text.js?v=475';
-import { exportAE } from './io/ae.js?v=475';
+         newId, whenText, MAX_DOCS, saveDoc } from './io/store.js?v=476';
+import { importPsd } from './io/psd.js?v=476';
+import { buildEffectSheet } from './io/effect.js?v=476';
+import { readHandoff, handoffProject, appendHandoff, doneHandoff, sendToDouga } from './io/handoff.js?v=476';
+import { autoRig, rigReport, rigRootOf } from './io/rig.js?v=476';
+import { makeSabun } from './io/sabun.js?v=476';
+import { addVideoFile, isVideoFile, VIDEO_MAX_SEC } from './io/video.js?v=476';
+import { splitTextChars } from './io/text.js?v=476';
+import { exportAE } from './io/ae.js?v=476';
 import { exportVideo, exportGif, exportAlphaWebm, exportApng, saveVideo, canShareFile,
-         canUseWebCodecs } from './io/export.js?v=475';
-import { pathKeys, pathLength } from './engine/path.js?v=475';
-import { paintDirty } from './engine/paint.js?v=475';
+         canUseWebCodecs } from './io/export.js?v=476';
+import { pathKeys, pathLength } from './engine/path.js?v=476';
+import { paintDirty } from './engine/paint.js?v=476';
 import { newCage, resetCage, cageFlat, cageKeys, cageHasKeys,
-         clearCageKeys, clearLock, hasLock } from './engine/warp.js?v=475';
-import { initSakuhin, markClean as skClean, markNew as skNew } from './ui/sakuhin.js?v=475';
-import { plain as plainProj, bumpChange } from './state.js?v=475';
+         clearCageKeys, clearLock, hasLock } from './engine/warp.js?v=476';
+import { initSakuhin, markClean as skClean, markNew as skNew } from './ui/sakuhin.js?v=476';
+import { plain as plainProj, bumpChange } from './state.js?v=476';
 import { setTsunagiOpeners, audioRows, buildBgSheet as buildBgSheet2, buildLinesSheet, buildSerifuSheet,
-         heading as tHead, button as tBtn, btnRow as tRow } from './ui/sheet.js?v=475';
-import { buildKoeSheet, buildMotteSheet, setTsunagiHooks, resetTsunagi } from './ui/tsunagi.js?v=475';
+         heading as tHead, button as tBtn, btnRow as tRow } from './ui/sheet.js?v=476';
+import { buildKoeSheet, buildMotteSheet, setTsunagiHooks, resetTsunagi } from './ui/tsunagi.js?v=476';
 
 const $ = (s) => document.querySelector(s);
 
@@ -1678,10 +1678,23 @@ setInterval(() => {
 }, 600);
 async function takeSpine(box){
   if(!box || !(box.frames && box.frames.length || box.items && box.items.length)){ toast('足せる 動きが ありません'); return false; }
-  const at = +(S.time || 0).toFixed(3);
+  const redo = !!window.__spineRedo;
+  const at = redo ? 0 : +(S.time || 0).toFixed(3);
   let len = 0;
-  edit('ミニSpine の 動きを 足す', () => {
+  edit(redo ? 'ミニSpine の 動きを 作り直す' : 'ミニSpine の 動きを 足す', () => {
+    let old = null;
+    if(redo){
+      /* 前の 動き（キャラと つながった レイヤー）を はずし、その 絵も 片づける */
+      const gone = S.proj.layers.filter(l => l.spine);
+      old = gone[0] || null;
+      S.proj.layers = S.proj.layers.filter(l => !l.spine);
+      const keep = JSON.stringify(S.proj.layers), was = JSON.stringify(gone);
+      for(const id of Object.keys(S.proj.assets)) if(was.includes(id) && !keep.includes(id)) delete S.proj.assets[id];
+    }
     len = appendHandoff(S.proj, box, at);
+    /* 置いた 場所・大きさは 前の まま */
+    const nl = S.proj.layers[0];
+    if(old && nl) for(const k of ['x', 'y', 'sx', 'sy', 'scale', 'rot', 'opacity', 'blend', 'name']) if(old[k] !== undefined) nl[k] = old[k];
     if(len) S.proj.duration = +Math.max(S.proj.duration || 0, at + len).toFixed(3);
   });
   if(!len){ toast('足せませんでした'); return false; }
@@ -1691,7 +1704,7 @@ async function takeSpine(box){
   S.sel = S.proj.layers[0] && S.proj.layers[0].id;
   showSpine(false);
   saver.now();
-  toast('🦴 ミニSpine の 動きを ' + at.toFixed(2) + '秒 から 足しました');
+  toast(redo ? '🦴 ミニSpine の 動きを 作り直しました' : '🦴 ミニSpine の 動きを ' + at.toFixed(2) + '秒 から 足しました');
   /* 動画の 上の 🦴 から 来た ときは、足したら そのまま 動画の 画面に もどる */
   if(window.__embedSpineDone) window.__embedSpineDone();
   return true;
@@ -2313,7 +2326,9 @@ if(EMBED){
   /* 上の 🦴 から 来た ときは ミニSpine だけ 見せる。足す／もどる で そのまま もとの 画面へ */
   if(new URLSearchParams(location.search).get('tool') === 'spineBtn'){
     window.__embedSpineDone = () => setTimeout(done, 300);
-    $('#spTake').textContent = '＋ 動画に 足す';
+    /* &redo=1 … 置いた 動きを 作り直す。足すと 前の 動きと 入れかわる */
+    window.__spineRedo = new URLSearchParams(location.search).get('redo') === '1';
+    $('#spTake').textContent = window.__spineRedo ? '✓ 作り直して もどる' : '＋ 動画に 足す';
     $('#spBack').textContent = '← もどる';
     $('#spBack').addEventListener('click', e => { e.stopImmediatePropagation(); done(); }, true);
   }
@@ -2339,7 +2354,10 @@ async function boot(){
         const q = new URLSearchParams(location.search);
         const tool = q.get('tool');
         const ls = S.proj.layers || [];
-        if(ls.length) { S.sel = ls[0].id; refresh(); }
+        /* 🦴 で 作り直す ときは キャラと つながった レイヤーを えらぶ（その キャラが ひらく） */
+        const sp = tool === 'spineBtn' && ls.find(l => l.spine);
+        if(sp) { S.sel = sp.id; refresh(); }
+        else if(ls.length) { S.sel = ls[0].id; refresh(); }
         if(tool && /^[A-Za-z]+$/.test(tool)){
           const b = document.getElementById(tool);
           if(b) setTimeout(() => {

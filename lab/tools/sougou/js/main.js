@@ -2,35 +2,35 @@
 import {
   S, $, $$, clamp, r2, tc, toast, duration, allClips, findClip, selected, freeLane,
   bootProject, resetHist, snap as pushUndo, undo, redo, canUndo, canRedo, tidyTracks
-} from './state.js?v=103';
-import { wire, bus } from './bus.js?v=103';
-import { MEDIA, importFiles, hookAll } from './media.js?v=103';
-import { takeHandoff, doneHandoff } from './handoff.js?v=103';
-import { useCanvas, renderStage, renderOut, renderFull, outCanvas, fitView, view, setQuality, clearTrans, GUIDES } from './render.js?v=103';
-import { seek, play, pause, toggle, exportMovie, cancelExport, canExport, refreshVoices } from './play.js?v=103';
-import { exportMp4, hasCodecs, clearAudioCache } from './mp4.js?v=103';
-import { beatOn, beatSec, beatAt } from './beat.js?v=103';
-import * as TL from './ui/timeline.js?v=103';
-import * as P from './ui/panel.js?v=103';
-import { attachTaps, attachStage, attachPinchZoom } from './ui/gesture.js?v=103';
+} from './state.js?v=104';
+import { wire, bus } from './bus.js?v=104';
+import { MEDIA, importFiles, hookAll } from './media.js?v=104';
+import { takeHandoff, doneHandoff } from './handoff.js?v=104';
+import { useCanvas, renderStage, renderOut, renderFull, outCanvas, fitView, view, setQuality, clearTrans, GUIDES } from './render.js?v=104';
+import { seek, play, pause, toggle, exportMovie, cancelExport, canExport, refreshVoices } from './play.js?v=104';
+import { exportMp4, hasCodecs, clearAudioCache } from './mp4.js?v=104';
+import { beatOn, beatSec, beatAt } from './beat.js?v=104';
+import * as TL from './ui/timeline.js?v=104';
+import * as P from './ui/panel.js?v=104';
+import { attachTaps, attachStage, attachPinchZoom } from './ui/gesture.js?v=104';
 import {
   addFromMedia, addText, addColor, delSel, dupSel, openProject, relink
-} from './edit.js?v=103';
-import { addFontFile } from './text.js?v=103';
-import { makePack, openPack, zip } from './pack.js?v=103';
-import { showStart } from './ui/start.js?v=103';
-import { openDemo } from './demo.js?v=103';
-import { autoSaver, loadDoc, getBlob, newId, listDocs } from './store.js?v=103';
-import { trackOf, rootTracks } from './state.js?v=103';
-import { usedUgp, setUgokuSave, runTool, ugokuReady } from './ugoku.js?v=103';
-import { initSakuhin, markClean, markNew, save as skSave } from './sakuhin.js?v=103';
-import { setKoeHooks } from './ui/koe.js?v=103';
-import { initToolGroups, initListGrip } from './ui/kobo.js?v=103';
-import { setMute, isMuted } from './media.js?v=103';
-import { groupScene } from './scene.js?v=103';
-import { closeScene, editing } from './scene.js?v=103';
-import { initExtra } from './ui/extra.js?v=103';
-import { watchColors } from '../../../haani-color.js?v=103';
+} from './edit.js?v=104';
+import { addFontFile } from './text.js?v=104';
+import { makePack, openPack, zip } from './pack.js?v=104';
+import { showStart } from './ui/start.js?v=104';
+import { openDemo } from './demo.js?v=104';
+import { autoSaver, loadDoc, getBlob, newId, listDocs } from './store.js?v=104';
+import { trackOf, rootTracks } from './state.js?v=104';
+import { usedUgp, setUgokuSave, runTool, ugokuReady } from './ugoku.js?v=104';
+import { initSakuhin, markClean, markNew, save as skSave } from './sakuhin.js?v=104';
+import { setKoeHooks } from './ui/koe.js?v=104';
+import { initToolGroups, initListGrip } from './ui/kobo.js?v=104';
+import { setMute, isMuted } from './media.js?v=104';
+import { groupScene } from './scene.js?v=104';
+import { closeScene, editing } from './scene.js?v=104';
+import { initExtra } from './ui/extra.js?v=104';
+import { watchColors } from '../../../haani-color.js?v=104';
 
 const cv = $('#stageCv');
 useCanvas(cv);
@@ -353,6 +353,7 @@ $('#guideBtn').onclick = e => {
 initToolGroups();
 initListGrip(() => { fitStage(); TL.drawAll(); });
 /* 🦴 ミニSpine … 前の 総合工房と おなじく 上の バーに */
+/* 🦴 で 作った 動く絵を えらんで いれば、その キャラを ひらいて 作り直す（runTool の 中で 見分ける） */
 $('#spineBtn').onclick = () => { pause(); runTool('spineBtn', { fresh: true }); };
 $('#tMotte').onclick = () => P.open('motte');
 setKoeHooks({
