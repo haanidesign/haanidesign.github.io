@@ -16,13 +16,16 @@ if not ver:
 here = os.path.dirname(os.path.abspath(__file__))
 os.chdir(here)
 n = 0
+_k = re.search(r"VER = 'v(\d+)'", open('../sougou-kobo/sw.js', encoding='utf-8').read())
+kver = _k.group(1)
 
 # ① JS の 中の import / export from
 pat = re.compile(r"""(from\s+|import\s*\(\s*)(['"])(\.{1,2}/[^'"?]+\.js)(\?v=[^'"]*)?\2""")
 for f in glob.glob('js/**/*.js', recursive=True):
     src = open(f, encoding='utf-8').read()
-    # 前の 総合工房（sougou-kobo）の ファイルは あちらの ばんごうの まま（あちらの stamp で そろう）
-    new = pat.sub(lambda m: m.group(0) if 'sougou-kobo' in m.group(3)
+    # 前の 総合工房（sougou-kobo）の ファイルは あちらの ばんごう（あちらの sw.js の VER）に そろえる。
+    # ずれると 同じ ファイルが 2回 読まれて、動く絵の 中身（state）が べつべつに なり 何も 出なく なる
+    new = pat.sub(lambda m: f"{m.group(1)}{m.group(2)}{m.group(3)}?v={kver}{m.group(2)}" if 'sougou-kobo' in m.group(3)
                   else f"{m.group(1)}{m.group(2)}{m.group(3)}?v={ver}{m.group(2)}", src)
     if new != src:
         open(f, 'w', encoding='utf-8').write(new); n += 1
