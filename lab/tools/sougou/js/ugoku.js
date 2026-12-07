@@ -10,9 +10,9 @@
 
    えがくのは 総合工房の えがき方を そのまま つかう。
    なおす ときは 総合工房を この 画面の 上に ひらき、もどる ときに 読みとる。 */
-import { S, clamp, toast, snap as pushUndo, newClip, freeLane, freeSlot, findClip, undo } from './state.js?v=98';
-import { bus } from './bus.js?v=98';
-import { MEDIA } from './media.js?v=98';
+import { S, clamp, toast, snap as pushUndo, newClip, freeLane, freeSlot, findClip, undo } from './state.js?v=99';
+import { bus } from './bus.js?v=99';
+import { MEDIA } from './media.js?v=99';
 import { createRenderer } from '../../sougou-kobo/js/render/renderer.js?v=475';
 import { S as KS, plain } from '../../sougou-kobo/js/state.js?v=475';
 
@@ -276,9 +276,11 @@ export async function runTool(tool, { adds = false, fresh = false, page } = {}) 
     toast('この 絵は 動く絵に できません（動く GIF など）', 2600);
     return;
   }
-  if (adds || !f) {
+  if (adds) {
     const c = addUgokuBlank(S.time);
     return editUgoku(c, tool);
   }
+  /* なにも えらんで いない のに からの 動く絵を 作って 飛ぶと、どこに 来たのか わからない */
+  if (!f) { toast('うごかしたい 絵の ふだを えらんでから おしてね', 2600); return; }
   toast('絵の ふだ か 動く絵の ふだを えらんでから おしてね', 2600);
 }

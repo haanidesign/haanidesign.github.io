@@ -1,7 +1,7 @@
 /* 素材（動画・画像・音）の とりこみと 音の つなぎ。 */
-import { S, uid, r2, toast, clamp, allClips } from './state.js?v=98';
-import { bus } from './bus.js?v=98';
-import { analyse } from './beat.js?v=98';
+import { S, uid, r2, toast, clamp, allClips } from './state.js?v=99';
+import { bus } from './bus.js?v=99';
+import { analyse } from './beat.js?v=99';
 
 export const MEDIA = new Map();
 
