@@ -10,9 +10,9 @@
 
    えがくのは 総合工房の えがき方を そのまま つかう。
    なおす ときは 総合工房を この 画面の 上に ひらき、もどる ときに 読みとる。 */
-import { S, clamp, toast, snap as pushUndo, newClip, freeLane, freeSlot, findClip, undo } from './state.js?v=90';
-import { bus } from './bus.js?v=90';
-import { MEDIA } from './media.js?v=90';
+import { S, clamp, toast, snap as pushUndo, newClip, freeLane, freeSlot, findClip, undo } from './state.js?v=91';
+import { bus } from './bus.js?v=91';
+import { MEDIA } from './media.js?v=91';
 import { createRenderer } from '../../sougou-kobo/js/render/renderer.js?v=475';
 import { S as KS, plain } from '../../sougou-kobo/js/state.js?v=475';
 
@@ -89,10 +89,34 @@ export function ugTime(c, lt) {
   else t = clamp(t, 0, d - 1e-3);
   return t;
 }
+/* 動く絵の 中の 絵（assets）は、総合工房の 中では S.imgs に 読みこんで ある。
+   動画の 画面は 別の ページ なので、ここでも 読みこむ（読みおわったら 描きなおす） */
+const loading = new Map();   // asset id -> Promise
+function ensureImgs(pj) {
+  const as = pj && pj.assets;
+  if (!as) return;
+  const imgs = KS.imgs || (KS.imgs = {});
+  for (const a of Object.values(as)) {
+    if (!a || !a.src || imgs[a.id] || loading.has(a.id)) continue;
+    const pr = new Promise(ok => {
+      const im = new Image();
+      im.onload = () => { imgs[a.id] = im; loading.delete(a.id); pads.clear(); bus.stage(); ok(); };
+      im.onerror = () => { loading.delete(a.id); ok(); };
+      im.src = a.src;
+    });
+    loading.set(a.id, pr);
+  }
+}
+/** 書き出す 前に、動く絵の 中の 絵を ぜんぶ 読みおえる */
+export async function ugokuReady() {
+  for (const k in (S.ugp || {})) ensureImgs(S.ugp[k]);
+  await Promise.all([...loading.values()]);
+}
 /** G の 原点が ふだの まんなか。総合工房の 絵を おさめて えがく */
 export function drawUgoku(G, c, lt, q) {
   const pj = projOf(c);
   if (!pj || !pj.w || !pj.h) return;
+  ensureImgs(pj);
   const { w, h } = ugSize(c);
   const k = clamp((q || 1) * Math.max(w / pj.w, h / pj.h), .05, 2);
   const pw = Math.max(1, Math.round(pj.w * k)), ph = Math.max(1, Math.round(pj.h * k));
