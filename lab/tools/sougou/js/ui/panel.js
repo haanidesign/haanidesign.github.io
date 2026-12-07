@@ -3,32 +3,32 @@
 import {
   S, $, $$, clamp, r2, tc, toast, duration, clipEnd, allClips, findClip, selected, selectedAll, setMany, newTrack, newClip,
   snap as pushUndo, syncLinked, uid, linkedOf, unlink
-} from '../state.js?v=96';
-import { MEDIA, paintPoster, mediaLabel, importFiles, LOG } from '../media.js?v=96';
-import { storeOk } from '../store.js?v=96';
-import { bus } from '../bus.js?v=96';
-import { haishokuPicker } from '../../../skin/haishoku.js?v=96';
-import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=96';
-import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=96';
+} from '../state.js?v=97';
+import { MEDIA, paintPoster, mediaLabel, importFiles, LOG } from '../media.js?v=97';
+import { storeOk } from '../store.js?v=97';
+import { bus } from '../bus.js?v=97';
+import { haishokuPicker } from '../../../skin/haishoku.js?v=97';
+import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=97';
+import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=97';
 import { ready as jzReady, styles as jzStyles, newJz, durOf as jzDur, clearCache as jzClear, linesOf as jzLines, cutsOf as jzCuts,
   EDIT_GROUPS as JZ_EDIT, partList as jzParts, cutNow as jzCutNow, partPool as jzPool,
   techOf as jzTech, setTech as jzSetTech, setCutCount as jzSetCuts, cutCountOf as jzCutCount, ovOf as jzOv,
-  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=96';
-import { fontPick } from './fontpick.js?v=96';
-import { PAPER_KINDS, PAPER_BLENDS } from '../paper.js?v=96';
-import { koeBody, motteBody } from './koe.js?v=96';
-import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf } from '../ugoku.js?v=96';
+  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=97';
+import { fontPick } from './fontpick.js?v=97';
+import { PAPER_KINDS, PAPER_BLENDS } from '../paper.js?v=97';
+import { koeBody, motteBody } from './koe.js?v=97';
+import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf } from '../ugoku.js?v=97';
 import { FX_IN, FX_OUT, FX_LOOP, EASES, ORDERS, fontList, fontFamily, addFontFile,
-  offOf, setOff, clearOff } from '../text.js?v=96';
+  offOf, setOff, clearOff } from '../text.js?v=97';
 import {
   addFromMedia, addText, addColor, addLyrics, delSel, dupSel, fitToMedia,
   addTrack, moveTrack, delTrack, renameTrack, saveProject, relink
-} from '../edit.js?v=96';
+} from '../edit.js?v=97';
 
 import {
   groupScene, openScene, sceneClips, keysFor, addArg, REP_PROPS, REP_MODES, newRep,
   copyFx, pasteFx, copyReps, pasteReps, hasFx, hasReps, BLENDS
-} from '../scene.js?v=96';
+} from '../scene.js?v=97';
 
 const DOCK_Q = '(min-width:980px) and (orientation:landscape)';
 export const docked = () => window.matchMedia(DOCK_Q).matches;
@@ -68,6 +68,13 @@ export function draw() {
   if (kind === 'auto' && f) kind = 'form';
   if (!docked() && !sheetOn) return;          // 幕が 閉じて いる ときは なにも しない
   const box = docked() ? $('#propBody') : $('#sheet');
+  /* 見て いた ところを 欄ごとに おぼえる。
+     ちがう 欄を ひらいた ときに 前の 欄の 下の ほうから 出ると「飛んだ」ように 見える ので、
+     その 欄の 前の ところ（はじめてなら いちばん 上）に する。同じ 欄の 書きなおしでは 動かさない */
+  const was = box.dataset.kind || '';
+  if (was) scrollMemo[was] = box.scrollTop;
+  const want = was === kind ? box.scrollTop : (scrollMemo[kind] || 0);
+  box.dataset.kind = kind;
   box.innerHTML = '';
   if (!docked()) {
     const h = el('div', 'sheet-ttl');
@@ -77,7 +84,9 @@ export function draw() {
     $('#propTtl').textContent = titleOf();
   }
   box.appendChild(body());
+  box.scrollTop = want;
 }
+const scrollMemo = {};
 function titleOf() {
   return ({
     bin: '素材だな', form: 'ふだ', color: 'ふだ', sound: 'ふだ', text: 'もじ', pick: 'えらぶ',

@@ -1,9 +1,9 @@
 /* さいせいと 書き出し。 */
-import { S, clamp, r2, toast, duration, $ } from './state.js?v=96';
-import { MEDIA, audioCtx, recStream, recNode, hookAudio, hookAll, speaker } from './media.js?v=96';
-import { allClips, findClip, trackOf } from './state.js?v=96';
-import { activeClips, flatClips, fadeAlpha, renderStage, canvas, setQuality, quality } from './render.js?v=96';
-import { bus } from './bus.js?v=96';
+import { S, clamp, r2, toast, duration, $ } from './state.js?v=97';
+import { MEDIA, audioCtx, recStream, recNode, hookAudio, hookAll, speaker } from './media.js?v=97';
+import { allClips, findClip, trackOf } from './state.js?v=97';
+import { activeClips, flatClips, fadeAlpha, renderStage, canvas, setQuality, quality } from './render.js?v=97';
+import { bus } from './bus.js?v=97';
 
 let raf = 0, t0 = 0, base = 0;
 
