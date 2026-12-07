@@ -1,15 +1,15 @@
 /* ステージ（プレビュー）に えがく。 */
-import { S, clamp, findClip } from './state.js?v=88';
-import { MEDIA, animFrame } from './media.js?v=88';
-import { drawText as paintText, textBox, glyphSpots } from './text.js?v=88';
-import { beatOn, beatAt } from './beat.js?v=88';
-import { drawPat, drawDeco } from './pattern.js?v=88';
-import { drawTrans } from './trans.js?v=88';
-import { camAt } from './camera.js?v=88';
-import { draw as jzDraw } from './jz.js?v=88';
-import { sceneTime, withArgs, repPose } from './scene.js?v=88';
-import { drawUgoku, ugSize } from './ugoku.js?v=88';
-import { paperOver } from './paper.js?v=88';
+import { S, clamp, findClip } from './state.js?v=89';
+import { MEDIA, animFrame } from './media.js?v=89';
+import { drawText as paintText, textBox, glyphSpots } from './text.js?v=89';
+import { beatOn, beatAt } from './beat.js?v=89';
+import { drawPat, drawDeco } from './pattern.js?v=89';
+import { drawTrans } from './trans.js?v=89';
+import { camAt } from './camera.js?v=89';
+import { draw as jzDraw } from './jz.js?v=89';
+import { sceneTime, withArgs, repPose } from './scene.js?v=89';
+import { drawUgoku, ugSize } from './ugoku.js?v=89';
+import { paperOver } from './paper.js?v=89';
 
 /* えがく 先は 2つ。
      out  … 作品の 大きさ そのまま。書き出し・録画・見本の 絵に つかう

@@ -7,20 +7,20 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>総合工房</title>
-<link rel="manifest" href="manifest.webmanifest?v=88">
+<link rel="manifest" href="manifest.webmanifest?v=89">
 <link rel="icon" href="icons/icon.svg">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&family=DotGothic16&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=88">
-<link rel="stylesheet" href="css/layout.css?v=88">
-<link rel="stylesheet" href="css/parts.css?v=88">
+<link rel="stylesheet" href="css/tokens.css?v=89">
+<link rel="stylesheet" href="css/layout.css?v=89">
+<link rel="stylesheet" href="css/parts.css?v=89">
 <!-- 共通の 見た目で つかう 字 -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
 <!-- はぁにラボ 共通の 見た目（さいごに 読む） -->
 <link rel="stylesheet" href="../skin/soft.css?v=11">
-<link rel="stylesheet" href="css/soft.css?v=88">
+<link rel="stylesheet" href="css/soft.css?v=89">
 <script type="module" src="../skin/icons.js?v=8"></script>
 <script src="../../tana.js"></script>
 </head>
@@ -37,6 +37,7 @@
     <span class="spacer"></span>
     <button id="undo" class="btn-sm" title="もどす（2本指で たたいても もどせます）" aria-label="もどす" disabled>↶</button>
     <button id="redo" class="btn-sm" title="やりなおし（3本指で たたく）" aria-label="やりなおし" disabled>↷</button>
+    <button id="spineBtn" class="btn-sm" title="ミニSpine に 切りかえる（骨で 動かす）。作った 動きは そのまま ふだに なります" aria-label="ミニSpine">🦴</button>
     <button id="help" class="btn-sm" title="つかいかた" aria-label="つかいかた">？</button>
     <button id="fit" class="btn-sm" title="タイムラインを 画面に あわせる" aria-label="画面にあわせる">⤢</button>
     <button id="full" class="btn-sm" title="全画面に する" aria-label="全画面">⛶</button>
@@ -106,7 +107,6 @@
     <button class="tool" id="tEffect" data-sk="dkEffect" data-adds="1" title="光・衝撃・漫符・天気・集中線"><i>✨</i>エフェクト</button>
     <button class="tool" id="tPaint" data-sk="paint" data-adds="1" title="絵の 上に ペンで 描く"><i>✏</i>手描き</button>
     <button class="tool" id="tBg" data-sk="bg" data-adds="1" title="背景を 作る"><i>🎨</i>背景</button>
-    <button class="tool" id="tSpine" data-sk="spineBtn" data-adds="1" title="ミニSpine で キャラを 骨で 動かす。作った 動きは そのまま ふだに なる"><i>🦴</i>ミニSpine</button>
     <button class="tool" id="tUgoku" title="総合工房の 作品を ふだ 1まいと して 置く"><i>🏃</i>動く絵</button>
     <button class="tool" id="tChara" data-sk="add" data-new="1" title="キャラの PSD を 動き つきで・差分の PSD を つなぐ"><i>🧍</i>キャラPSD</button>
     <button class="tool" id="tSerifu" data-sk="text" data-new="1" data-page="2" title="ふきだしの セリフ"><i>💬</i>セリフ</button>
@@ -221,8 +221,8 @@
 <input type="file" id="filePack" hidden>
 <input type="file" id="fileFont" hidden>
 
-<script src="lib/mp4-muxer.js?v=88"></script>
-<script src="lib/jizura-engine.js?v=88"></script>
-<script type="module" src="js/main.js?v=88"></script>
+<script src="lib/mp4-muxer.js?v=89"></script>
+<script src="lib/jizura-engine.js?v=89"></script>
+<script type="module" src="js/main.js?v=89"></script>
 </body>
 </html>
