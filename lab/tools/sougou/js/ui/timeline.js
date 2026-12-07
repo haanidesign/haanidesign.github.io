@@ -2,12 +2,12 @@
 import {
   S, $, $$, clamp, r2, tc, uid, toast, buzz, snap as pushUndo,
   allClips, findClip, trackOf, duration, clipEnd, newTrack, freeSlot, selectedAll, setMany, syncLinked, fitsTrack
-} from '../state.js?v=92';
-import { MEDIA, paintPoster, paintPeaks } from '../media.js?v=92';
-import { bus } from '../bus.js?v=92';
-import { beatOn, stepSec, beatSec, nearestStep, beatAt } from '../beat.js?v=92';
-import { durOf as jzDur } from '../jz.js?v=92';
-import { moveTrack, delTrack, renameTrack, delSel, dupSel } from '../edit.js?v=92';
+} from '../state.js?v=93';
+import { MEDIA, paintPoster, paintPeaks } from '../media.js?v=93';
+import { bus } from '../bus.js?v=93';
+import { beatOn, stepSec, beatSec, nearestStep, beatAt } from '../beat.js?v=93';
+import { durOf as jzDur } from '../jz.js?v=93';
+import { moveTrack, delTrack, renameTrack, delSel, dupSel } from '../edit.js?v=93';
 
 const el = {};
 export function init() {
@@ -576,7 +576,7 @@ document.addEventListener('pointermove', e => {
 
   if (drag.mode === 'move' && drag.group && drag.group.length > 1) {
     // まとめて えらんで いる ときは、ならびを くずさず ぜんぶ 動かす
-    let d2 = snapTo(drag.start0 + dt, c.id) - drag.start0;
+    let d2 = snapMove(drag.start0 + dt, c.dur, c.id) - drag.start0;
     const minS = Math.min(...drag.group.map(g => g.s0));
     if (minS + d2 < 0) d2 = -minS;
     drag.group.forEach(g => { g.c.start = Math.max(0, g.s0 + d2); syncLinked(g.c); });
@@ -585,7 +585,7 @@ document.addEventListener('pointermove', e => {
     return;
   }
   if (drag.mode === 'move') {
-    c.start = Math.max(0, snapTo(drag.start0 + dt, c.id));
+    c.start = Math.max(0, snapMove(drag.start0 + dt, c.dur, c.id));
     const under = document.elementFromPoint(e.clientX, e.clientY);
     const lane = under && under.closest && under.closest('.lane');
     if (lane && lane.dataset.tid !== drag.f.t.id) {
@@ -593,7 +593,7 @@ document.addEventListener('pointermove', e => {
       if (nt && fitsTrack(c, nt)) {
         drag.f.t.clips = drag.f.t.clips.filter(x => x !== c);
         nt.clips.push(c); drag.f.t = nt; S.selTrack = nt.id;
-        drawLanes(); drawHeads();
+        drawLanes(); drawHeads(); buzz(8);
       }
     }
   } else if (drag.mode === 'l' && c.kind === 'jz' && c.jz && c.jz.fit) {
@@ -629,21 +629,52 @@ const endDrag = e => {
 document.addEventListener('pointerup', endDrag);
 document.addEventListener('pointercancel', endDrag);
 
-function snapTo(t, self) {
-  if (!S.snap) return t;
-  const cand = [0, S.time];
-  if (beatOn()) cand.push(nearestStep(t));
-  allClips().forEach(({ c }) => { if (c.id !== self) cand.push(c.start, c.start + c.dur); });
-  const tol = 12 / S.pps;
-  let best = null, bd = tol;
-  cand.forEach(v => { const d = Math.abs(v - t); if (d < bd) { bd = d; best = v; } });
-  if (best === null) { hideSnap(); return t; }
-  el.snapline.style.display = 'block';
-  el.snapline.style.left = t2x(best) + 'px';
-  el.snapline.style.height = el.lanes.scrollHeight + 'px';
-  return best;
+/* 前の 総合工房と おなじ「かちっ」と した 動き。
+   ・すいつかない ときも 目もりの きざみ（寄りぐあいで 0.01〜0.1秒）ずつ 動く
+   ・ほかの ふだの はし／いまの 時こく／拍 の 近く（12ドット）に 来たら すいつき、
+     線と「はし・いま・拍」の しるしを 出して、すこし ふるえる */
+function tick() {
+  if (S.pps > 400) return 0.01;
+  if (S.pps > 160) return 0.02;
+  if (S.pps > 60) return 0.05;
+  return 0.1;
 }
-const hideSnap = () => { el.snapline.style.display = 'none'; };
+const roundTick = t => Math.round(t / tick()) * tick();
+function snapInfo(t, self) {
+  if (!S.snap) return { v: roundTick(t), why: null, d: Infinity };
+  const tol = 12 / S.pps;
+  let best = null;
+  const see = (v, why) => { const d = Math.abs(v - t); if (d < tol && (!best || d <= best.d)) best = { v, why, d }; };
+  if (beatOn()) see(nearestStep(t), 'beat');
+  allClips().forEach(({ c }) => { if (c.id !== self) { see(c.start, 'edge'); see(c.start + c.dur, 'edge'); } });
+  see(0, 'edge');
+  see(S.time, 'now');               // いまの 時こくが いちばん（同じ 近さなら こちら）
+  return best || { v: roundTick(t), why: null, d: Infinity };
+}
+let lastSnap = null;
+function showSnap(info) {
+  if (!info || !info.why) { hideSnap(); return; }
+  const ln = el.snapline;
+  ln.style.display = 'block';
+  ln.style.left = t2x(info.v) + 'px';
+  ln.style.height = el.lanes.scrollHeight + 'px';
+  ln.dataset.why = info.why;
+  const key = info.why + ':' + info.v.toFixed(3);
+  if (key !== lastSnap) { lastSnap = key; buzz(6); }
+}
+function snapTo(t, self) {
+  const i = snapInfo(t, self);
+  showSnap(i);
+  return i.v;
+}
+/* 動かす ときは あたまと おしりの 近い ほうを すいつかせる。かえすのは あたらしい あたま */
+function snapMove(s, dur, self) {
+  const a = snapInfo(s, self), z = snapInfo(s + dur, self);
+  if (z.why && z.d < a.d) { showSnap(z); return z.v - dur; }
+  showSnap(a);
+  return a.v;
+}
+const hideSnap = () => { el.snapline.style.display = 'none'; lastSnap = null; };
 
 /* ---------- 外から おとす ---------- */
 function onDrop(e) {

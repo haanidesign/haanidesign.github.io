@@ -213,3 +213,14 @@
   #clipbar .cb{ min-height:36px; min-width:44px; }
   #heads .rhead button{ min-height:36px; }
 }
+
+/* すいつき線（前の 総合工房と おなじ。ピンクの 線と「はし・いま・拍」） */
+#snapline{ width:0; background:transparent; border-left:2px solid #E8508A; }
+#snapline[data-why="beat"]{ border-left-color:var(--ink); }
+#snapline::after{
+  position:absolute; top:2px; left:3px; font-size:.7rem; font-weight:800; white-space:nowrap;
+  background:var(--ink); color:var(--main); border-radius:999px; padding:0 6px;
+}
+#snapline[data-why="beat"]::after{ content:'拍'; }
+#snapline[data-why="now"]::after{ content:'いま'; }
+#snapline[data-why="edge"]::after{ content:'はし'; }
