@@ -295,7 +295,7 @@ body.dropping #stageCv{ cursor:crosshair; outline:3px dashed #E8508A; outline-of
 body.basic #spineBtn, body.basic #guideBtn, body.basic #qBtn, body.basic #ver,
 body.basic #opGroup, body.basic #opNarabe, body.basic #opLoop, body.basic #dan,
 body.basic #tPivot, body.basic #tHone, body.basic #tCam, body.basic #tFace, body.basic #tMaster,
-body.basic #tTrack, body.basic #tMotte, body.basic #tChara, body.basic #tKoe,
+body.basic #tTrack, body.basic #tMotte, body.basic #tChara, body.basic #tKoe, body.basic #tShigusa,
 body.basic #zmFit, body.basic #status, body.basic #fno{ display:none !important; }
 /* 段の あたまは ブラウザに まかせず 自分で スクロール（なぞると 上下に うごく） */
 #heads{ touch-action:none; }
@@ -303,3 +303,8 @@ body.basic #zmFit, body.basic #status, body.basic #fno{ display:none !important;
 /* 段の あたま: 下へ スクロールしても とちゅうで 切れない ように（ずらした 中身は #heads で 切る） */
 #headsBody{ overflow:visible !important; }
 #heads .rhead{ position:relative; z-index:2; }
+
+/* ↗ 総合工房の 画面に 切りかわる 道具。右上に ↗ を つけて、この 画面で おわる 道具と 見分ける */
+#tools .tool.jump{ position:relative; }
+#tools .tool.jump::after{ content:'↗'; position:absolute; top:3px; right:6px; font-size:.68rem; font-weight:800; color:var(--ink); line-height:1; }
+#tools .toolhead.jumphead{ color:var(--ink); }

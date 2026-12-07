@@ -3,34 +3,34 @@
 import {
   S, $, $$, clamp, r2, tc, toast, duration, clipEnd, allClips, findClip, selected, selectedAll, setMany, newTrack, newClip,
   snap as pushUndo, syncLinked, uid, linkedOf, unlink
-} from '../state.js?v=108';
-import { MEDIA, paintPoster, paintPeaks, mediaLabel, importFiles, LOG } from '../media.js?v=108';
-import { eyedrop, thumbnail } from './extra.js?v=108';
-import { storeOk } from '../store.js?v=108';
-import { bus } from '../bus.js?v=108';
-import { haishokuPicker } from '../../../skin/haishoku.js?v=108';
-import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=108';
-import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=108';
+} from '../state.js?v=109';
+import { MEDIA, paintPoster, paintPeaks, mediaLabel, importFiles, LOG } from '../media.js?v=109';
+import { eyedrop, thumbnail } from './extra.js?v=109';
+import { storeOk } from '../store.js?v=109';
+import { bus } from '../bus.js?v=109';
+import { haishokuPicker } from '../../../skin/haishoku.js?v=109';
+import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=109';
+import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=109';
 import { ready as jzReady, styles as jzStyles, newJz, durOf as jzDur, clearCache as jzClear, linesOf as jzLines, cutsOf as jzCuts,
   EDIT_GROUPS as JZ_EDIT, partList as jzParts, cutNow as jzCutNow, partPool as jzPool,
   techOf as jzTech, setTech as jzSetTech, setCutCount as jzSetCuts, cutCountOf as jzCutCount, ovOf as jzOv,
-  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=108';
-import { fontPick } from './fontpick.js?v=108';
-import { PAPER_KINDS, PAPER_BLENDS } from '../paper.js?v=108';
-import { PATS, DECOS } from '../pattern.js?v=108';
-import { koeBody, motteBody } from './koe.js?v=108';
-import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf, runTool } from '../ugoku.js?v=108';
+  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=109';
+import { fontPick } from './fontpick.js?v=109';
+import { PAPER_KINDS, PAPER_BLENDS } from '../paper.js?v=109';
+import { PATS, DECOS } from '../pattern.js?v=109';
+import { koeBody, motteBody } from './koe.js?v=109';
+import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf, runTool } from '../ugoku.js?v=109';
 import { FX_IN, FX_OUT, FX_LOOP, EASES, ORDERS, fontList, fontFamily, addFontFile,
-  offOf, setOff, clearOff } from '../text.js?v=108';
+  offOf, setOff, clearOff } from '../text.js?v=109';
 import {
   addFromMedia, addText, addColor, addLyrics, delSel, dupSel, fitToMedia,
   addTrack, moveTrack, delTrack, renameTrack, saveProject, relink
-} from '../edit.js?v=108';
+} from '../edit.js?v=109';
 
 import {
   groupScene, openScene, sceneClips, keysFor, addArg, REP_PROPS, REP_MODES, newRep,
   copyFx, pasteFx, copyReps, pasteReps, hasFx, hasReps, BLENDS
-} from '../scene.js?v=108';
+} from '../scene.js?v=109';
 
 const DOCK_Q = '(min-width:980px) and (orientation:landscape)';
 export const docked = () => window.matchMedia(DOCK_Q).matches;
@@ -2539,6 +2539,8 @@ function helpBody() {
   <p>動画工房の 編集に、総合工房の「動く絵」（レイヤー・パペット・ミニSpine・文字）を 足した 道具です。</p>
   <p><b>🏃 動く絵</b> … 左の「動く絵」から 置く。ふだを えらんで「✏ 中を なおす」で 総合工房が 上に ひらき、
   おわったら 上の「◀ 動画に もどる」。なおした ぶんは ↶ で もどせます。</p>
+  <p><b>↗ 総合工房へ</b> … 左の 列の いちばん下の なかま（↗ の しるしの ある 道具と 上の 🦴）は、
+  総合工房の 画面に 切りかわります。ほかの 道具は この 画面の 中で おわります。</p>
   <p><b>保存</b> … PC で 動かして いる ときは 上の「新規／保存／別名で保存／作品一覧」で PC に 保存（Ctrl+S）。
   PC と タブレットで 同じ 作品が 開けます。ネットの 公開版では ブラウザの 中だけに 自動で しまいます。</p>
   <p><b>はじめての ときは デモから。</b> 上の「総合工房」を おして

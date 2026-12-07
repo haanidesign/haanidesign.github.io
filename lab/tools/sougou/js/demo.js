@@ -1,9 +1,9 @@
 /* 同梱の おためし さくひん。
    曲も その場で つくる ので、なにも 落とさずに 開いて すぐ 動く。
    さわって みる ところ：拍・もじの うごき・かざり・いろ・しあげ。 */
-import { S, uid, newTrack, newClip, resetHist, toast } from './state.js?v=108';
-import { MEDIA, importFiles, toWav } from './media.js?v=108';
-import { bus } from './bus.js?v=108';
+import { S, uid, newTrack, newClip, resetHist, toast } from './state.js?v=109';
+import { MEDIA, importFiles, toWav } from './media.js?v=109';
+import { bus } from './bus.js?v=109';
 
 const BPM = 120;
 const BEAT = 60 / BPM;          // 0.5秒

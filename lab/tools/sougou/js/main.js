@@ -2,35 +2,35 @@
 import {
   S, $, $$, clamp, r2, tc, toast, duration, allClips, findClip, selected, freeLane,
   bootProject, resetHist, snap as pushUndo, undo, redo, canUndo, canRedo, tidyTracks
-} from './state.js?v=108';
-import { wire, bus } from './bus.js?v=108';
-import { MEDIA, importFiles, hookAll } from './media.js?v=108';
-import { takeHandoff, doneHandoff } from './handoff.js?v=108';
-import { useCanvas, renderStage, renderOut, renderFull, outCanvas, fitView, view, setQuality, clearTrans, GUIDES } from './render.js?v=108';
-import { seek, play, pause, toggle, exportMovie, cancelExport, canExport, refreshVoices } from './play.js?v=108';
-import { exportMp4, hasCodecs, clearAudioCache } from './mp4.js?v=108';
-import { beatOn, beatSec, beatAt } from './beat.js?v=108';
-import * as TL from './ui/timeline.js?v=108';
-import * as P from './ui/panel.js?v=108';
-import { attachTaps, attachStage, attachPinchZoom } from './ui/gesture.js?v=108';
+} from './state.js?v=109';
+import { wire, bus } from './bus.js?v=109';
+import { MEDIA, importFiles, hookAll } from './media.js?v=109';
+import { takeHandoff, doneHandoff } from './handoff.js?v=109';
+import { useCanvas, renderStage, renderOut, renderFull, outCanvas, fitView, view, setQuality, clearTrans, GUIDES } from './render.js?v=109';
+import { seek, play, pause, toggle, exportMovie, cancelExport, canExport, refreshVoices } from './play.js?v=109';
+import { exportMp4, hasCodecs, clearAudioCache } from './mp4.js?v=109';
+import { beatOn, beatSec, beatAt } from './beat.js?v=109';
+import * as TL from './ui/timeline.js?v=109';
+import * as P from './ui/panel.js?v=109';
+import { attachTaps, attachStage, attachPinchZoom } from './ui/gesture.js?v=109';
 import {
   addFromMedia, addText, addColor, delSel, dupSel, openProject, relink
-} from './edit.js?v=108';
-import { addFontFile } from './text.js?v=108';
-import { makePack, openPack, zip } from './pack.js?v=108';
-import { showStart } from './ui/start.js?v=108';
-import { openDemo } from './demo.js?v=108';
-import { autoSaver, loadDoc, getBlob, newId, listDocs } from './store.js?v=108';
-import { trackOf, rootTracks } from './state.js?v=108';
-import { usedUgp, setUgokuSave, runTool, ugokuReady } from './ugoku.js?v=108';
-import { initSakuhin, markClean, markNew, save as skSave } from './sakuhin.js?v=108';
-import { setKoeHooks } from './ui/koe.js?v=108';
-import { initToolGroups, initListGrip } from './ui/kobo.js?v=108';
-import { setMute, isMuted } from './media.js?v=108';
-import { groupScene } from './scene.js?v=108';
-import { closeScene, editing } from './scene.js?v=108';
-import { initExtra } from './ui/extra.js?v=108';
-import { watchColors } from '../../../haani-color.js?v=108';
+} from './edit.js?v=109';
+import { addFontFile } from './text.js?v=109';
+import { makePack, openPack, zip } from './pack.js?v=109';
+import { showStart } from './ui/start.js?v=109';
+import { openDemo } from './demo.js?v=109';
+import { autoSaver, loadDoc, getBlob, newId, listDocs } from './store.js?v=109';
+import { trackOf, rootTracks } from './state.js?v=109';
+import { usedUgp, setUgokuSave, runTool, ugokuReady } from './ugoku.js?v=109';
+import { initSakuhin, markClean, markNew, save as skSave } from './sakuhin.js?v=109';
+import { setKoeHooks } from './ui/koe.js?v=109';
+import { initToolGroups, initListGrip } from './ui/kobo.js?v=109';
+import { setMute, isMuted } from './media.js?v=109';
+import { groupScene } from './scene.js?v=109';
+import { closeScene, editing } from './scene.js?v=109';
+import { initExtra } from './ui/extra.js?v=109';
+import { watchColors } from '../../../haani-color.js?v=109';
 
 const cv = $('#stageCv');
 useCanvas(cv);
@@ -371,23 +371,24 @@ setKoeHooks({
   toast: (m, ms) => toast(m, ms),
   busy: (on, m) => busy(on, m)
 });
-/* 総合工房の 道具。えらんだ 絵の ふだに そのまま はたらく
+/* 「↗ 総合工房へ」の 道具。総合工房の 画面に 切りかわる（えらんだ 絵を 動く絵に して ひらく）
    data-new … いつも まっさらの 動く絵を 足して ひらく。data-page … 総合工房の シートの 何まいめを ひらくか */
 $$('#tools [data-sk]').forEach(b => {
   b.onclick = () => {
     pause();
-    /* 文字・動画・いろの ふだの「動き」は この 画面の 欄で できる（総合工房の 画面に 飛ばない） */
-    const f = selected();
-    if (b.dataset.sk === 'move' && f && f.c.kind !== 'ugoku' && f.c.kind !== 'image') {
-      if (f.c.kind === 'audio') { toast('音の ふだは 動かせません'); return; }
-      P.openAt('form', f.c.kind === 'text' ? 'もじの うごき' : 'くりかえし');
-      return;
-    }
     runTool(b.dataset.sk, { adds: !!b.dataset.adds, fresh: !!b.dataset.new, page: b.dataset.page });
   };
 });
 $('#tBeat').onclick = () => P.open('beat');
 $('#tForm').onclick = () => P.open('form');
+/* 🏃 動き は この 画面の 欄だけ（総合工房に とばない）。キャラの しぐさは「↗ 総合工房へ」の 💃 */
+$('#tMove').onclick = () => {
+  pause();
+  const f = selected();
+  if (!f) { toast('動かしたい ふだを えらんでから おしてね', 2600); return; }
+  if (f.c.kind === 'audio') { toast('音の ふだは 動かせません'); return; }
+  P.openAt('form', f.c.kind === 'text' ? 'もじの うごき' : 'くりかえし');
+};
 $('#tMaster').onclick = () => P.open('master');
 $('#tTrack').onclick = () => P.open('track');
 $('#tFile').onclick = () => P.open('file');

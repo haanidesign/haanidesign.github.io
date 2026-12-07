@@ -1,10 +1,10 @@
 /* さくひんを 素材ごと 1つの ファイルに まとめる（ZIP）。
    中身は そのまま 入れる（動画も 画像も もう 縮んで いる ので 縮めない）。
    だから 書くのも 読むのも みじかい コードで すむ。 */
-import { S, allClips, toast, resetHist } from './state.js?v=108';
-import { usedUgp } from './ugoku.js?v=108';
-import { MEDIA, importFiles } from './media.js?v=108';
-import { bus } from './bus.js?v=108';
+import { S, allClips, toast, resetHist } from './state.js?v=109';
+import { usedUgp } from './ugoku.js?v=109';
+import { MEDIA, importFiles } from './media.js?v=109';
+import { bus } from './bus.js?v=109';
 
 /* ---------- CRC32 ---------- */
 let TBL = null;

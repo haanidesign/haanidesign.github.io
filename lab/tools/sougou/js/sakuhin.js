@@ -7,8 +7,8 @@
    動画・音・絵は 置き場（media）に かぎで 1回だけ 預ける。
    端末の 中の じどう保存（IndexedDB）は 落ちた とき用に そのまま 動く。
    PC の サーバーが 無い とき（公開版）は 出さない。 */
-import { S, toast, allClips } from './state.js?v=108';
-import { MEDIA } from './media.js?v=108';
+import { S, toast, allClips } from './state.js?v=109';
+import { MEDIA } from './media.js?v=109';
 
 const API = '/api/kobo/hen';
 const MEDIA_API = '/api/kobo/media/';

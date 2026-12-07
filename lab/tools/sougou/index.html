@@ -7,22 +7,22 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>総合工房</title>
-<link rel="manifest" href="manifest.webmanifest?v=108">
+<link rel="manifest" href="manifest.webmanifest?v=109">
 <link rel="icon" href="icons/icon.svg">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&family=DotGothic16&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=108">
-<link rel="stylesheet" href="css/layout.css?v=108">
-<link rel="stylesheet" href="css/parts.css?v=108">
+<link rel="stylesheet" href="css/tokens.css?v=109">
+<link rel="stylesheet" href="css/layout.css?v=109">
+<link rel="stylesheet" href="css/parts.css?v=109">
 <!-- 共通の 見た目で つかう 字 -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
 <!-- はぁにラボ 共通の 見た目（さいごに 読む） -->
 <link rel="stylesheet" href="../skin/soft.css?v=11">
-<link rel="stylesheet" href="css/soft.css?v=108">
+<link rel="stylesheet" href="css/soft.css?v=109">
 <!-- 前の 総合工房と おなじ 画面の 感じ（いちばん さいごに 読む） -->
-<link rel="stylesheet" href="css/kobo.css?v=108">
+<link rel="stylesheet" href="css/kobo.css?v=109">
 <script type="module" src="../skin/icons.js?v=8"></script>
 <script src="../../tana.js"></script>
 </head>
@@ -42,7 +42,7 @@
     <button id="mute" class="btn-sm" title="作業中の 音を 切る（書き出しには ちゃんと 入ります）" aria-label="音を 切る">🔊</button>
     <button id="undo" class="btn-sm" title="もどす（2本指で たたいても もどせます）" aria-label="もどす" disabled>↶</button>
     <button id="redo" class="btn-sm" title="やりなおし（3本指で たたく）" aria-label="やりなおし" disabled>↷</button>
-    <button id="spineBtn" class="btn-sm" title="ミニSpine に 切りかえる（骨で 動かす）。作った 動きは そのまま ふだに なります" aria-label="ミニSpine">🦴</button>
+    <button id="spineBtn" class="btn-sm jump" title="↗ ミニSpine の 画面に 切りかわる（骨で 動かす）。作った 動きは そのまま ふだに なります" aria-label="ミニSpine">🦴</button>
     <button id="guideBtn" class="btn-sm" title="ガイド（三分割・ショート動画の 字が かくれる ところ）。書き出しには 出ません" aria-label="ガイド">📐</button>
     <button id="help" class="btn-sm" title="つかいかた" aria-label="つかいかた">？</button>
     <button id="fit" class="btn-sm" title="画面に あわせる" aria-label="画面にあわせる">⤢</button>
@@ -128,26 +128,17 @@
   </div>
 
   <div id="tools">
-    <!-- 総合工房と おなじ 3つの なかま。総合工房の 道具（動き・表情・パペット・骨 …）は
-         えらんだ 絵の ふだに そのまま はたらく（動く絵に して ひらく） -->
+    <!-- 上の 3つは この 画面で おわる 道具。
+         さいごの「↗ 総合工房へ」は 総合工房の 画面に 切りかわる 道具（えらんだ 絵を 動く絵に して ひらく） -->
     <div class="toolhead">足す</div>
     <button class="tool" id="tAdd" title="動画・画像・音を 入れる"><i>🖼</i>絵・動画・音</button>
     <button class="tool" id="tText" title="動画工房の 文字（1文字ずつ 動く・歌詞）"><i>🅰</i>文字</button>
     <button class="tool" id="tLyric" title="歌詞を ならべる"><i>🎵</i>うた</button>
-    <button class="tool" id="tEffect" data-sk="dkEffect" data-new="1" title="光・衝撃・漫符・天気・集中線"><i>✨</i>エフェクト</button>
-    <button class="tool" id="tPaint" data-sk="paint" data-new="1" title="絵の 上に ペンで 描く"><i>✏</i>手描き</button>
     <button class="tool" id="tBg" title="背景を 作る（色・がら・かざり）"><i>🎨</i>背景</button>
-    <button class="tool" id="tUgoku" title="総合工房の 作品を ふだ 1まいと して 置く"><i>🏃</i>動く絵</button>
-    <button class="tool" id="tChara" data-sk="add" data-new="1" title="キャラの PSD を 動き つきで・差分の PSD を つなぐ"><i>🧍</i>キャラPSD</button>
-    <button class="tool" id="tSerifu" data-sk="text" data-new="1" data-page="2" title="ふきだしの セリフ"><i>💬</i>セリフ</button>
     <button class="tool" id="tKoe" title="録音・PC の 読み上げで 声を 作る"><i>🎙</i>声・録音</button>
     <button class="tool" id="tMotte" title="PC の ほかの 道具（文字APNG工房・うた工房・SE）から 持ってくる"><i>📥</i>もってくる</button>
     <div class="toolhead">えらんだ ものを</div>
-    <button class="tool" id="tMove" data-sk="move" title="出る・ゆれる・消える・キャラの しぐさ"><i>🏃</i>動き</button>
-    <button class="tool" id="tFace" data-sk="face" title="まばたき・口パク"><i>😊</i>表情</button>
-    <button class="tool" id="tPivot" data-sk="pivot" title="ピンを 打って 絵を まげる"><i>📍</i>パペット</button>
-    <button class="tool" id="tHone" data-sk="hone" title="骨を 組んで 動かす（ミニSpine）"><i>🦴</i>骨</button>
-    <button class="tool" id="tCam" data-sk="cam" title="ズーム・パン・奥行き・手ブレ（えらんだ 絵の 中）"><i>🎥</i>カメラ</button>
+    <button class="tool" id="tMove" title="くりかえしの 動き・文字の 動き（この 画面で）"><i>🏃</i>動き</button>
     <button class="tool" id="tForm" title="大きさ・回転・すける・出す 時間・フェード"><i>⬛</i>調整</button>
     <button class="tool" id="tCut"><i>✂</i>きる</button>
     <button class="tool" id="tPick"><i>☑</i>えらぶ</button>
@@ -157,6 +148,17 @@
     <button class="tool" id="tBin" title="読みこんだ 素材の 一覧"><i>📦</i>素材</button>
     <button class="tool" id="tTrack" title="段を ふやす・ならべかえる"><i>⇳</i>だん</button>
     <button class="tool" id="tFile" title="書き出し・ファイル"><i>📂</i>さくひん</button>
+    <div class="toolhead jumphead" title="ここの 道具は 総合工房の 画面に 切りかわります。おわったら「◀ 動画に もどる」">↗ 総合工房へ</div>
+    <button class="tool jump" id="tEffect" data-sk="dkEffect" data-new="1" title="光・衝撃・漫符・天気・集中線"><i>✨</i>エフェクト</button>
+    <button class="tool jump" id="tPaint" data-sk="paint" data-new="1" title="絵の 上に ペンで 描く"><i>✏</i>手描き</button>
+    <button class="tool jump" id="tUgoku" title="総合工房の 作品を ふだ 1まいと して 置く"><i>🏃</i>動く絵</button>
+    <button class="tool jump" id="tChara" data-sk="add" data-new="1" title="キャラの PSD を 動き つきで・差分の PSD を つなぐ"><i>🧍</i>キャラPSD</button>
+    <button class="tool jump" id="tSerifu" data-sk="text" data-new="1" data-page="2" title="ふきだしの セリフ"><i>💬</i>セリフ</button>
+    <button class="tool jump" id="tShigusa" data-sk="move" title="出る・ゆれる・消える・キャラの しぐさ（総合工房で）"><i>💃</i>しぐさ</button>
+    <button class="tool jump" id="tFace" data-sk="face" title="まばたき・口パク"><i>😊</i>表情</button>
+    <button class="tool jump" id="tPivot" data-sk="pivot" title="ピンを 打って 絵を まげる"><i>📍</i>パペット</button>
+    <button class="tool jump" id="tHone" data-sk="hone" title="骨を 組んで 動かす（ミニSpine）"><i>🦴</i>骨</button>
+    <button class="tool jump" id="tCam" data-sk="cam" title="ズーム・パン・奥行き・手ブレ（えらんだ 絵の 中）"><i>🎥</i>カメラ</button>
   </div>
 
   <div id="props">
@@ -251,8 +253,8 @@
 <input type="file" id="filePack" hidden>
 <input type="file" id="fileFont" hidden>
 
-<script src="lib/mp4-muxer.js?v=108"></script>
-<script src="lib/jizura-engine.js?v=108"></script>
-<script type="module" src="js/main.js?v=108"></script>
+<script src="lib/mp4-muxer.js?v=109"></script>
+<script src="lib/jizura-engine.js?v=109"></script>
+<script type="module" src="js/main.js?v=109"></script>
 </body>
 </html>
