@@ -2,12 +2,12 @@
 import {
   S, $, $$, clamp, r2, tc, uid, toast, buzz, snap as pushUndo,
   allClips, findClip, trackOf, duration, clipEnd, newTrack, freeSlot, selectedAll, setMany, syncLinked, fitsTrack
-} from '../state.js?v=89';
-import { MEDIA, paintPoster, paintPeaks } from '../media.js?v=89';
-import { bus } from '../bus.js?v=89';
-import { beatOn, stepSec, beatSec, nearestStep, beatAt } from '../beat.js?v=89';
-import { durOf as jzDur } from '../jz.js?v=89';
-import { moveTrack, delTrack, renameTrack, delSel, dupSel } from '../edit.js?v=89';
+} from '../state.js?v=90';
+import { MEDIA, paintPoster, paintPeaks } from '../media.js?v=90';
+import { bus } from '../bus.js?v=90';
+import { beatOn, stepSec, beatSec, nearestStep, beatAt } from '../beat.js?v=90';
+import { durOf as jzDur } from '../jz.js?v=90';
+import { moveTrack, delTrack, renameTrack, delSel, dupSel } from '../edit.js?v=90';
 
 const el = {};
 export function init() {
