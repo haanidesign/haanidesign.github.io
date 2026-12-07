@@ -6,10 +6,10 @@
    ひらき おわったら doneHandoff() で 置き場と ?from= を 消す
    （とちゅうで 読みなおしに なっても、もう いちど 受けとれる ように）。 */
 
-import { newProject } from '../state.js?v=470';
-import { newLayer } from '../engine/layer.js?v=470';
-import { spreadFrames } from '../engine/anim.js?v=470';
-import { uid } from '../engine/math.js?v=470';
+import { newProject } from '../state.js?v=471';
+import { newLayer } from '../engine/layer.js?v=471';
+import { spreadFrames } from '../engine/anim.js?v=471';
+import { uid } from '../engine/math.js?v=471';
 
 const DB = 'haani-handoff';
 

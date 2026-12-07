@@ -6,10 +6,10 @@
    ・入れかえは「もどす」に 積まない（もとは ミニSpine の 方。あちらで もどせば こちらも もどる）
    ・こまは キャンバスの まま すぐ 使い、保存用の PNG は あとで ゆっくり 作る
    ・ミニSpine を ひらいて いる あいだも、右下の 小窓で 総合工房の 画面が 見える */
-import { S } from '../state.js?v=470';
-import { spreadFrames } from '../engine/anim.js?v=470';
-import { uid as mkId } from '../engine/math.js?v=470';
-import { createRenderer } from '../render/renderer.js?v=470';
+import { S } from '../state.js?v=471';
+import { spreadFrames } from '../engine/anim.js?v=471';
+import { uid as mkId } from '../engine/math.js?v=471';
+import { createRenderer } from '../render/renderer.js?v=471';
 
 const linked = (u, a) => S.proj.layers.filter(l => l.spine && l.spine.uid === u && l.spine.anim === a && Array.isArray(l.frames));
 
