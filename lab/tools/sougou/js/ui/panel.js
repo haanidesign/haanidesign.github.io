@@ -3,32 +3,32 @@
 import {
   S, $, $$, clamp, r2, tc, toast, duration, clipEnd, allClips, findClip, selected, selectedAll, setMany, newTrack, newClip,
   snap as pushUndo, syncLinked, uid, linkedOf, unlink
-} from '../state.js?v=94';
-import { MEDIA, paintPoster, mediaLabel, importFiles, LOG } from '../media.js?v=94';
-import { storeOk } from '../store.js?v=94';
-import { bus } from '../bus.js?v=94';
-import { haishokuPicker } from '../../../skin/haishoku.js?v=94';
-import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=94';
-import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=94';
+} from '../state.js?v=95';
+import { MEDIA, paintPoster, mediaLabel, importFiles, LOG } from '../media.js?v=95';
+import { storeOk } from '../store.js?v=95';
+import { bus } from '../bus.js?v=95';
+import { haishokuPicker } from '../../../skin/haishoku.js?v=95';
+import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=95';
+import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=95';
 import { ready as jzReady, styles as jzStyles, newJz, durOf as jzDur, clearCache as jzClear, linesOf as jzLines, cutsOf as jzCuts,
   EDIT_GROUPS as JZ_EDIT, partList as jzParts, cutNow as jzCutNow, partPool as jzPool,
   techOf as jzTech, setTech as jzSetTech, setCutCount as jzSetCuts, cutCountOf as jzCutCount, ovOf as jzOv,
-  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=94';
-import { fontPick } from './fontpick.js?v=94';
-import { PAPER_KINDS, PAPER_BLENDS } from '../paper.js?v=94';
-import { koeBody, motteBody } from './koe.js?v=94';
-import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf } from '../ugoku.js?v=94';
+  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=95';
+import { fontPick } from './fontpick.js?v=95';
+import { PAPER_KINDS, PAPER_BLENDS } from '../paper.js?v=95';
+import { koeBody, motteBody } from './koe.js?v=95';
+import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf } from '../ugoku.js?v=95';
 import { FX_IN, FX_OUT, FX_LOOP, EASES, ORDERS, fontList, fontFamily, addFontFile,
-  offOf, setOff, clearOff } from '../text.js?v=94';
+  offOf, setOff, clearOff } from '../text.js?v=95';
 import {
   addFromMedia, addText, addColor, addLyrics, delSel, dupSel, fitToMedia,
   addTrack, moveTrack, delTrack, renameTrack, saveProject, relink
-} from '../edit.js?v=94';
+} from '../edit.js?v=95';
 
 import {
   groupScene, openScene, sceneClips, keysFor, addArg, REP_PROPS, REP_MODES, newRep,
   copyFx, pasteFx, copyReps, pasteReps, hasFx, hasReps, BLENDS
-} from '../scene.js?v=94';
+} from '../scene.js?v=95';
 
 const DOCK_Q = '(min-width:980px) and (orientation:landscape)';
 export const docked = () => window.matchMedia(DOCK_Q).matches;
@@ -81,7 +81,7 @@ export function draw() {
 function titleOf() {
   return ({
     bin: '素材だな', form: 'ふだ', color: 'ふだ', sound: 'ふだ', text: 'もじ', pick: 'えらぶ',
-    ugoku: '動く絵', koe: '声・録音', motte: 'もってくる', lyric: 'うた', beat: 'はやさ', master: 'しあげ', track: 'だん', file: 'さくひん', setting: 'せってい', help: 'つかいかた'
+    ugoku: '動く絵', koe: '声・録音', narabe: 'ならべる', motte: 'もってくる', lyric: 'うた', beat: 'はやさ', master: 'しあげ', track: 'だん', file: 'さくひん', setting: 'せってい', help: 'つかいかた'
   })[kind] || 'せってい';
 }
 
@@ -311,6 +311,7 @@ function body() {
     case 'beat': return beatBody();
     case 'master': return masterBody();
     case 'koe': return koeBody();
+    case 'narabe': return narabeBody();
     case 'motte': return motteBody();
     default: return f ? clipBody(f.c) : noSel();
   }
@@ -2050,6 +2051,92 @@ function settingBody() {
 }
 
 /* --- まとめて えらぶ・まとめて 動かす --- */
+/* ---------- 📏 ならべる（前の 総合工房と おなじ）----------
+   えらんだ ふだを まとめて ならべる・時間を 順に ずらす。えらんだ 順に ならぶ */
+let nrbStep = 0.25, nrbBeat = 1;
+function nrbClips() {
+  const ids = [...(S.selMany || [])];
+  if (S.sel && !ids.includes(S.sel)) ids.push(S.sel);
+  return ids.map(id => findClip(id)).filter(f => f && !f.t.lock && f.c.kind !== 'audio').map(f => f.c);
+}
+const nrbEven = (a, b, n, i) => n <= 1 ? (a + b) / 2 : a + (b - a) * i / (n - 1);
+const NRB = {
+  row: (bs, W, H) => { const y = bs.reduce((s, o) => s + o.cy, 0) / bs.length; return bs.map((o, i) => ({ x: nrbEven(W * .15, W * .85, bs.length, i), y })); },
+  col: (bs, W, H) => { const x = bs.reduce((s, o) => s + o.cx, 0) / bs.length; return bs.map((o, i) => ({ x, y: nrbEven(H * .15, H * .85, bs.length, i) })); },
+  grid: (bs, W, H) => { const n = bs.length, c = Math.ceil(Math.sqrt(n * W / H)), r = Math.ceil(n / c);
+    return bs.map((o, i) => ({ x: W * (i % c + .5) / c, y: H * (Math.floor(i / c) + .5) / r })); },
+  ring: (bs, W, H) => { const R = Math.min(W, H) * .32;
+    return bs.map((o, i) => { const a = -Math.PI / 2 + Math.PI * 2 * i / bs.length; return { x: W / 2 + Math.cos(a) * R, y: H / 2 + Math.sin(a) * R }; }); },
+  spreadX: bs => { const s = bs.slice().sort((a, b) => a.cx - b.cx), a = s[0].cx, z = s[s.length - 1].cx;
+    return bs.map(o => ({ x: nrbEven(a, z, s.length, s.indexOf(o)), y: o.cy })); },
+  spreadY: bs => { const s = bs.slice().sort((a, b) => a.cy - b.cy), a = s[0].cy, z = s[s.length - 1].cy;
+    return bs.map(o => ({ x: o.cx, y: nrbEven(a, z, s.length, s.indexOf(o)) })); },
+  midX: (bs, W) => bs.map(o => ({ x: W / 2, y: o.cy })),
+  midY: (bs, W, H) => bs.map(o => ({ x: o.cx, y: H / 2 }))
+};
+function narabeBody() {
+  const w = el('div');
+  const cs = nrbClips();
+  const need = () => toast('ふだを 2まい いじょう えらんでね（☑ えらぶ）');
+  const done = msg => { pushUndo(); bus.all(); toast(msg); };
+  w.appendChild(group('えらんだ ふだ', [hint(cs.length >= 2
+    ? `<b>${cs.length}まい</b>を ならべます。えらんだ 順に ならびます。`
+    : 'タイムラインで ふだを 2まい いじょう えらんでから つかいます（☑ えらぶ）。')]));
+  const g = el('div', 'nrb-grid');
+  [['⋯', 'よこ 一列', 'row'], ['⋮', 'たて 一列', 'col'], ['▦', '格子', 'grid'], ['◯', '円', 'ring'],
+   ['↔', 'よこの 間を そろえる', 'spreadX'], ['↕', 'たての 間を そろえる', 'spreadY'],
+   ['┃', 'よこの まん中', 'midX'], ['━', 'たての まん中', 'midY']].forEach(([ic, name, key]) => {
+    const b = el('button', 'nrb-b'); b.type = 'button';
+    b.append(el('b', null, ic), el('span', null, name));
+    b.onclick = () => {
+      const list = nrbClips();
+      if (list.length < 2) return need();
+      const bs = list.map(c => ({ c, cx: S.W / 2 + c.x, cy: S.H / 2 + c.y }));
+      const to = NRB[key](bs, S.W, S.H);
+      bs.forEach((o, i) => { o.c.x = r2(to[i].x - S.W / 2); o.c.y = r2(to[i].y - S.H / 2); });
+      done('📏 ' + name);
+    };
+    g.appendChild(b);
+  });
+  w.appendChild(group('ならべる', [g]));
+
+  const bt = beatOn() ? beatSec() : 0;
+  const gap = () => bt ? bt * nrbBeat : nrbStep;
+  const stagger = from => {
+    const list = nrbClips();
+    if (list.length < 2) return false;
+    const base = from == null ? list[0].start : from;
+    list.forEach((c, i) => { c.start = Math.max(0, +(base + gap() * i).toFixed(4)); syncLinked(c); });
+    return true;
+  };
+  w.appendChild(group('時間', [
+    bt ? range('ずらす 間', nrbBeat, .25, 4, .25, '拍', v => { nrbBeat = v; })
+       : range('ずらす 間', nrbStep, .05, 2, .05, '秒', v => { nrbStep = v; }),
+    bt ? null : hint('曲の はやさ（BPM）を 入れると 拍ごとに ずらせます'),
+    grid(null, [
+      btn('⏱ 順に ずらす', 'btn-y', () => stagger() ? done('順に ずらしました') : need()),
+      btn('▶ いまから 順に', 'btn-sm', () => stagger(S.time) ? done('いまの 時こくから 順に ならべました') : need())
+    ]),
+    grid(null, [
+      btn('⇤ 出る 時こくを そろえる', 'btn-sm', () => {
+        const list = nrbClips(); if (list.length < 2) return need();
+        list.forEach(c => { c.start = list[0].start; syncLinked(c); }); done('はじめの 1まいに そろえました');
+      }),
+      btn('⟷ 長さを そろえる', 'btn-sm', () => {
+        const list = nrbClips(); if (list.length < 2) return need();
+        list.slice(1).forEach(c => {
+          const m = c.mid ? MEDIA.get(c.mid) : null;
+          let d = list[0].dur;
+          if (m && m.kind !== 'image' && isFinite(m.dur)) d = Math.min(d, (m.dur - (c.inp || 0)) / (c.speed || 1));
+          c.dur = d; syncLinked(c);
+        });
+        done('はじめの 1まいの 長さに そろえました');
+      })
+    ])
+  ]));
+  return w;
+}
+
 function pickBody() {
   const w = el('div');
   const got = selectedAll();

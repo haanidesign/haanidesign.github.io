@@ -224,3 +224,19 @@
 #snapline[data-why="beat"]::after{ content:'拍'; }
 #snapline[data-why="now"]::after{ content:'いま'; }
 #snapline[data-why="edge"]::after{ content:'はし'; }
+
+/* 📐 ガイドの 小窓 */
+.gdmenu{ position:fixed; z-index:80; background:#FFFEF7; border-radius:18px; padding:8px;
+  border-top:1.5px solid var(--ink); display:flex; flex-direction:column; gap:2px; min-width:220px; }
+.gdmenu-h{ font-size:.8rem; color:#5A5546; padding:4px 10px 6px; }
+.gdmenu-it{ text-align:left; min-height:40px; padding:0 14px; border-radius:999px; border:0;
+  background:transparent; font:inherit; font-size:1rem; color:var(--ink); cursor:pointer; }
+.gdmenu-it:hover{ background:#F1EFE2; }
+.gdmenu-it.on{ background:var(--main); font-weight:700; }
+#top #guideBtn.on{ background:#fff !important; border:2px solid var(--ink) !important; }
+/* 📏 ならべる */
+.nrb-grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:.35rem; }
+.nrb-b{ display:flex; align-items:center; gap:.5rem; min-height:44px; padding:0 .7rem;
+  background:var(--fill); border:1px solid var(--line); border-radius:12px; font:inherit; font-size:.85rem; color:var(--ink); text-align:left; }
+.nrb-b b{ font-size:1.1rem; width:1.3rem; text-align:center; }
+.nrb-b:hover{ background:var(--main-soft); }

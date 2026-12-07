@@ -7,22 +7,22 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>総合工房</title>
-<link rel="manifest" href="manifest.webmanifest?v=94">
+<link rel="manifest" href="manifest.webmanifest?v=95">
 <link rel="icon" href="icons/icon.svg">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&family=DotGothic16&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=94">
-<link rel="stylesheet" href="css/layout.css?v=94">
-<link rel="stylesheet" href="css/parts.css?v=94">
+<link rel="stylesheet" href="css/tokens.css?v=95">
+<link rel="stylesheet" href="css/layout.css?v=95">
+<link rel="stylesheet" href="css/parts.css?v=95">
 <!-- 共通の 見た目で つかう 字 -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
 <!-- はぁにラボ 共通の 見た目（さいごに 読む） -->
 <link rel="stylesheet" href="../skin/soft.css?v=11">
-<link rel="stylesheet" href="css/soft.css?v=94">
+<link rel="stylesheet" href="css/soft.css?v=95">
 <!-- 前の 総合工房と おなじ 画面の 感じ（いちばん さいごに 読む） -->
-<link rel="stylesheet" href="css/kobo.css?v=94">
+<link rel="stylesheet" href="css/kobo.css?v=95">
 <script type="module" src="../skin/icons.js?v=8"></script>
 <script src="../../tana.js"></script>
 </head>
@@ -42,6 +42,7 @@
     <button id="undo" class="btn-sm" title="もどす（2本指で たたいても もどせます）" aria-label="もどす" disabled>↶</button>
     <button id="redo" class="btn-sm" title="やりなおし（3本指で たたく）" aria-label="やりなおし" disabled>↷</button>
     <button id="spineBtn" class="btn-sm" title="ミニSpine に 切りかえる（骨で 動かす）。作った 動きは そのまま ふだに なります" aria-label="ミニSpine">🦴</button>
+    <button id="guideBtn" class="btn-sm" title="ガイド（三分割・ショート動画の 字が かくれる ところ）。書き出しには 出ません" aria-label="ガイド">📐</button>
     <button id="help" class="btn-sm" title="つかいかた" aria-label="つかいかた">？</button>
     <button id="fit" class="btn-sm" title="画面に あわせる" aria-label="画面にあわせる">⤢</button>
     <button id="setting" class="btn-sm" title="作品の 設定（大きさ・コマ数・長さ）" aria-label="設定">⚙</button>
@@ -87,6 +88,7 @@
       <button id="dup" class="btn-sm" title="ふだを ふやす">⧉ ふやす</button>
       <button id="opLoop" class="btn-sm" title="えらんだ ところを くりかえして 見る">🔁 くりかえし</button>
       <button id="opMove" class="btn-sm" title="出る・ゆれる・消える（総合工房の 動き）">🏃 動き</button>
+      <button id="opNarabe" class="btn-sm" title="えらんだ ふだを 一列・格子・円に ならべる／時間を 順に ずらす">📏 ならべる</button>
       <button id="opBin" class="btn-sm" title="読みこんだ 素材の 一覧">📦 素材</button>
       <button id="del" class="btn-sm" title="ふだを けす">🗑 削除</button>
     </div>
@@ -236,8 +238,8 @@
 <input type="file" id="filePack" hidden>
 <input type="file" id="fileFont" hidden>
 
-<script src="lib/mp4-muxer.js?v=94"></script>
-<script src="lib/jizura-engine.js?v=94"></script>
-<script type="module" src="js/main.js?v=94"></script>
+<script src="lib/mp4-muxer.js?v=95"></script>
+<script src="lib/jizura-engine.js?v=95"></script>
+<script type="module" src="js/main.js?v=95"></script>
 </body>
 </html>

@@ -2,33 +2,33 @@
 import {
   S, $, $$, clamp, r2, tc, toast, duration, allClips, findClip, selected, freeLane,
   bootProject, resetHist, snap as pushUndo, undo, redo, canUndo, canRedo, tidyTracks
-} from './state.js?v=94';
-import { wire, bus } from './bus.js?v=94';
-import { MEDIA, importFiles, hookAll } from './media.js?v=94';
-import { takeHandoff, doneHandoff } from './handoff.js?v=94';
-import { useCanvas, renderStage, renderOut, renderFull, outCanvas, fitView, view, setQuality, clearTrans } from './render.js?v=94';
-import { seek, play, pause, toggle, exportMovie, cancelExport, canExport, refreshVoices } from './play.js?v=94';
-import { exportMp4, hasCodecs, clearAudioCache } from './mp4.js?v=94';
-import { beatOn, beatSec, beatAt } from './beat.js?v=94';
-import * as TL from './ui/timeline.js?v=94';
-import * as P from './ui/panel.js?v=94';
-import { attachTaps, attachStage, attachPinchZoom } from './ui/gesture.js?v=94';
+} from './state.js?v=95';
+import { wire, bus } from './bus.js?v=95';
+import { MEDIA, importFiles, hookAll } from './media.js?v=95';
+import { takeHandoff, doneHandoff } from './handoff.js?v=95';
+import { useCanvas, renderStage, renderOut, renderFull, outCanvas, fitView, view, setQuality, clearTrans, GUIDES } from './render.js?v=95';
+import { seek, play, pause, toggle, exportMovie, cancelExport, canExport, refreshVoices } from './play.js?v=95';
+import { exportMp4, hasCodecs, clearAudioCache } from './mp4.js?v=95';
+import { beatOn, beatSec, beatAt } from './beat.js?v=95';
+import * as TL from './ui/timeline.js?v=95';
+import * as P from './ui/panel.js?v=95';
+import { attachTaps, attachStage, attachPinchZoom } from './ui/gesture.js?v=95';
 import {
   addFromMedia, addText, addColor, delSel, dupSel, openProject, relink
-} from './edit.js?v=94';
-import { addFontFile } from './text.js?v=94';
-import { makePack, openPack, zip } from './pack.js?v=94';
-import { showStart } from './ui/start.js?v=94';
-import { openDemo } from './demo.js?v=94';
-import { autoSaver, loadDoc, getBlob, newId, listDocs } from './store.js?v=94';
-import { trackOf, rootTracks } from './state.js?v=94';
-import { usedUgp, setUgokuSave, runTool, ugokuReady } from './ugoku.js?v=94';
-import { initSakuhin, markClean, markNew, save as skSave } from './sakuhin.js?v=94';
-import { setKoeHooks } from './ui/koe.js?v=94';
-import { initToolGroups, initListGrip } from './ui/kobo.js?v=94';
-import { setMute, isMuted } from './media.js?v=94';
-import { groupScene } from './scene.js?v=94';
-import { closeScene, editing } from './scene.js?v=94';
+} from './edit.js?v=95';
+import { addFontFile } from './text.js?v=95';
+import { makePack, openPack, zip } from './pack.js?v=95';
+import { showStart } from './ui/start.js?v=95';
+import { openDemo } from './demo.js?v=95';
+import { autoSaver, loadDoc, getBlob, newId, listDocs } from './store.js?v=95';
+import { trackOf, rootTracks } from './state.js?v=95';
+import { usedUgp, setUgokuSave, runTool, ugokuReady } from './ugoku.js?v=95';
+import { initSakuhin, markClean, markNew, save as skSave } from './sakuhin.js?v=95';
+import { setKoeHooks } from './ui/koe.js?v=95';
+import { initToolGroups, initListGrip } from './ui/kobo.js?v=95';
+import { setMute, isMuted } from './media.js?v=95';
+import { groupScene } from './scene.js?v=95';
+import { closeScene, editing } from './scene.js?v=95';
 
 const cv = $('#stageCv');
 useCanvas(cv);
@@ -311,6 +311,41 @@ $('#opForm').onclick = () => P.open('form');
 $('#opLoop').onclick = () => { $('#loop').click(); $('#opLoop').classList.toggle('on', !!S.loop.on); };
 $('#opMove').onclick = () => $('#tMove').click();
 $('#opBin').onclick = () => P.open('bin');
+$('#opNarabe').onclick = () => P.open('narabe');
+/* 📐 ガイド。おすと えらぶ 小窓。えらんだ ものは 次に ひらいても のこす */
+try { S.guide = localStorage.getItem('sougou-hen.guide') || null; } catch (_) { }
+$('#guideBtn').classList.toggle('on', !!S.guide);
+$('#guideBtn').onclick = e => {
+  e.stopPropagation();
+  const old = document.querySelector('.gdmenu');
+  if (old) { old.remove(); return; }
+  const gb = $('#guideBtn'), r = gb.getBoundingClientRect();
+  const m = document.createElement('div');
+  m.className = 'gdmenu';
+  const h = document.createElement('div');
+  h.className = 'gdmenu-h'; h.textContent = 'ガイド（書き出しには 出ません）';
+  m.appendChild(h);
+  GUIDES.forEach(([k, name]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'gdmenu-it' + ((S.guide || 'none') === k ? ' on' : '');
+    b.textContent = name;
+    b.onclick = () => {
+      S.guide = k === 'none' ? null : k;
+      try { localStorage.setItem('sougou-hen.guide', S.guide || ''); } catch (_) { }
+      gb.classList.toggle('on', !!S.guide);
+      m.remove();
+      bus.stage();
+    };
+    m.appendChild(b);
+  });
+  document.body.appendChild(m);
+  const w = m.offsetWidth;
+  m.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
+  m.style.top = (r.bottom + 6) + 'px';
+  const off = ev => { if (!m.contains(ev.target) && ev.target !== gb) { m.remove(); document.removeEventListener('pointerdown', off, true); } };
+  document.addEventListener('pointerdown', off, true);
+};
 initToolGroups();
 initListGrip(() => { fitStage(); TL.drawAll(); });
 /* 🦴 ミニSpine … 前の 総合工房と おなじく 上の バーに */

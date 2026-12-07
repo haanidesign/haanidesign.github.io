@@ -1,15 +1,15 @@
 /* ステージ（プレビュー）に えがく。 */
-import { S, clamp, findClip } from './state.js?v=94';
-import { MEDIA, animFrame } from './media.js?v=94';
-import { drawText as paintText, textBox, glyphSpots } from './text.js?v=94';
-import { beatOn, beatAt } from './beat.js?v=94';
-import { drawPat, drawDeco } from './pattern.js?v=94';
-import { drawTrans } from './trans.js?v=94';
-import { camAt } from './camera.js?v=94';
-import { draw as jzDraw } from './jz.js?v=94';
-import { sceneTime, withArgs, repPose } from './scene.js?v=94';
-import { drawUgoku, ugSize } from './ugoku.js?v=94';
-import { paperOver } from './paper.js?v=94';
+import { S, clamp, findClip } from './state.js?v=95';
+import { MEDIA, animFrame } from './media.js?v=95';
+import { drawText as paintText, textBox, glyphSpots } from './text.js?v=95';
+import { beatOn, beatAt } from './beat.js?v=95';
+import { drawPat, drawDeco } from './pattern.js?v=95';
+import { drawTrans } from './trans.js?v=95';
+import { camAt } from './camera.js?v=95';
+import { draw as jzDraw } from './jz.js?v=95';
+import { sceneTime, withArgs, repPose } from './scene.js?v=95';
+import { drawUgoku, ugSize } from './ugoku.js?v=95';
+import { paperOver } from './paper.js?v=95';
 
 /* えがく 先は 2つ。
      out  … 作品の 大きさ そのまま。書き出し・録画・見本の 絵に つかう
@@ -508,7 +508,86 @@ export function renderStage(t = S.time, handles = true) {
   V.restore();
 
   if (handles && !S.playing && !S.hideOv) drawHandles(V, dpr);
+  if (handles && S.guide) drawSafe(V, dpr, bx, by, z, S.guide);
   if (handles && S._guides) drawGuides(V, dpr, bx, by, z);
+  if (handles && S._readout) drawReadout(V, dpr, S._readout);
+}
+
+/* ---------- 📐 ガイド（書き出しには 出ない。前の 総合工房と おなじ）----------
+   ショート動画は 上と下と 右に アプリの ボタンや 字が かぶる。
+   その あたりを うすく ぬって、字を 置いて よい ところを 見せる。数字は よく 言われる 目安 */
+export const GUIDES = [
+  ['none', 'なし'],
+  ['thirds', '三分割'],
+  ['tiktok', 'TikTok'],
+  ['shorts', 'YouTube ショート'],
+  ['reels', 'インスタ リール'],
+  ['title', 'テレビ・YouTube（タイトルセーフ）']
+];
+const SAFE = {             // 上・右・下・左 の かくれる わりあい
+  tiktok: [0.08, 0.13, 0.20, 0.05],
+  shorts: [0.07, 0.12, 0.20, 0.04],
+  reels: [0.11, 0.11, 0.22, 0.06],
+  title: [0.10, 0.10, 0.10, 0.10]
+};
+function drawSafe(g, dpr, bx, by, z, mode) {
+  if (!mode || mode === 'none') return;
+  const X = v => bx + v * z, Y = v => by + v * z, W = S.W, H = S.H;
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.lineWidth = 1 * dpr;
+  if (mode === 'thirds') {
+    g.strokeStyle = 'rgba(255,254,247,.75)';
+    g.beginPath();
+    for (const k of [1 / 3, 2 / 3]) {
+      g.moveTo(X(W * k), Y(0)); g.lineTo(X(W * k), Y(H));
+      g.moveTo(X(0), Y(H * k)); g.lineTo(X(W), Y(H * k));
+    }
+    g.stroke();
+    g.strokeStyle = 'rgba(232,80,138,.9)';
+    const c = 10 * dpr;
+    g.beginPath();
+    g.moveTo(X(W / 2) - c, Y(H / 2)); g.lineTo(X(W / 2) + c, Y(H / 2));
+    g.moveTo(X(W / 2), Y(H / 2) - c); g.lineTo(X(W / 2), Y(H / 2) + c);
+    g.stroke();
+  } else if (SAFE[mode]) {
+    const [t, r, b, l] = SAFE[mode];
+    const x0 = W * l, x1 = W * (1 - r), y0 = H * t, y1 = H * (1 - b);
+    g.fillStyle = 'rgba(232,80,138,.18)';
+    g.beginPath();
+    g.rect(X(0), Y(0), W * z, H * z);
+    g.rect(X(x0), Y(y1), (x1 - x0) * z, (y0 - y1) * z);
+    g.fill('evenodd');
+    g.strokeStyle = '#E8508A';
+    g.setLineDash([6 * dpr, 4 * dpr]);
+    g.lineWidth = 1.5 * dpr;
+    g.strokeRect(X(x0), Y(y0), (x1 - x0) * z, (y1 - y0) * z);
+    g.setLineDash([]);
+    g.font = `700 ${11 * dpr}px 'Zen Maru Gothic', sans-serif`;
+    g.fillStyle = '#E8508A';
+    g.textBaseline = 'top';
+    g.fillText(((GUIDES.find(q => q[0] === mode) || [, ''])[1]) + ' の 目安', X(x0) + 6 * dpr, Y(y0) + 6 * dpr);
+  }
+  g.restore();
+}
+/* 動かして いる あいだ、指の 右上に 位置・大きさ・角度の 数字（前の 総合工房と おなじ） */
+function drawReadout(g, dpr, R) {
+  if (!R || !R.text) return;
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.font = `800 ${13 * dpr}px Unbounded, 'Zen Maru Gothic', sans-serif`;
+  const w = g.measureText(R.text).width + 20 * dpr, h = 28 * dpr;
+  let x = R.x * dpr + 26 * dpr, y = R.y * dpr - 26 * dpr - h;
+  x = Math.min(Math.max(4 * dpr, x), g.canvas.width - w - 4 * dpr);
+  y = Math.max(4 * dpr, y);
+  g.fillStyle = '#1E1C14';
+  g.beginPath();
+  if (g.roundRect) g.roundRect(x, y, w, h, h / 2); else g.rect(x, y, w, h);
+  g.fill();
+  g.fillStyle = '#E1DD60';
+  g.textBaseline = 'middle';
+  g.fillText(R.text, x + 10 * dpr, y + h / 2 + dpr);
+  g.restore();
 }
 
 /* 絵を つまんで 動かして いる とき、すいついた 線（前の 総合工房と おなじ ピンクの 点線） */

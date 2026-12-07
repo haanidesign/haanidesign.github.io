@@ -2,10 +2,10 @@
    ・ステージ … 1本で うごかす、2本で 大きさと かたむき
    ・どこでも … 2本指トン＝もどす、3本指トン＝やりなおし
    ・タイムライン … 2本指で つまんで 時間じくを のばす／ちぢめる */
-import { S, clamp, findClip, selected, snap as pushUndo, buzz } from '../state.js?v=94';
-import { clipBox, handlePoints, toProject, panView, zoomAt, charSpots, view } from '../render.js?v=94';
-import { setOff, offOf } from '../text.js?v=94';
-import { bus } from '../bus.js?v=94';
+import { S, clamp, findClip, selected, snap as pushUndo, buzz } from '../state.js?v=95';
+import { clipBox, handlePoints, toProject, panView, zoomAt, charSpots, view } from '../render.js?v=95';
+import { setOff, offOf } from '../text.js?v=95';
+import { bus } from '../bus.js?v=95';
 
 const TAP_MS = 360;     // これより 長く さわって いたら トンでは ない
 const TAP_SLOP = 18;    // これくらいの ずれなら 止まって いたと みなす
@@ -121,6 +121,10 @@ export function attachStage(cv) {
     return b;
   };
   let lastGuide = '';
+  const readout = (e, text) => {
+    const r = cv.getBoundingClientRect();
+    S._readout = { text, x: e.clientX - r.left, y: e.clientY - r.top };
+  };
 
   const two = () => {
     const [a, b] = [...pts.values()];
@@ -172,7 +176,7 @@ export function attachStage(cv) {
       const p = toProject(e.clientX, e.clientY);
       const cxp = S.W / 2 + c.x, cyp = S.H / 2 + c.y;
       st = {
-        mode: 'handle', c,
+        mode: 'handle', c, _: (lastGuide = ''),
         d0: Math.max(1, Math.hypot(p.x - cxp, p.y - cyp)),
         a0: Math.atan2(p.y - cyp, p.x - cxp),
         s0: c.scale, r0: c.rot, moved: false
@@ -231,8 +235,17 @@ export function attachStage(cv) {
       const cxp = S.W / 2 + st.c.x, cyp = S.H / 2 + st.c.y;
       const d = Math.max(1, Math.hypot(p.x - cxp, p.y - cyp));
       const a = Math.atan2(p.y - cyp, p.x - cxp);
-      st.c.scale = clamp(st.s0 * (d / st.d0), .03, 12);
-      if (!e.shiftKey) st.c.rot = st.r0 + (a - st.a0) * 180 / Math.PI;
+      let sc = clamp(st.s0 * (d / st.d0), .03, 12);
+      if (Math.abs(sc - 1) < .03) sc = 1;                       // もとの 大きさに 吸いつく
+      st.c.scale = sc;
+      if (!e.shiftKey) {
+        const deg = st.r0 + (a - st.a0) * 180 / Math.PI;
+        const near = Math.round(deg / 15) * 15;                  // 15°に 軽く 吸いつく
+        st.c.rot = Math.abs(deg - near) < 2.2 ? near : deg;
+      }
+      const key = (sc === 1 ? 's' : '') + '/' + (st.c.rot % 15 === 0 ? st.c.rot : '');
+      if (key !== lastGuide) { if (sc === 1 || st.c.rot % 15 === 0) buzz(6); lastGuide = key; }
+      readout(e, Math.round(st.c.scale * 100) + '%  ' + Math.round(st.c.rot) + '°');
       st.moved = true;
       bus.stage();
       return;
@@ -253,6 +266,7 @@ export function attachStage(cv) {
       if (key !== lastGuide) { if (gx || gy) buzz(6); lastGuide = key; }
     }
     st.c.x = nx; st.c.y = ny;
+    readout(e, 'X ' + Math.round(nx) + '  Y ' + Math.round(ny));
     if (Math.abs(p.x - st.p.x) > 2 || Math.abs(p.y - st.p.y) > 2) st.moved = true;
     bus.stage();
   });
@@ -260,7 +274,7 @@ export function attachStage(cv) {
   const end = e => {
     pts.delete(e.pointerId);
     if (pts.size < 2) pinch = null;
-    if (S._guides) { S._guides = null; bus.stage(); }
+    if (S._guides || S._readout) { S._guides = null; S._readout = null; bus.stage(); }
     if (pts.size === 0 && st) {
       if (st.moved && st.mode !== 'pan') { pushUndo(); bus.panel(); }
       st = null;
