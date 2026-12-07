@@ -3,33 +3,34 @@
 import {
   S, $, $$, clamp, r2, tc, toast, duration, clipEnd, allClips, findClip, selected, selectedAll, setMany, newTrack, newClip,
   snap as pushUndo, syncLinked, uid, linkedOf, unlink
-} from '../state.js?v=100';
-import { MEDIA, paintPoster, mediaLabel, importFiles, LOG } from '../media.js?v=100';
-import { storeOk } from '../store.js?v=100';
-import { bus } from '../bus.js?v=100';
-import { haishokuPicker } from '../../../skin/haishoku.js?v=100';
-import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=100';
-import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=100';
+} from '../state.js?v=101';
+import { MEDIA, paintPoster, paintPeaks, mediaLabel, importFiles, LOG } from '../media.js?v=101';
+import { eyedrop, thumbnail } from './extra.js?v=101';
+import { storeOk } from '../store.js?v=101';
+import { bus } from '../bus.js?v=101';
+import { haishokuPicker } from '../../../skin/haishoku.js?v=101';
+import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=101';
+import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=101';
 import { ready as jzReady, styles as jzStyles, newJz, durOf as jzDur, clearCache as jzClear, linesOf as jzLines, cutsOf as jzCuts,
   EDIT_GROUPS as JZ_EDIT, partList as jzParts, cutNow as jzCutNow, partPool as jzPool,
   techOf as jzTech, setTech as jzSetTech, setCutCount as jzSetCuts, cutCountOf as jzCutCount, ovOf as jzOv,
-  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=100';
-import { fontPick } from './fontpick.js?v=100';
-import { PAPER_KINDS, PAPER_BLENDS } from '../paper.js?v=100';
-import { PATS, DECOS } from '../pattern.js?v=100';
-import { koeBody, motteBody } from './koe.js?v=100';
-import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf, runTool } from '../ugoku.js?v=100';
+  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=101';
+import { fontPick } from './fontpick.js?v=101';
+import { PAPER_KINDS, PAPER_BLENDS } from '../paper.js?v=101';
+import { PATS, DECOS } from '../pattern.js?v=101';
+import { koeBody, motteBody } from './koe.js?v=101';
+import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf, runTool } from '../ugoku.js?v=101';
 import { FX_IN, FX_OUT, FX_LOOP, EASES, ORDERS, fontList, fontFamily, addFontFile,
-  offOf, setOff, clearOff } from '../text.js?v=100';
+  offOf, setOff, clearOff } from '../text.js?v=101';
 import {
   addFromMedia, addText, addColor, addLyrics, delSel, dupSel, fitToMedia,
   addTrack, moveTrack, delTrack, renameTrack, saveProject, relink
-} from '../edit.js?v=100';
+} from '../edit.js?v=101';
 
 import {
   groupScene, openScene, sceneClips, keysFor, addArg, REP_PROPS, REP_MODES, newRep,
   copyFx, pasteFx, copyReps, pasteReps, hasFx, hasReps, BLENDS
-} from '../scene.js?v=100';
+} from '../scene.js?v=101';
 
 const DOCK_Q = '(min-width:980px) and (orientation:landscape)';
 export const docked = () => window.matchMedia(DOCK_Q).matches;
@@ -101,7 +102,7 @@ const scrollMemo = {};
 function titleOf() {
   return ({
     bin: '素材だな', form: 'ふだ', color: 'ふだ', sound: 'ふだ', text: 'もじ', pick: 'えらぶ',
-    ugoku: '動く絵', koe: '声・録音', narabe: 'ならべる', haikei: '背景', motte: 'もってくる', lyric: 'うた', beat: 'はやさ', master: 'しあげ', track: 'だん', file: 'さくひん', setting: 'せってい', help: 'つかいかた'
+    ugoku: '動く絵', koe: '声・録音', narabe: 'ならべる', haikei: '背景', motte: 'もってくる', lyric: 'うた', beat: 'はやさ', master: 'しあげ', track: 'だん', file: 'さくひん', setting: 'せってい', help: 'つかいかた', keys: 'キーの 一覧'
   })[kind] || 'せってい';
 }
 
@@ -222,6 +223,14 @@ function range(label, val, min, max, step, unit, fn) {
   });
   return row(label, i, v);
 }
+/* 行の おしりに ↺（その 行だけ もとに もどす） */
+function rz(node, reset) {
+  const b = el('button', 'btn-sm rz', '↺');
+  b.type = 'button'; b.title = 'この 行を もとに もどす';
+  b.addEventListener('click', () => { reset(); pushUndo(); live(); draw(); });
+  node.appendChild(b);
+  return node;
+}
 function pick(label, opts, val, fn) {
   const s = el('select');
   opts.forEach(([v, l]) => { const o = el('option', null, l); o.value = v; s.appendChild(o); });
@@ -250,6 +259,9 @@ function color(label, val, fn) {
   code.maxLength = 7; code.spellcheck = false; code.autocapitalize = 'off';
   code.setAttribute('inputmode', 'text'); code.placeholder = '#ff8800';
   const star = el('button', 'btn-sm colstar'); star.type = 'button';
+  const drop = el('button', 'btn-sm coldrop', '💧'); drop.type = 'button';
+  drop.title = 'スポイト: 画面の 色を タップで ひろう';
+  drop.addEventListener('click', () => eyedrop(hex => set(hex, true)));
   const favs = el('div', 'colfavs');
   const set = (v, done, typing) => {
     i.value = v; code.classList.remove('bad');
@@ -296,7 +308,7 @@ function color(label, val, fn) {
     document.querySelectorAll('.colbox').forEach(b => b._paint && b._paint());
   });
   box._paint = paintFav;
-  top.appendChild(i); top.appendChild(code); top.appendChild(star);
+  top.appendChild(i); top.appendChild(code); top.appendChild(drop); top.appendChild(star);
   box.appendChild(top); box.appendChild(favs);
   paintFav();
   return row(label, box);
@@ -326,6 +338,7 @@ function body() {
     case 'file': return fileBody();
     case 'setting': return settingBody();
     case 'help': return helpBody();
+    case 'keys': return keysBody();
     case 'pick': return pickBody();
     case 'lyric': return lyricBody();
     case 'beat': return beatBody();
@@ -383,6 +396,17 @@ let binTab = 'all';
 let tanaOk = false;
 if (window.HaaniTana) window.HaaniTana.ready().then(ok => { tanaOk = ok; if (ok && kind === 'bin' && isOpen()) draw(); });
 
+/* 素材の 試し聞き（もう一度 おすと 止まる） */
+let listening = null, listenEl = null;
+function listen(m) {
+  if (listenEl) { listenEl.pause(); URL.revokeObjectURL(listenEl.src); listenEl = null; }
+  if (listening === m.id) { listening = null; draw(); return; }
+  listening = m.id;
+  listenEl = new Audio(URL.createObjectURL(m.file));
+  listenEl.onended = () => { listening = null; draw(); };
+  listenEl.play().catch(() => { listening = null; toast('鳴らせなかった'); draw(); });
+  draw();
+}
 function binBody() {
   const w = el('div');
   w.appendChild(group('とりこむ', [
@@ -419,7 +443,15 @@ function binBody() {
     let state = '';
     if (m.broken) state = ' ⚠ 鳴らせない';
     else if (m.kind !== 'image' && m.elOk === false) state = ' … 読みなおし中';
-    const sub = el('div', 'sub dot', mediaLabel(m) + (m.bpm ? ' / ' + m.bpm + 'BPM' : '') + state);
+    if (m.kind === 'audio' && m.peaks) {
+      const wv = el('canvas', 'mwave'); wv.width = 168; wv.height = 34;
+      d.appendChild(wv); paintPeaks(wv, m, 0, 168 / Math.max(.01, m.dur));
+    }
+    const ext = (m.name.match(/\.([a-z0-9]+)$/i) || [, ''])[1].toUpperCase();
+    const size = m.file && m.file.size ? (m.file.size >= 1048576 ? r2(m.file.size / 1048576) + 'MB' : Math.round(m.file.size / 1024) + 'KB') : '';
+    const wh = m.kind === 'video' && m.w ? m.w + '×' + m.h : '';
+    const info = [mediaLabel(m), wh, ext, size].filter(Boolean).join(' · ');
+    const sub = el('div', 'sub dot', info + (m.bpm ? ' · ' + m.bpm + 'BPM' : '') + state);
     if (m.broken) sub.style.color = '#b0446a';
     d.appendChild(sub);
     d.appendChild(btn('＋ おく', 'btn-sm btn-y', () => { addFromMedia(m, S.time); if (!docked()) close(); }));
@@ -430,6 +462,17 @@ function binBody() {
       if (v && v.trim()) { m.name = v.trim(); bus.all(); draw(); }
     }));
     ops.appendChild(btn('⇄', 'btn-sm', () => { bus.replaceMedia(m.id); }));
+    if (m.kind === 'audio' && m.file) {
+      const lb = btn(listening === m.id ? '■' : '▶', 'btn-sm' + (listening === m.id ? ' on' : ''), () => listen(m));
+      lb.title = listening === m.id ? '試し聞きを 止める' : '試し聞き';
+      ops.appendChild(lb);
+    }
+    if (m.kind === 'audio' && m.bpm) {
+      ops.appendChild(Object.assign(btn('🥁', 'btn-sm', () => {
+        S.beat.bpm = m.bpm; S.beat.offset = m.offset || 0; S.beat.on = true;
+        pushUndo(); bus.all(); draw(); toast(m.name + ' の BPM ' + m.bpm + ' に した');
+      }), { title: 'この 曲の BPM（' + m.bpm + '）を 作品の はやさに する' }));
+    }
     ops.appendChild(btn('⤓', 'btn-sm', () => {
       if (!m.file) { toast('元の ファイルが ない'); return; }
       const a = document.createElement('a');
@@ -546,12 +589,34 @@ function clipBody(c) {
 
   if (c.kind !== 'audio') {
     {
+      const XF = (k, d) => (c[k] === undefined ? d : c[k]);
+      const lk = c.sxLink !== false;
+      const nb = c.kind !== 'text';      // 文字は 字くばりに ななめ・反転が ある
       w.appendChild(group('かたち', [
-        range('よこ', c.x, -S.W, S.W, 1, '', v => { c.x = v; live(); }),
-        range('たて', c.y, -S.H, S.H, 1, '', v => { c.y = v; live(); }),
-        range('大きさ', c.scale, .05, 4, .01, 'x', v => { c.scale = v; live(); }),
-        range('かたむき', c.rot, -180, 180, 1, '°', v => { c.rot = v; live(); }),
-        range('すけ', c.opacity, 0, 1, .01, '', v => { c.opacity = v; live(); }),
+        rz(range('よこ', c.x, -S.W, S.W, 1, '', v => { c.x = v; live(); }), () => { c.x = 0; }),
+        rz(range('たて', c.y, -S.H, S.H, 1, '', v => { c.y = v; live(); }), () => { c.y = 0; }),
+        rz(range('おく', XF('z', 0), -800, 600, 5, '', v => { c.z = v; live(); }), () => { c.z = 0; }),
+        rz(range('大きさ', c.scale, .05, 4, .01, 'x', v => { c.scale = v; live(); }), () => { c.scale = 1; }),
+        rz(range('のび よこ', XF('sx', 1), .05, 4, .01, 'x', (v, done) => {
+          if (lk) c.sy = clamp(XF('sy', 1) * v / XF('sx', 1), .05, 4);
+          c.sx = v; live(); if (done && lk) draw();
+        }), () => { c.sx = 1; if (lk) c.sy = 1; }),
+        rz(range('のび たて', XF('sy', 1), .05, 4, .01, 'x', (v, done) => {
+          if (lk) c.sx = clamp(XF('sx', 1) * v / XF('sy', 1), .05, 4);
+          c.sy = v; live(); if (done && lk) draw();
+        }), () => { c.sy = 1; if (lk) c.sx = 1; }),
+        grid('のびの つなぎ', [btn(lk ? '🔗 よこ たて いっしょ' : '✂ よこ たて べつべつ', 'btn-sm' + (lk ? ' on' : ''),
+          () => { c.sxLink = !lk; draw(); })]),
+        rz(range('かたむき', c.rot, -180, 180, 1, '°', v => { c.rot = v; live(); }), () => { c.rot = 0; }),
+        rz(range('たて回転', XF('rx', 0), -180, 180, 1, '°', v => { c.rx = v; live(); }), () => { c.rx = 0; }),
+        rz(range('よこ回転', XF('ry', 0), -180, 180, 1, '°', v => { c.ry = v; live(); }), () => { c.ry = 0; }),
+        nb ? rz(range('ななめ よこ', XF('skx', 0), -60, 60, 1, '°', v => { c.skx = v; live(); }), () => { c.skx = 0; }) : null,
+        nb ? rz(range('ななめ たて', XF('sky', 0), -60, 60, 1, '°', v => { c.sky = v; live(); }), () => { c.sky = 0; }) : null,
+        nb ? grid('反転', [
+          btn('⇋ よこ', 'btn-sm' + (c.flipH ? ' on' : ''), () => { c.flipH = !c.flipH; pushUndo(); live(); draw(); }),
+          btn('⇵ たて', 'btn-sm' + (c.flipV ? ' on' : ''), () => { c.flipV = !c.flipV; pushUndo(); live(); draw(); })
+        ]) : null,
+        rz(range('すけ', c.opacity, 0, 1, .01, '', v => { c.opacity = v; live(); }), () => { c.opacity = 1; }),
         c.kind !== 'text'
           ? pick('おさめ方', [['contain', 'ぜんぶ 入れる'], ['cover', '画面を うめる'], ['fill', 'ひきのばす']],
             c.fit, v => { c.fit = v; live(); }) : null,
@@ -564,7 +629,12 @@ function clipBody(c) {
           btn('↔ よこ', 'btn-sm', () => { c.x = 0; pushUndo(); live(); }),
           btn('↕ たて', 'btn-sm', () => { c.y = 0; pushUndo(); live(); }),
           btn('⤢ 画面いっぱい', 'btn-sm', () => { c.x = c.y = 0; c.scale = 1; c.fit = 'cover'; pushUndo(); live(); })
-        ])
+        ]),
+        grid('ぜんぶ', [btn('↺ 形を ぜんぶ もどす', 'btn-sm btn-p', () => {
+          c.x = c.y = 0; c.scale = 1; c.rot = 0; c.opacity = 1;
+          ['sx', 'sy', 'rx', 'ry', 'z', 'skx', 'sky', 'flipH', 'flipV', 'sxLink'].forEach(k => { delete c[k]; });
+          pushUndo(); live(); draw();
+        })])
       ]));
     }
   }
@@ -590,12 +660,12 @@ function clipBody(c) {
     ]));
 
     w.appendChild(group('字くばり', [
-      range('文字づめ', T.tsume || 0, 0, 1, .05, '', v => { T.tsume = v; live(); }),
-      range('字あき', T.tracking || 0, -.3, 1, .01, 'em', v => { T.tracking = v; live(); }),
-      range('行あき', T.lineGap || 1.32, .9, 2.4, .02, '', v => { T.lineGap = v; live(); }),
-      T.vertical ? null : range('カーブ', T.curve || 0, -100, 100, 1, '', v => { T.curve = v; live(); }),
-      range('かたむき よこ', T.skewH || 0, -45, 45, 1, '°', v => { T.skewH = v; live(); }),
-      range('かたむき たて', T.skewV || 0, -45, 45, 1, '°', v => { T.skewV = v; live(); }),
+      rz(range('文字づめ', T.tsume || 0, 0, 1, .05, '', v => { T.tsume = v; live(); }), () => { T.tsume = 0; }),
+      rz(range('字あき', T.tracking || 0, -.3, 1, .01, 'em', v => { T.tracking = v; live(); }), () => { T.tracking = 0; }),
+      rz(range('行あき', T.lineGap || 1.32, .9, 2.4, .02, '', v => { T.lineGap = v; live(); }), () => { T.lineGap = 1.32; }),
+      T.vertical ? null : rz(range('カーブ', T.curve || 0, -100, 100, 1, '', v => { T.curve = v; live(); }), () => { T.curve = 0; }),
+      rz(range('かたむき よこ', T.skewH || 0, -45, 45, 1, '°', v => { T.skewH = v; live(); }), () => { T.skewH = 0; }),
+      rz(range('かたむき たて', T.skewV || 0, -45, 45, 1, '°', v => { T.skewV = v; live(); }), () => { T.skewV = 0; }),
       grid('反転', [
         btn('よこ', 'btn-sm' + (T.flipH ? ' on' : ''), () => { T.flipH = !T.flipH; pushUndo(); live(); draw(); }),
         btn('たて', 'btn-sm' + (T.flipV ? ' on' : ''), () => { T.flipV = !T.flipV; pushUndo(); live(); draw(); })
@@ -1979,9 +2049,10 @@ function fileBody() {
   w.appendChild(group('そのほか', [
     grid(null, [
       btn('📷 いまの 絵', 'btn-sm', () => { close(); $('#shot').click(); }),
+      btn('🖼 サムネを 出す', 'btn-sm', () => { close(); thumbnail(bus.save); }),
       btn('🎥 WIP を 収録', 'btn-sm', () => bus.wip())
     ]),
-    hint('WIP は 作って いる 画面 そのものを 録る もの。<br>パソコンの ブラウザだけ。タブレットでは つかえない。')
+    hint('サムネは いまの 絵を 1280×720（たてなら 720×1280）の JPG に します。<br>WIP は 作って いる 画面 そのものを 録る もの。<br>パソコンの ブラウザだけ。タブレットでは つかえない。')
   ]));
   w.appendChild(group('書き出す', [
     row('きれいさ', exq),
@@ -2420,6 +2491,38 @@ function durGroup() {
 }
 
 /* --- つかいかた --- */
+function keysBody() {
+  const w = el('div');
+  const K = [
+    ['スペース', 'さいせい／とめる'],
+    ['← →', '1コマ もどる／すすむ'],
+    ['Shift + ← →', '1秒 もどる／すすむ'],
+    ['Home ／ End', 'さいしょへ／おわりへ'],
+    ['S', 'いまの ところで 切る'],
+    ['Delete', 'えらんだ ふだを けす'],
+    ['Ctrl + D', 'えらんだ ふだを ふやす'],
+    ['Ctrl + Z', 'もどす'],
+    ['Ctrl + Shift + Z ／ Ctrl + Y', 'やりなおし'],
+    ['Ctrl + S', '保存'],
+    ['Ctrl + Shift + S', '別名で 保存'],
+    ['＋ ／ －', '時間じくを ひろげる／ちぢめる'],
+    ['H（おして いる 間）', 'わくと つまみを かくす'],
+    ['Esc', 'えらぶのを やめる']
+  ];
+  const tb = el('div', 'keylist');
+  K.forEach(([k, d]) => {
+    const r = el('div', 'keyrow');
+    r.appendChild(el('kbd', null, k));
+    r.appendChild(el('span', null, d));
+    tb.appendChild(r);
+  });
+  w.appendChild(group('キー（PC で つかう とき）', [tb]));
+  w.appendChild(group('指（タブレット）', [hint(
+    '<b>2本指で トン</b> … もどす<br><b>3本指で トン</b> … やりなおし<br>' +
+    '<b>2本指で つまむ</b> … 画面や 時間じくの 大きさ<br>' +
+    '<b>全体図</b>（タイムラインの 下）を なぞる … 見る ところを とぶ')]));
+  return w;
+}
 function helpBody() {
   const w = el('div', 'doc');
   w.innerHTML = `
@@ -2500,6 +2603,14 @@ function helpBody() {
   <li>📷 で いまの 絵を PNG に</li>
   <li><b>📦 ひとまとめ</b> は 素材ごと 1ファイル。これを 持って いけば 続きが できる</li>
   <li>組み立てだけの 保存（JSON）は かるいが 素材が 入らない</li></ul>
+  <h3>10. こまかい 道具</h3>
+  <ul><li>さいせいバーの <b>■</b> … 止めて、さいせいを はじめた ところへ もどる。となりは いまの <b>コマ番号</b>と <b>拍の 点</b>（小節:拍）</li>
+  <li>タイムラインの 下 … <b>ズームの つまみ</b>（よこに なぞる）・<b>⇔</b> ぜんぶ 見る・<b>全体図</b>（なぞると その ところへ とぶ）・いまの ようす・<b>⌨</b> キーの 一覧</li>
+  <li>ふだの <b>かたち</b> … おく・よこ たての のび（🔗で いっしょ）・たて回転／よこ回転・ななめ・反転。行の <b>↺</b> で その 行だけ もとに もどる</li>
+  <li>色の 欄の <b>💧</b> … 画面の 色を タップで ひろう</li>
+  <li>📦素材 … 音は 波形・<b>▶ 試し聞き</b>・<b>🥁</b> その 曲の BPM に する</li>
+  <li>上の <b>くわしく／かんたん</b> … かんたん に すると よく つかう 道具だけに なる</li>
+  <li>さくひん → そのほか の <b>🖼 サムネを 出す</b> … いまの 絵を 1280×720 の JPG に</li></ul>
   <h3>ホーム画面に 置く</h3>
   <p>ブラウザの めにゅうから「ホーム画面に 追加」すると、
   ふつうの アプリと 同じ 顔で ひらく。</p>`;

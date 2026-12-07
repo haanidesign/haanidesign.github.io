@@ -2,33 +2,35 @@
 import {
   S, $, $$, clamp, r2, tc, toast, duration, allClips, findClip, selected, freeLane,
   bootProject, resetHist, snap as pushUndo, undo, redo, canUndo, canRedo, tidyTracks
-} from './state.js?v=100';
-import { wire, bus } from './bus.js?v=100';
-import { MEDIA, importFiles, hookAll } from './media.js?v=100';
-import { takeHandoff, doneHandoff } from './handoff.js?v=100';
-import { useCanvas, renderStage, renderOut, renderFull, outCanvas, fitView, view, setQuality, clearTrans, GUIDES } from './render.js?v=100';
-import { seek, play, pause, toggle, exportMovie, cancelExport, canExport, refreshVoices } from './play.js?v=100';
-import { exportMp4, hasCodecs, clearAudioCache } from './mp4.js?v=100';
-import { beatOn, beatSec, beatAt } from './beat.js?v=100';
-import * as TL from './ui/timeline.js?v=100';
-import * as P from './ui/panel.js?v=100';
-import { attachTaps, attachStage, attachPinchZoom } from './ui/gesture.js?v=100';
+} from './state.js?v=101';
+import { wire, bus } from './bus.js?v=101';
+import { MEDIA, importFiles, hookAll } from './media.js?v=101';
+import { takeHandoff, doneHandoff } from './handoff.js?v=101';
+import { useCanvas, renderStage, renderOut, renderFull, outCanvas, fitView, view, setQuality, clearTrans, GUIDES } from './render.js?v=101';
+import { seek, play, pause, toggle, exportMovie, cancelExport, canExport, refreshVoices } from './play.js?v=101';
+import { exportMp4, hasCodecs, clearAudioCache } from './mp4.js?v=101';
+import { beatOn, beatSec, beatAt } from './beat.js?v=101';
+import * as TL from './ui/timeline.js?v=101';
+import * as P from './ui/panel.js?v=101';
+import { attachTaps, attachStage, attachPinchZoom } from './ui/gesture.js?v=101';
 import {
   addFromMedia, addText, addColor, delSel, dupSel, openProject, relink
-} from './edit.js?v=100';
-import { addFontFile } from './text.js?v=100';
-import { makePack, openPack, zip } from './pack.js?v=100';
-import { showStart } from './ui/start.js?v=100';
-import { openDemo } from './demo.js?v=100';
-import { autoSaver, loadDoc, getBlob, newId, listDocs } from './store.js?v=100';
-import { trackOf, rootTracks } from './state.js?v=100';
-import { usedUgp, setUgokuSave, runTool, ugokuReady } from './ugoku.js?v=100';
-import { initSakuhin, markClean, markNew, save as skSave } from './sakuhin.js?v=100';
-import { setKoeHooks } from './ui/koe.js?v=100';
-import { initToolGroups, initListGrip } from './ui/kobo.js?v=100';
-import { setMute, isMuted } from './media.js?v=100';
-import { groupScene } from './scene.js?v=100';
-import { closeScene, editing } from './scene.js?v=100';
+} from './edit.js?v=101';
+import { addFontFile } from './text.js?v=101';
+import { makePack, openPack, zip } from './pack.js?v=101';
+import { showStart } from './ui/start.js?v=101';
+import { openDemo } from './demo.js?v=101';
+import { autoSaver, loadDoc, getBlob, newId, listDocs } from './store.js?v=101';
+import { trackOf, rootTracks } from './state.js?v=101';
+import { usedUgp, setUgokuSave, runTool, ugokuReady } from './ugoku.js?v=101';
+import { initSakuhin, markClean, markNew, save as skSave } from './sakuhin.js?v=101';
+import { setKoeHooks } from './ui/koe.js?v=101';
+import { initToolGroups, initListGrip } from './ui/kobo.js?v=101';
+import { setMute, isMuted } from './media.js?v=101';
+import { groupScene } from './scene.js?v=101';
+import { closeScene, editing } from './scene.js?v=101';
+import { initExtra } from './ui/extra.js?v=101';
+import { watchColors } from '../../../haani-color.js?v=101';
 
 const cv = $('#stageCv');
 useCanvas(cv);
@@ -133,6 +135,7 @@ wire({
   rename: v => { S.name = v; auto.touch(); },
   replaceMedia: id => { swapId = id; $('#fileSwap').click(); },
   wip: startWip,
+  save: (b, n) => save(b, n),
   pack: async name => {
     if (!allClips().length) { toast('まだ なにも 置いていない'); return; }
     busy(true, 'ひとまとめに しています'); prog(.1);
@@ -810,6 +813,8 @@ drawAll();
 TL.setZoom(60, 0);
 playUI();
 setTool('select');
+initExtra({ save: (b, n) => save(b, n), open: k => P.open(k) });
+watchColors();
 
 /* さくひんが あれば はじめの 画面、なければ そのまま はじめる */
 (async () => {

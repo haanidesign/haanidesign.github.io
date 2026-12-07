@@ -7,22 +7,22 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>総合工房</title>
-<link rel="manifest" href="manifest.webmanifest?v=100">
+<link rel="manifest" href="manifest.webmanifest?v=101">
 <link rel="icon" href="icons/icon.svg">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&family=DotGothic16&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=100">
-<link rel="stylesheet" href="css/layout.css?v=100">
-<link rel="stylesheet" href="css/parts.css?v=100">
+<link rel="stylesheet" href="css/tokens.css?v=101">
+<link rel="stylesheet" href="css/layout.css?v=101">
+<link rel="stylesheet" href="css/parts.css?v=101">
 <!-- 共通の 見た目で つかう 字 -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
 <!-- はぁにラボ 共通の 見た目（さいごに 読む） -->
 <link rel="stylesheet" href="../skin/soft.css?v=11">
-<link rel="stylesheet" href="css/soft.css?v=100">
+<link rel="stylesheet" href="css/soft.css?v=101">
 <!-- 前の 総合工房と おなじ 画面の 感じ（いちばん さいごに 読む） -->
-<link rel="stylesheet" href="css/kobo.css?v=100">
+<link rel="stylesheet" href="css/kobo.css?v=101">
 <script type="module" src="../skin/icons.js?v=8"></script>
 <script src="../../tana.js"></script>
 </head>
@@ -35,6 +35,7 @@
     <button class="size dot" id="docName" title="さくひんの 名前">むだい</button>
     <button class="ver dot" id="ver" title="この版の ばんごう。おすと さいしんに します">v?</button>
     <button class="size dot" id="docSize" title="動画の 大きさ・コマ数・ながさ">—</button>
+    <button class="size dot" id="basicBtn" title="かんたん／くわしく">くわしく</button>
     <button class="size dot" id="qBtn" title="作業中の 画質。おすと かるく なります（書き出しは いつも きれい）">画質</button>
     <span class="spacer"></span>
     <button id="full" class="btn-sm" title="全画面に する" aria-label="全画面">⛶</button>
@@ -70,9 +71,12 @@
       <button id="toStart" class="btn-sm" title="さいしょへ" aria-label="さいしょへ">⏮</button>
       <button id="prevF" class="btn-sm" title="1コマ もどる" aria-label="1コマもどる">◂|</button>
       <button id="play" class="btn-sm btn-y" title="さいせい" aria-label="さいせい">▶</button>
+      <button id="stop" class="btn-sm" title="止めて、さいせいを はじめた ところへ もどる" aria-label="止める">■</button>
       <button id="nextF" class="btn-sm" title="1コマ すすむ" aria-label="1コマすすむ">|▸</button>
       <button id="toEnd" class="btn-sm" title="おわりへ" aria-label="おわりへ">⏭</button>
       <button class="tnum dot" id="tnum" title="おして 秒と 小節を きりかえ"><span id="tnow">0.0</span>/<span id="tdur">0.0</span></button>
+      <span id="fno" class="fno dot" title="いまの コマ">0f</span>
+      <span id="beatDots" class="bdots" title="拍（小節:拍）" hidden></span>
       <button id="loop" class="btn-sm" title="えらんだ ところを くりかえす" hidden>🔁</button>
       <span class="spacer"></span>
       <button id="cut" class="btn-sm" title="いまの ところで 切る">✂ きる</button>
@@ -111,6 +115,15 @@
           <div id="clipbar"></div>
         </div>
       </div>
+    </div>
+    <div id="tlfoot">
+      <button id="zmOut" class="btn-sm" title="時間じくを ちぢめる" aria-label="ちぢめる">－</button>
+      <input id="tlZoom" type="range" title="時間じくの のびちぢみ（よこに なぞる）" aria-label="ズーム">
+      <button id="zmIn" class="btn-sm" title="時間じくを ひろげる" aria-label="ひろげる">＋</button>
+      <button id="zmFit" class="btn-sm" title="ぜんぶ 見える ように する" aria-label="ぜんたい">⇔</button>
+      <canvas id="miniCv" title="全体図。さわると その ところへ とぶ"></canvas>
+      <span id="status" class="dot"></span>
+      <button id="keysBtn" class="btn-sm" title="キーの 一覧" aria-label="キーの 一覧">⌨</button>
     </div>
   </div>
 
@@ -238,8 +251,8 @@
 <input type="file" id="filePack" hidden>
 <input type="file" id="fileFont" hidden>
 
-<script src="lib/mp4-muxer.js?v=100"></script>
-<script src="lib/jizura-engine.js?v=100"></script>
-<script type="module" src="js/main.js?v=100"></script>
+<script src="lib/mp4-muxer.js?v=101"></script>
+<script src="lib/jizura-engine.js?v=101"></script>
+<script type="module" src="js/main.js?v=101"></script>
 </body>
 </html>

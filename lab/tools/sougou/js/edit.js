@@ -3,10 +3,10 @@ import {
   S, uid, r2, toast, snap as pushUndo, resetHist,
   newClip, newTrack, allClips, findClip, duration,
   freeSlot, laneFor, freeLane, rootTracks
-} from './state.js?v=100';
-import { MEDIA, hookAudio } from './media.js?v=100';
-import { bus } from './bus.js?v=100';
-import { usedUgp } from './ugoku.js?v=100';
+} from './state.js?v=101';
+import { MEDIA, hookAudio } from './media.js?v=101';
+import { bus } from './bus.js?v=101';
+import { usedUgp } from './ugoku.js?v=101';
 
 /** 作品の 大きさを 素材に 合わせる（偶数に そろえ、長い辺は 3840 まで） */
 export function fitToMedia(m, quiet) {

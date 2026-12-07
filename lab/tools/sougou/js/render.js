@@ -1,15 +1,15 @@
 /* ステージ（プレビュー）に えがく。 */
-import { S, clamp, findClip } from './state.js?v=100';
-import { MEDIA, animFrame } from './media.js?v=100';
-import { drawText as paintText, textBox, glyphSpots } from './text.js?v=100';
-import { beatOn, beatAt } from './beat.js?v=100';
-import { drawPat, drawDeco } from './pattern.js?v=100';
-import { drawTrans } from './trans.js?v=100';
-import { camAt } from './camera.js?v=100';
-import { draw as jzDraw } from './jz.js?v=100';
-import { sceneTime, withArgs, repPose } from './scene.js?v=100';
-import { drawUgoku, ugSize } from './ugoku.js?v=100';
-import { paperOver } from './paper.js?v=100';
+import { S, clamp, findClip } from './state.js?v=101';
+import { MEDIA, animFrame } from './media.js?v=101';
+import { drawText as paintText, textBox, glyphSpots } from './text.js?v=101';
+import { beatOn, beatAt } from './beat.js?v=101';
+import { drawPat, drawDeco } from './pattern.js?v=101';
+import { drawTrans } from './trans.js?v=101';
+import { camAt } from './camera.js?v=101';
+import { draw as jzDraw } from './jz.js?v=101';
+import { sceneTime, withArgs, repPose } from './scene.js?v=101';
+import { drawUgoku, ugSize } from './ugoku.js?v=101';
+import { paperOver } from './paper.js?v=101';
 
 /* えがく 先は 2つ。
      out  … 作品の 大きさ そのまま。書き出し・録画・見本の 絵に つかう
@@ -777,6 +777,7 @@ function paintScene(G, t, tracks = S.tracks, depth = 0) {
       G.translate(S.W / 2 + c.x + pose.dx, S.H / 2 + c.y + pose.dy);
       G.rotate((c.rot + pose.rot) * Math.PI / 180);
       G.scale(c.scale * pose.sc, c.scale * pose.sc);
+      xfApply(G, c);
 
       if (c.kind === 'scene') {
         const sc = S.scenes[c.sid];
@@ -881,7 +882,27 @@ export function clipBox(c) {
   } else if (c.kind === 'ugoku') {
     const f = ugSize(c); w = f.w; h = f.h;
   } else if (m) { const f = fitSize(c, m); w = f.w; h = f.h; }
-  return { w: w * c.scale, h: h * c.scale };
+  const X = xform(c);
+  return { w: w * c.scale * Math.abs(X.x), h: h * c.scale * Math.abs(X.y) };
+}
+
+/** 形の おまけ（よこ・たての のび、たて・よこ 回転、おく、ななめ、反転）。
+    たて・よこ 回転と おくは 見た目を まねた もの（ほんとうの 3D では ない） */
+export function xform(c) {
+  const P = 1000, pz = P / Math.max(120, P - (c.z || 0));
+  const rx = (c.rx || 0) * Math.PI / 180, ry = (c.ry || 0) * Math.PI / 180;
+  return {
+    x: (c.sx === undefined ? 1 : c.sx) * Math.cos(ry) * pz * (c.flipH ? -1 : 1),
+    y: (c.sy === undefined ? 1 : c.sy) * Math.cos(rx) * pz * (c.flipV ? -1 : 1),
+    kx: Math.tan(clamp(c.skx || 0, -80, 80) * Math.PI / 180),
+    ky: Math.tan(clamp(c.sky || 0, -80, 80) * Math.PI / 180)
+  };
+}
+function xfApply(G, c) {
+  if (!(c.sx !== undefined || c.sy !== undefined || c.rx || c.ry || c.z || c.skx || c.sky || c.flipH || c.flipV)) return;
+  const X = xform(c);
+  if (X.kx || X.ky) G.transform(1, X.ky, X.kx, 1, 0, 0);
+  G.scale(Math.abs(X.x) < 1e-3 ? 1e-3 * Math.sign(X.x || 1) : X.x, Math.abs(X.y) < 1e-3 ? 1e-3 * Math.sign(X.y || 1) : X.y);
 }
 
 /** 1文字ずつの わくを 画面の ところに なおす（えらぶ・つかむ ため） */
