@@ -7,20 +7,20 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>総合工房</title>
-<link rel="manifest" href="manifest.webmanifest?v=85">
+<link rel="manifest" href="manifest.webmanifest?v=86">
 <link rel="icon" href="icons/icon.svg">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&family=DotGothic16&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=85">
-<link rel="stylesheet" href="css/layout.css?v=85">
-<link rel="stylesheet" href="css/parts.css?v=85">
+<link rel="stylesheet" href="css/tokens.css?v=86">
+<link rel="stylesheet" href="css/layout.css?v=86">
+<link rel="stylesheet" href="css/parts.css?v=86">
 <!-- 共通の 見た目で つかう 字 -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
 <!-- はぁにラボ 共通の 見た目（さいごに 読む） -->
 <link rel="stylesheet" href="../skin/soft.css?v=11">
-<link rel="stylesheet" href="css/soft.css?v=85">
+<link rel="stylesheet" href="css/soft.css?v=86">
 <script type="module" src="../skin/icons.js?v=8"></script>
 <script src="../../tana.js"></script>
 </head>
@@ -97,18 +97,31 @@
   </div>
 
   <div id="tools">
-    <button class="tool" id="tAdd"><i>＋</i>ついか</button>
-    <button class="tool" id="tBin"><i>🗂</i>素材</button>
+    <!-- 総合工房と おなじ 3つの なかま。総合工房の 道具（動き・表情・パペット・骨 …）は
+         えらんだ 絵の ふだに そのまま はたらく（動く絵に して ひらく） -->
+    <div class="toolhead">足す</div>
+    <button class="tool" id="tAdd" title="動画・画像・音を 入れる"><i>🖼</i>絵・動画・音</button>
+    <button class="tool" id="tText" title="動画工房の 文字（1文字ずつ 動く・歌詞）"><i>🅰</i>文字</button>
+    <button class="tool" id="tLyric" title="歌詞を ならべる"><i>🎵</i>うた</button>
+    <button class="tool" id="tEffect" data-sk="dkEffect" data-adds="1" title="光・衝撃・漫符・天気・集中線"><i>✨</i>エフェクト</button>
+    <button class="tool" id="tPaint" data-sk="paint" data-adds="1" title="絵の 上に ペンで 描く"><i>✏</i>手描き</button>
+    <button class="tool" id="tBg" data-sk="bg" data-adds="1" title="背景を 作る"><i>🎨</i>背景</button>
+    <button class="tool" id="tUgoku" title="総合工房の 作品を ふだ 1まいと して 置く"><i>🏃</i>動く絵</button>
+    <div class="toolhead">えらんだ ものを</div>
+    <button class="tool" id="tMove" data-sk="move" title="出る・ゆれる・消える・キャラの しぐさ"><i>🏃</i>動き</button>
+    <button class="tool" id="tFace" data-sk="face" title="まばたき・口パク"><i>😊</i>表情</button>
+    <button class="tool" id="tPivot" data-sk="pivot" title="ピンを 打って 絵を まげる"><i>📍</i>パペット</button>
+    <button class="tool" id="tHone" data-sk="hone" title="骨を 組んで 動かす（ミニSpine）"><i>🦴</i>骨</button>
+    <button class="tool" id="tCam" data-sk="cam" title="ズーム・パン・奥行き・手ブレ（えらんだ 絵の 中）"><i>🎥</i>カメラ</button>
+    <button class="tool" id="tForm" title="大きさ・回転・すける・出す 時間・フェード"><i>⬛</i>調整</button>
     <button class="tool" id="tCut"><i>✂</i>きる</button>
     <button class="tool" id="tPick"><i>☑</i>えらぶ</button>
-    <button class="tool" id="tText"><i>🅰</i>もじ</button>
-    <button class="tool" id="tUgoku"><i>🏃</i>動く絵</button>
-    <button class="tool" id="tLyric"><i>🎵</i>うた</button>
-    <button class="tool" id="tBeat"><i>🥁</i>はやさ</button>
-    <button class="tool" id="tForm"><i>⬛</i>ふだ</button>
-    <button class="tool" id="tMaster"><i>🎛</i>しあげ</button>
-    <button class="tool" id="tTrack"><i>⇳</i>だん</button>
-    <button class="tool" id="tFile"><i>📂</i>さくひん</button>
+    <div class="toolhead">動画 ぜんたい</div>
+    <button class="tool" id="tMaster" title="画面ぜんたいの 色あい・グリッチ・ゆれ"><i>🎞</i>しあげ</button>
+    <button class="tool" id="tBeat" title="曲の はやさ（BPM）・拍"><i>⏱</i>はやさ</button>
+    <button class="tool" id="tBin" title="読みこんだ 素材の 一覧"><i>📦</i>素材</button>
+    <button class="tool" id="tTrack" title="段を ふやす・ならべかえる"><i>⇳</i>だん</button>
+    <button class="tool" id="tFile" title="書き出し・ファイル"><i>📂</i>さくひん</button>
   </div>
 
   <div id="props">
@@ -203,8 +216,8 @@
 <input type="file" id="filePack" hidden>
 <input type="file" id="fileFont" hidden>
 
-<script src="lib/mp4-muxer.js?v=85"></script>
-<script src="lib/jizura-engine.js?v=85"></script>
-<script type="module" src="js/main.js?v=85"></script>
+<script src="lib/mp4-muxer.js?v=86"></script>
+<script src="lib/jizura-engine.js?v=86"></script>
+<script type="module" src="js/main.js?v=86"></script>
 </body>
 </html>

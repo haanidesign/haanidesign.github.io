@@ -10,10 +10,11 @@
 
    えがくのは 総合工房の えがき方を そのまま つかう。
    なおす ときは 総合工房を この 画面の 上に ひらき、もどる ときに 読みとる。 */
-import { S, clamp, toast, snap as pushUndo, newClip, freeLane, freeSlot, findClip } from './state.js?v=85';
-import { bus } from './bus.js?v=85';
-import { createRenderer } from '../../sougou-kobo/js/render/renderer.js?v=472';
-import { S as KS, plain } from '../../sougou-kobo/js/state.js?v=472';
+import { S, clamp, toast, snap as pushUndo, newClip, freeLane, freeSlot, findClip } from './state.js?v=86';
+import { bus } from './bus.js?v=86';
+import { MEDIA } from './media.js?v=86';
+import { createRenderer } from '../../sougou-kobo/js/render/renderer.js?v=473';
+import { S as KS, plain } from '../../sougou-kobo/js/state.js?v=473';
 
 const KDB = 'sougou-kobo';
 
@@ -133,7 +134,7 @@ export function addUgokuBlank(at) { return addUgoku(blankProj(), at, true); }
 
 /* ---------- なおす（総合工房を 上に ひらく） ---------- */
 let open = null;
-export async function editUgoku(c) {
+export async function editUgoku(c, tool) {
   if (!c || c.kind !== 'ugoku' || open) return;
   const id = c.ug.doc || ('ug_' + c.id);
   c.ug.doc = id;
@@ -143,7 +144,7 @@ export async function editUgoku(c) {
   const box = document.createElement('div');
   box.className = 'ugbox';
   const fr = document.createElement('iframe');
-  fr.src = '../sougou-kobo/index.html?embed=' + encodeURIComponent(id);
+  fr.src = '../sougou-kobo/index.html?embed=' + encodeURIComponent(id) + (tool ? '&tool=' + encodeURIComponent(tool) : '');
   fr.allow = 'autoplay; fullscreen';
   box.appendChild(fr);
   document.body.appendChild(box);
@@ -193,3 +194,58 @@ async function pullUgoku() {
   }
 }
 export const ugokuOpen = () => !!open;
+
+/* ---------- 総合工房の 道具を 動画の ふだに つかう ----------
+   左の 列の「動き・表情・パペット・骨・手描き・エフェクト …」を おすと、
+     ・動く絵の ふだ … そのまま その 道具で ひらく
+     ・絵の ふだ     … 見た目は そのまま 動く絵の ふだに かえて（↶ で もどせる）、その 道具で ひらく
+     ・なにも えらんで いない … 「足す」道具なら あたらしい 動く絵を 置いて ひらく */
+const readUrl = f => new Promise((ok, ng) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ng(r.error); r.readAsDataURL(f); });
+let an = 0;
+/** 絵の ふだを 動く絵の ふだに する（見た目は かえない） */
+export async function toUgoku(f) {
+  const c = f.c;
+  const m = c.mid ? MEDIA.get(c.mid) : null;
+  if (!m || m.kind !== 'image' || m.anim || !m.file || !(m.w > 0)) return null;
+  const src = await readUrl(m.file);
+  const aid = 'A' + Date.now().toString(36) + (an++).toString(36);
+  const sw = m.w, sh = m.h;
+  const k = c.fit === 'cover' ? Math.max(S.W / sw, S.H / sh) : Math.min(S.W / sw, S.H / sh);
+  const layer = {
+    id: 'L' + Date.now().toString(36) + (an++).toString(36), kind: 'image', name: (m.name || '絵').replace(/\.[^.]+$/, ''),
+    frames: [aid], visible: true, locked: false, parent: null, clip: false, clipTo: null,
+    x: S.W / 2, y: S.H / 2, rot: 0,
+    scaleX: c.fit === 'fill' ? S.W / sw : k, scaleY: c.fit === 'fill' ? S.H / sh : k, lockAspect: c.fit !== 'fill',
+    opacity: 1, pivot: { x: .5, y: .5 }, tracks: {}, loop: null, pins: [], stiff: 1.4, mesh: null,
+    tint: { color: '#F2A0B8', amount: 0 }, stroke: { color: '#FFFEF7', width: 0 }, blur: 0, mblur: 0,
+    hand: null, span: null, cage: null, flipX: false, flipY: false
+  };
+  const proj = blankProj(layer.name);
+  proj.duration = Math.max(.3, c.dur);
+  proj.assets[aid] = { id: aid, name: layer.name, src, w: sw, h: sh };
+  proj.layers = [layer];
+  c.kind = 'ugoku';
+  c.mid = null;
+  c.fit = 'contain';
+  c.inp = 0;
+  c.ug = { key: putProj(proj), doc: null, loop: true, noBg: true };
+  pads.delete(c.id);
+  pushUndo(); bus.all();
+  return c;
+}
+/** 左の 列の 総合工房の 道具。tool … 総合工房の ボタンの id */
+export async function runTool(tool, { adds = false } = {}) {
+  const f = S.sel ? findClip(S.sel) : null;
+  if (f && f.c.kind === 'ugoku') return editUgoku(f.c, tool);
+  if (f && f.c.kind === 'image') {
+    const c = await toUgoku(f);
+    if (c) return editUgoku(c, tool);
+    toast('この 絵は 動く絵に できません（動く GIF など）', 2600);
+    return;
+  }
+  if (adds || !f) {
+    const c = addUgokuBlank(S.time);
+    return editUgoku(c, tool);
+  }
+  toast('絵の ふだ か 動く絵の ふだを えらんでから おしてね', 2600);
+}

@@ -2,29 +2,29 @@
 import {
   S, $, $$, clamp, r2, tc, toast, duration, allClips, findClip, selected, freeLane,
   bootProject, resetHist, snap as pushUndo, undo, redo, canUndo, canRedo, tidyTracks
-} from './state.js?v=85';
-import { wire, bus } from './bus.js?v=85';
-import { MEDIA, importFiles, hookAll } from './media.js?v=85';
-import { takeHandoff, doneHandoff } from './handoff.js?v=85';
-import { useCanvas, renderStage, renderOut, renderFull, outCanvas, fitView, view, setQuality, clearTrans } from './render.js?v=85';
-import { seek, play, pause, toggle, exportMovie, cancelExport, canExport, refreshVoices } from './play.js?v=85';
-import { exportMp4, hasCodecs, clearAudioCache } from './mp4.js?v=85';
-import { beatOn, beatSec, beatAt } from './beat.js?v=85';
-import * as TL from './ui/timeline.js?v=85';
-import * as P from './ui/panel.js?v=85';
-import { attachTaps, attachStage, attachPinchZoom } from './ui/gesture.js?v=85';
+} from './state.js?v=86';
+import { wire, bus } from './bus.js?v=86';
+import { MEDIA, importFiles, hookAll } from './media.js?v=86';
+import { takeHandoff, doneHandoff } from './handoff.js?v=86';
+import { useCanvas, renderStage, renderOut, renderFull, outCanvas, fitView, view, setQuality, clearTrans } from './render.js?v=86';
+import { seek, play, pause, toggle, exportMovie, cancelExport, canExport, refreshVoices } from './play.js?v=86';
+import { exportMp4, hasCodecs, clearAudioCache } from './mp4.js?v=86';
+import { beatOn, beatSec, beatAt } from './beat.js?v=86';
+import * as TL from './ui/timeline.js?v=86';
+import * as P from './ui/panel.js?v=86';
+import { attachTaps, attachStage, attachPinchZoom } from './ui/gesture.js?v=86';
 import {
   addFromMedia, addText, addColor, delSel, dupSel, openProject, relink
-} from './edit.js?v=85';
-import { addFontFile } from './text.js?v=85';
-import { makePack, openPack, zip } from './pack.js?v=85';
-import { showStart } from './ui/start.js?v=85';
-import { openDemo } from './demo.js?v=85';
-import { autoSaver, loadDoc, getBlob, newId, listDocs } from './store.js?v=85';
-import { trackOf, rootTracks } from './state.js?v=85';
-import { usedUgp, setUgokuSave } from './ugoku.js?v=85';
-import { initSakuhin, markClean, markNew, save as skSave } from './sakuhin.js?v=85';
-import { closeScene, editing } from './scene.js?v=85';
+} from './edit.js?v=86';
+import { addFontFile } from './text.js?v=86';
+import { makePack, openPack, zip } from './pack.js?v=86';
+import { showStart } from './ui/start.js?v=86';
+import { openDemo } from './demo.js?v=86';
+import { autoSaver, loadDoc, getBlob, newId, listDocs } from './store.js?v=86';
+import { trackOf, rootTracks } from './state.js?v=86';
+import { usedUgp, setUgokuSave, runTool } from './ugoku.js?v=86';
+import { initSakuhin, markClean, markNew, save as skSave } from './sakuhin.js?v=86';
+import { closeScene, editing } from './scene.js?v=86';
 
 const cv = $('#stageCv');
 useCanvas(cv);
@@ -292,6 +292,10 @@ $('#modeClose').onclick = () => setTool('select');
 $('#tText').onclick = () => { addText(S.time); P.open('text'); };
 $('#tLyric').onclick = () => P.open('lyric');
 $('#tUgoku').onclick = () => P.open('ugoku');
+/* 総合工房の 道具。えらんだ 絵の ふだに そのまま はたらく */
+$$('#tools [data-sk]').forEach(b => {
+  b.onclick = () => { pause(); runTool(b.dataset.sk, { adds: !!b.dataset.adds }); };
+});
 $('#tBeat').onclick = () => P.open('beat');
 $('#tForm').onclick = () => P.open('form');
 $('#tMaster').onclick = () => P.open('master');
