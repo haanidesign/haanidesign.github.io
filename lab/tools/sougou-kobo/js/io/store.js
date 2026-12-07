@@ -12,7 +12,7 @@
 
 const DB = 'sougou-kobo';
 const STORE = 'doc';      // むかしの ひとつだけの ほぞん（読みこむだけ）
-import { plain } from '../state.js?v=471';
+import { plain } from '../state.js?v=472';
 
 const DOCS = 'docs';      // いまの ほぞん。さくひんごとに 1件
 const KEY = 'last';
@@ -82,7 +82,8 @@ export async function copyDoc(id){
 /** 見出しだけの ならび（新しい順）。中身は 入っていない ＝ 軽い */
 export async function listDocs(){
   const all = await run(DOCS, 'readonly', st => st.getAll());
-  const list = (all || []).map(r => ({
+  /* ug_ … 動画工房の「動く絵」が 中を なおす ために 置いた もの。ここには 出さない */
+  const list = (all || []).filter(r => !String(r.id).startsWith('ug_')).map(r => ({
     id: r.id, at: r.at,
     name: (r.proj && r.proj.name) || r.name || 'むだい',
     thumb: r.thumb || null,

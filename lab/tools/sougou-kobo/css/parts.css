@@ -1451,3 +1451,8 @@ body.has-sk.docked #top #docSize{ display:none; }
 .lbar-h.L::before{ left:-16px; right:-4px; }
 .lbar-h.R::before{ left:-4px; right:-16px; }
 @media (pointer:coarse){ .lbar-h{ width:20px; } .lbar-h::after{ left:8px; } }
+
+/* 動画工房の「動く絵」の 中で ひらいた とき。
+   保存は 動画の 方で する ので「新規／保存…」は かくし、「◀ 動画に もどる」を 出す */
+body.embed #top #home{ display:inline-flex; }
+body.embed #skBar{ display:none; }

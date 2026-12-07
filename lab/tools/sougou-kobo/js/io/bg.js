@@ -4,11 +4,11 @@
    ふつうのレイヤーなので、色を変える・写真に差しかえる・
    ゆっくり動かす・ぼかす が そのままできる。 */
 
-import { S, addAsset } from '../state.js?v=471';
-import { newLayer } from '../engine/layer.js?v=471';
-import { loadImage } from './image.js?v=471';
-import { makePattern, fitShift, PATTERNS } from './pattern.js?v=471';
-import { setPin } from '../engine/anim.js?v=471';
+import { S, addAsset } from '../state.js?v=472';
+import { newLayer } from '../engine/layer.js?v=472';
+import { loadImage } from './image.js?v=472';
+import { makePattern, fitShift, PATTERNS } from './pattern.js?v=472';
+import { setPin } from '../engine/anim.js?v=472';
 
 export const isBg = (l) => !!l && l.kind === 'bg';
 

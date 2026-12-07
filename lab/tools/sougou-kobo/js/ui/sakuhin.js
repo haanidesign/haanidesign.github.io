@@ -10,7 +10,7 @@
 
    サーバーが 無い（公開版）ときは ボタンを 出さない。 */
 
-import { S, changeCount, onBump } from '../state.js?v=471';
+import { S, changeCount, onBump } from '../state.js?v=472';
 
 const API = '/api/kobo';
 let H = null;               // main.js から もらう 呼び出し口
@@ -285,6 +285,8 @@ export async function initSakuhin(hooks){
     const r = await fetch(API + '/ping', { cache: 'no-store' });
     enabled = r.ok && (await r.json()).ok;
   }catch(_){ enabled = false; }
+  /* 動画工房の「動く絵」の 中では 出さない（保存は 動画の 方で する） */
+  if(new URLSearchParams(location.search).has('embed')) enabled = false;
   if(!enabled) return;
 
   const top = document.getElementById('top');

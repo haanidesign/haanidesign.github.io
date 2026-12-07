@@ -1,0 +1,195 @@
+/* ✦ 動く絵 ―― 総合工房の 作品（レイヤー・パペット・ミニSpine・文字…）を
+   動画の ふだ 1まいと して 置く。
+
+   ふだの 中身は c.ug = { key, doc, loop, noBg }。
+     key  … S.ugp[key] に 総合工房の 作品 そのもの（絵も dataURL で 中に 入って いる）。
+            もどす 記録に 大きな 絵を 何度も 入れない ように、作品は わきに おき、
+            なおす たびに 新しい key に する（前の key は そのまま 残す）
+     doc  … 総合工房の 端末の 中の ほぞん先（なおす ときに つかう ばんごう）
+     loop … ふだの ほうが 長い とき、くりかえすか
+
+   えがくのは 総合工房の えがき方を そのまま つかう。
+   なおす ときは 総合工房を この 画面の 上に ひらき、もどる ときに 読みとる。 */
+import { S, clamp, toast, snap as pushUndo, newClip, freeLane, freeSlot, findClip } from './state.js?v=84';
+import { bus } from './bus.js?v=84';
+import { createRenderer } from '../../sougou-kobo/js/render/renderer.js?v=472';
+import { S as KS, plain } from '../../sougou-kobo/js/state.js?v=472';
+
+const KDB = 'sougou-kobo';
+
+export const projOf = c => (c && c.ug && S.ugp && S.ugp[c.ug.key]) || null;
+let kn = 0;
+function putProj(proj) {
+  if (!S.ugp) S.ugp = {};
+  const key = 'p' + Date.now().toString(36) + (kn++).toString(36) + Math.random().toString(36).slice(2, 5);
+  S.ugp[key] = proj;
+  return key;
+}
+/** 保存する ときに 入れる 分だけ（いま 使って いる 作品） */
+export function usedUgp() {
+  const out = {};
+  const walk = tracks => (tracks || []).forEach(t => t.clips.forEach(c => {
+    if (c.kind === 'ugoku' && c.ug && S.ugp && S.ugp[c.ug.key] && !out[c.ug.key]) out[c.ug.key] = plain(S.ugp[c.ug.key]);
+  }));
+  walk(S.edit && S.edit.length ? S.edit[0].tracks : S.tracks);
+  Object.values(S.scenes || {}).forEach(sc => walk(sc.tracks));
+  walk(S.tracks);
+  return out;
+}
+
+/* ---------- 総合工房の 端末の 中の ほぞん（読み書き） ---------- */
+function kopen() {
+  return new Promise((ok, ng) => {
+    const r = indexedDB.open(KDB, 2);
+    r.onupgradeneeded = () => {
+      const db = r.result;
+      if (!db.objectStoreNames.contains('doc')) db.createObjectStore('doc');
+      if (!db.objectStoreNames.contains('docs')) db.createObjectStore('docs', { keyPath: 'id' });
+    };
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => ng(r.error);
+  });
+}
+function krun(mode, fn) {
+  return kopen().then(db => new Promise((ok, ng) => {
+    const tx = db.transaction('docs', mode);
+    const req = fn(tx.objectStore('docs'));
+    tx.oncomplete = () => { db.close(); ok(req ? req.result : undefined); };
+    tx.onerror = () => { db.close(); ng(tx.error); };
+  }));
+}
+export const listKobo = () => krun('readonly', st => st.getAll())
+  .then(a => (a || []).sort((x, y) => (y.at || 0) - (x.at || 0)));
+const loadKobo = id => krun('readonly', st => st.get(id));
+const saveKobo = (id, proj) => krun('readwrite', st => st.put({ id, at: Date.now(), name: proj.name || 'むだい', proj }));
+
+/** 総合工房の まっさらな 作品（動画と おなじ 大きさ） */
+function blankProj(name) {
+  return {
+    ver: 1, name: name || '動く絵', w: S.W, h: S.H, fps: S.fps || 30, duration: 4,
+    bg: '#FFFEF7', beat: { bpm: 0, offset: 0, snap: true }, layers: [], assets: {}
+  };
+}
+
+/* ---------- えがく ---------- */
+const pads = new Map();     // clip id -> { cv, R }
+function padOf(c, w, h) {
+  let p = pads.get(c.id);
+  if (!p) { const cv = document.createElement('canvas'); p = { cv, R: createRenderer(cv) }; pads.set(c.id, p); }
+  if (p.cv.width !== w || p.cv.height !== h) { p.cv.width = w; p.cv.height = h; }
+  return p;
+}
+/** 動く絵の 中の 時間 */
+export function ugTime(c, lt) {
+  const pj = projOf(c);
+  const d = Math.max(.05, (pj && pj.duration) || 1);
+  let t = lt * (c.speed || 1) + (c.inp || 0);
+  if (c.ug.loop !== false) t = ((t % d) + d) % d;
+  else t = clamp(t, 0, d - 1e-3);
+  return t;
+}
+/** G の 原点が ふだの まんなか。総合工房の 絵を おさめて えがく */
+export function drawUgoku(G, c, lt, q) {
+  const pj = projOf(c);
+  if (!pj || !pj.w || !pj.h) return;
+  const { w, h } = ugSize(c);
+  const k = clamp((q || 1) * Math.max(w / pj.w, h / pj.h), .05, 2);
+  const pw = Math.max(1, Math.round(pj.w * k)), ph = Math.max(1, Math.round(pj.h * k));
+  const p = padOf(c, pw, ph);
+  const keep = KS.proj, keepT = KS.time, keepP = KS.playing;
+  try {
+    KS.proj = pj; KS.time = ugTime(c, lt); KS.playing = S.playing;
+    p.R.draw(pj, null, KS.time, { x: 0, y: 0, z: 1 }, { forExport: true, scale: k, noBg: !!c.ug.noBg });
+  } catch (e) { /* 1コマ だけ えがけなくても 止めない */ }
+  finally { KS.proj = keep; KS.time = keepT; KS.playing = keepP; }
+  try { G.drawImage(p.cv, -w / 2, -h / 2, w, h); } catch (e) { }
+}
+/** 画面の 上での 大きさ（おさめ方に したがう） */
+export function ugSize(c) {
+  const pj = projOf(c);
+  const sw = (pj && pj.w) || S.W, sh = (pj && pj.h) || S.H;
+  if (c.fit === 'fill') return { w: S.W, h: S.H };
+  const s = c.fit === 'cover' ? Math.max(S.W / sw, S.H / sh) : Math.min(S.W / sw, S.H / sh);
+  return { w: sw * s, h: sh * s };
+}
+
+/* ---------- 足す ---------- */
+export function addUgoku(proj, at = S.time, noBg = true) {
+  const c = newClip('ugoku', { name: proj.name && proj.name !== 'むだい' ? proj.name : '動く絵', dur: Math.max(.3, proj.duration || 4) });
+  c.ug = { key: putProj(proj), doc: null, loop: true, noBg };
+  const t = freeLane('video', [{ start: at, dur: c.dur }]);
+  c.start = freeSlot(t, at, c.dur);
+  t.clips.push(c);
+  S.sel = c.id; S.selTrack = t.id;
+  pushUndo(); bus.all(); bus.reveal(c.id);
+  return c;
+}
+export async function addUgokuFrom(id, at) {
+  const rec = await loadKobo(id);
+  if (!rec || !rec.proj) { toast('ひらけませんでした'); return null; }
+  return addUgoku(JSON.parse(JSON.stringify(rec.proj)), at, false);
+}
+export function addUgokuBlank(at) { return addUgoku(blankProj(), at, true); }
+
+/* ---------- なおす（総合工房を 上に ひらく） ---------- */
+let open = null;
+export async function editUgoku(c) {
+  if (!c || c.kind !== 'ugoku' || open) return;
+  const id = c.ug.doc || ('ug_' + c.id);
+  c.ug.doc = id;
+  const pj = projOf(c);
+  if (!pj) { toast('中身が 見つからない'); return; }
+  await saveKobo(id, plain(pj));
+  const box = document.createElement('div');
+  box.className = 'ugbox';
+  const fr = document.createElement('iframe');
+  fr.src = '../sougou-kobo/index.html?embed=' + encodeURIComponent(id);
+  fr.allow = 'autoplay; fullscreen';
+  box.appendChild(fr);
+  document.body.appendChild(box);
+  const was = S.playing;
+  if (was) bus.stop();
+  const cid = c.id;
+  open = { box, fr, cid };
+  const onMsg = async e => {
+    if (e.origin !== location.origin || !e.data) return;
+    if (e.data.ugoku === 'save') { await pullUgoku(); if (saveHook) saveHook(!!e.data.as); return; }
+    if (e.data.ugoku !== 'done') return;
+    window.removeEventListener('message', onMsg);
+    await closeUgoku();
+  };
+  window.addEventListener('message', onMsg);
+}
+let saveHook = null;
+/** 中を なおして いる ときの Ctrl+S（動画の 方の 保存）。main から つなぐ */
+export function setUgokuSave(fn) { saveHook = fn; }
+async function closeUgoku() {
+  if (!open) return;
+  const { box } = open;
+  await pullUgoku();
+  box.remove();
+  open = null;
+  bus.all();
+}
+/** 中の 総合工房の いまの すがたを ふだに 読みとる（ちがう ときだけ、もどす 記録に 入れる） */
+async function pullUgoku() {
+  if (!open) return;
+  const { fr, cid } = open;
+  try { const w = fr.contentWindow; if (w && w.__embedFlush) await w.__embedFlush(); } catch (e) { }
+  const f = findClip(cid);
+  if (f) {
+    const rec = await loadKobo(f.c.ug.doc).catch(() => null);
+    if (rec && rec.proj) {
+      const before = JSON.stringify(plain(projOf(f.c)));
+      const now = JSON.stringify(rec.proj);
+      if (before !== now) {
+        f.c.ug.key = putProj(JSON.parse(now));
+        f.c.name = rec.proj.name && rec.proj.name !== 'むだい' ? rec.proj.name : f.c.name;
+        pads.delete(cid);
+        pushUndo();
+        toast('動く絵を なおしました');
+      }
+    }
+  }
+}
+export const ugokuOpen = () => !!open;
