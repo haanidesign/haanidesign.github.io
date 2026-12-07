@@ -212,10 +212,6 @@
   #top button, #top .name, #top .size{ min-height:40px !important; min-width:40px; }
   #clipbar .cb{ min-height:36px; min-width:44px; }
   #heads .rhead button{ min-height:36px; }
-  .skmodal .btn-sm{ min-height:40px; font-size:.85rem; }
-  .skx{ min-width:40px; min-height:40px; }
-  .val.dot{ min-height:36px; }
-  .colstar, .colfav{ min-width:36px; min-height:36px; }
 }
 
 /* すいつき線（前の 総合工房と おなじ。ピンクの 線と「はし・いま・拍」） */
@@ -276,16 +272,13 @@
 #miniCv{ flex:1 1 160px; min-width:80px; height:28px; border-radius:8px; touch-action:none; cursor:pointer; display:block; }
 #status{ flex:0 1 auto; max-width:38%; font-size:.78rem; color:#4A4638; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #list.folded #tlfoot{ display:none; }
-@media (pointer:coarse){ #tlfoot button{ min-height:36px; } }
 @media (max-width:700px){ #status{ display:none; } #tlZoom{ width:80px; } }
 
 /* 行の ↺ */
 .row > .rz{ flex:0 0 32px; min-width:32px; min-height:30px; padding:0; font-size:.9rem; }
-@media (pointer:coarse){ .row > .rz{ flex-basis:36px; min-width:36px; min-height:36px; } }
 
 /* スポイト */
 .coldrop{ min-width:34px; padding:0 .3rem; }
-@media (pointer:coarse){ .coldrop{ min-width:36px; min-height:36px; } }
 body.dropping #stageCv{ cursor:crosshair; outline:3px dashed #E8508A; outline-offset:-3px; }
 
 /* 素材の 波形 */
