@@ -1,17 +1,17 @@
 /* タイムライン。レイヤーが上から並び、右にキーフレームが置かれる。
    時間軸は全体（0〜長さ）を横幅にぴったり収める。指1本でどこでも触れる。 */
 
-import { isTalk, talkStart, talkEnd, talkOut } from '../engine/talk.js?v=469';
-import { S, onChange, edit, beginEdit, commitEdit, frameAsset } from '../state.js?v=469';
+import { isTalk, talkStart, talkEnd, talkOut } from '../engine/talk.js?v=470';
+import { S, onChange, edit, beginEdit, commitEdit, frameAsset } from '../state.js?v=470';
 import { isFolder, treeRows, membersOf, removeLayers, willRemove, isDescendant,
-         nearestFolder, setParent, duplicateLayers } from '../engine/layer.js?v=469';
+         nearestFolder, setParent, duplicateLayers } from '../engine/layer.js?v=470';
 import { CHANNELS, STEP_CHANNELS, ALL_CHANNELS, pinTimes, hasPins, setPin, removePin, movePin, movePinRipple,
          scaleRange,
          setCurveAt, isHoldAt, easeAt, easeShapeAt, channelValue, framePinTimes, valuesAt,
-         pinChX, pinChY, channelsOf, fmtTime } from '../engine/anim.js?v=469';
-import { isPano, PANO_CHANNELS } from '../engine/pano.js?v=469';
-import { isCam, is3D, camOf, CAM_CHANNELS } from '../engine/camera.js?v=469';
-import { A as AUD, hasAudio, speechSpans } from '../io/audio.js?v=469';
+         pinChX, pinChY, channelsOf, fmtTime } from '../engine/anim.js?v=470';
+import { isPano, PANO_CHANNELS } from '../engine/pano.js?v=470';
+import { isCam, is3D, camOf, CAM_CHANNELS } from '../engine/camera.js?v=470';
+import { A as AUD, hasAudio, speechSpans } from '../io/audio.js?v=470';
 
 const HIT = 14;   // キーフレームをつかめる範囲（px）
 
@@ -945,7 +945,10 @@ export function createTimeline(root, opts = {}){
     // レイヤーが多くてスクロールするときも、いちばん下の行まで届かせる
     ph.style.height = Math.max(rows.scrollHeight, rows.clientHeight) + 'px';
     // レイヤー名の欄の幅は中身で変わるので、実際のトラック位置から出す
-    ph.style.left = (track.offsetLeft + t2x(S.time)) + 'px';
+    /* 見て いる はんいの 外に 出た ときは かくす（名前の 欄の 上に 線が 出ない よう） */
+    const px = t2x(S.time);
+    if(px < -1 || px > trackWidth() + 1){ ph.style.display = 'none'; return; }
+    ph.style.left = (track.offsetLeft + px) + 'px';
   }
 
   /* 波形を 引っぱって 音を 置く 場所を ずらす（参考: 音声を 好きな 所に 置ける）。
@@ -1818,6 +1821,7 @@ export function createTimeline(root, opts = {}){
         if(!pan){
           if(Math.hypot(dx, dy) < 8) return;
           pan = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+          S._tlHold = false;              // 動かす ときは 行も いっしょに 作りなおす（再生バーだけ ずれない）
         }
         if(pan === 'x'){ if(setScroll(sx0 - dx)) onChange(); }
         else if(pan === 'y') rows.scrollTop = sy0 - dy;
@@ -2225,8 +2229,15 @@ export function createTimeline(root, opts = {}){
       toast('ループを やめました');
     } else if(S.selPins.layer === l.id && S.selPins.times.length === 2){
       const [from, to] = S.selPins.times;
-      edit(mode === 'pingpong' ? '往復ループ' : 'ループ', () => { l.loop = { from, to, mode }; });
-      toast(mode === 'pingpong' ? '行ってもどってを ループます' : 'ここを ループます');
+      /* 出す 時間（ふだ）が ループの おわりで 切れて いると、ループしても 画面に 出ない。
+         そのときは ふだを 動画の さいごまで のばす */
+      const cut = l.span && l.span.to != null && l.span.to <= to + 0.1;
+      edit(mode === 'pingpong' ? '往復ループ' : 'ループ', () => {
+        l.loop = { from, to, mode };
+        if(cut) l.span = (l.span.from || 0) > 1e-6 ? { from: l.span.from, to: null } : null;
+      });
+      toast((mode === 'pingpong' ? '行ってもどってを ループます' : 'ここを ループます')
+        + (cut ? '（動画の さいごまで 出します）' : ''));
     } else if(l.loop){
       edit('ループを かえる', () => { l.loop.mode = mode; });
     } else {

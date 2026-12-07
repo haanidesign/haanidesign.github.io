@@ -3,12 +3,12 @@
    ・規則的に ならべる（一列・格子・円）… クレジットや リリックの 配置に
    ・出る 時こくを 順に ずらす（拍ごと）… 1つずつ ぽん ぽん と 出す
    ・長さを そろえる（AE の MatchLayerDuration の かわり） */
-import { S, edit, onChange } from '../state.js?v=469';
-import { computeAll, isDescendant, keepChildren } from '../engine/layer.js?v=469';
-import { shiftTrack } from '../engine/anim.js?v=469';
-import { M } from '../engine/math.js?v=469';
-import { quadOfLayer, boxOf } from './stagehelp.js?v=469';
-import { slider, button, btnRow, heading } from './sheet.js?v=469';
+import { S, edit, onChange } from '../state.js?v=470';
+import { computeAll, isDescendant, keepChildren } from '../engine/layer.js?v=470';
+import { shiftTrack } from '../engine/anim.js?v=470';
+import { M } from '../engine/math.js?v=470';
+import { quadOfLayer, boxOf } from './stagehelp.js?v=470';
+import { slider, button, btnRow, heading } from './sheet.js?v=470';
 
 /** ☑ の うち、ほかの ☑ の 子は のぞく（親と いっしょに 動く ので） */
 function pickedLayers(){
