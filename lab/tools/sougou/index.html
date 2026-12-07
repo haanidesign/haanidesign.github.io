@@ -7,20 +7,22 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>総合工房</title>
-<link rel="manifest" href="manifest.webmanifest?v=91">
+<link rel="manifest" href="manifest.webmanifest?v=92">
 <link rel="icon" href="icons/icon.svg">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&family=DotGothic16&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/tokens.css?v=91">
-<link rel="stylesheet" href="css/layout.css?v=91">
-<link rel="stylesheet" href="css/parts.css?v=91">
+<link rel="stylesheet" href="css/tokens.css?v=92">
+<link rel="stylesheet" href="css/layout.css?v=92">
+<link rel="stylesheet" href="css/parts.css?v=92">
 <!-- 共通の 見た目で つかう 字 -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
 <!-- はぁにラボ 共通の 見た目（さいごに 読む） -->
 <link rel="stylesheet" href="../skin/soft.css?v=11">
-<link rel="stylesheet" href="css/soft.css?v=91">
+<link rel="stylesheet" href="css/soft.css?v=92">
+<!-- 前の 総合工房と おなじ 画面の 感じ（いちばん さいごに 読む） -->
+<link rel="stylesheet" href="css/kobo.css?v=92">
 <script type="module" src="../skin/icons.js?v=8"></script>
 <script src="../../tana.js"></script>
 </head>
@@ -35,12 +37,14 @@
     <button class="size dot" id="docSize" title="動画の 大きさ・コマ数・ながさ">—</button>
     <button class="size dot" id="qBtn" title="作業中の 画質。おすと かるく なります（書き出しは いつも きれい）">画質</button>
     <span class="spacer"></span>
+    <button id="full" class="btn-sm" title="全画面に する" aria-label="全画面">⛶</button>
+    <button id="mute" class="btn-sm" title="作業中の 音を 切る（書き出しには ちゃんと 入ります）" aria-label="音を 切る">🔊</button>
     <button id="undo" class="btn-sm" title="もどす（2本指で たたいても もどせます）" aria-label="もどす" disabled>↶</button>
     <button id="redo" class="btn-sm" title="やりなおし（3本指で たたく）" aria-label="やりなおし" disabled>↷</button>
     <button id="spineBtn" class="btn-sm" title="ミニSpine に 切りかえる（骨で 動かす）。作った 動きは そのまま ふだに なります" aria-label="ミニSpine">🦴</button>
     <button id="help" class="btn-sm" title="つかいかた" aria-label="つかいかた">？</button>
-    <button id="fit" class="btn-sm" title="タイムラインを 画面に あわせる" aria-label="画面にあわせる">⤢</button>
-    <button id="full" class="btn-sm" title="全画面に する" aria-label="全画面">⛶</button>
+    <button id="fit" class="btn-sm" title="画面に あわせる" aria-label="画面にあわせる">⤢</button>
+    <button id="setting" class="btn-sm" title="作品の 設定（大きさ・コマ数・長さ）" aria-label="設定">⚙</button>
     <button id="export" class="btn-sm btn-g" title="動画に して 書き出す">▶ 書き出す</button>
   </div>
 
@@ -60,6 +64,7 @@
   </div>
 
   <div id="list">
+    <div id="listGrip" title="上下に なぞって 高さを 変える"></div>
     <div id="playbar">
       <button id="toStart" class="btn-sm" title="さいしょへ" aria-label="さいしょへ">⏮</button>
       <button id="prevF" class="btn-sm" title="1コマ もどる" aria-label="1コマもどる">◂|</button>
@@ -67,13 +72,23 @@
       <button id="nextF" class="btn-sm" title="1コマ すすむ" aria-label="1コマすすむ">|▸</button>
       <button id="toEnd" class="btn-sm" title="おわりへ" aria-label="おわりへ">⏭</button>
       <button class="tnum dot" id="tnum" title="おして 秒と 小節を きりかえ"><span id="tnow">0.0</span>/<span id="tdur">0.0</span></button>
-      <button id="loop" class="btn-sm" title="えらんだ ところを くりかえす">🔁</button>
+      <button id="loop" class="btn-sm" title="えらんだ ところを くりかえす" hidden>🔁</button>
       <span class="spacer"></span>
-      <button id="cut" class="btn-sm btn-y" title="いまの ところで 切る">✂ きる</button>
-      <button id="dup" class="btn-sm" title="ふだを ふやす">⧉</button>
-      <button id="del" class="btn-sm btn-p" title="ふだを けす">🗑</button>
+      <button id="cut" class="btn-sm" title="いまの ところで 切る">✂ きる</button>
+      <button id="dan" class="btn-sm" title="段を ふやす・ならべかえる">☰ ならび</button>
       <button id="snap" class="btn-sm on" title="ふだの はしに くっつく">🧲</button>
       <button id="fold" class="btn-sm" title="タイムラインを たたむ" aria-label="たたむ">▾</button>
+    </div>
+
+    <div id="pinbar">
+      <button id="opPick" class="btn-sm" title="なぞって いくつも えらぶ">☑ えらぶ</button>
+      <button id="opGroup" class="btn-sm" title="えらんだ ふだを シーン 1まいに まとめる">📁 まとめる</button>
+      <button id="opForm" class="btn-sm" title="大きさ・回転・すける・出す 時間・フェード">⬛ 調整</button>
+      <button id="dup" class="btn-sm" title="ふだを ふやす">⧉ ふやす</button>
+      <button id="opLoop" class="btn-sm" title="えらんだ ところを くりかえして 見る">🔁 くりかえし</button>
+      <button id="opMove" class="btn-sm" title="出る・ゆれる・消える（総合工房の 動き）">🏃 動き</button>
+      <button id="opBin" class="btn-sm" title="読みこんだ 素材の 一覧">📦 素材</button>
+      <button id="del" class="btn-sm" title="ふだを けす">🗑 削除</button>
     </div>
 
     <div id="tlbody">
@@ -221,8 +236,8 @@
 <input type="file" id="filePack" hidden>
 <input type="file" id="fileFont" hidden>
 
-<script src="lib/mp4-muxer.js?v=91"></script>
-<script src="lib/jizura-engine.js?v=91"></script>
-<script type="module" src="js/main.js?v=91"></script>
+<script src="lib/mp4-muxer.js?v=92"></script>
+<script src="lib/jizura-engine.js?v=92"></script>
+<script type="module" src="js/main.js?v=92"></script>
 </body>
 </html>

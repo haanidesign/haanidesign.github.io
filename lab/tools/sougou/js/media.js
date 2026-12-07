@@ -1,7 +1,7 @@
 /* 素材（動画・画像・音）の とりこみと 音の つなぎ。 */
-import { S, uid, r2, toast, clamp, allClips } from './state.js?v=91';
-import { bus } from './bus.js?v=91';
-import { analyse } from './beat.js?v=91';
+import { S, uid, r2, toast, clamp, allClips } from './state.js?v=92';
+import { bus } from './bus.js?v=92';
+import { analyse } from './beat.js?v=92';
 
 export const MEDIA = new Map();
 
@@ -43,6 +43,15 @@ export function audioCtx() {
   if (AC.state === 'suspended') AC.resume();
   return AC;
 }
+/* 🔊 作業中の 音の 出口。ここを 0 に すると 聞こえない が、書き出しの 録音（recDest）には 入る */
+let SPK = null, muted = false;
+export function speaker() {
+  const ac = audioCtx();
+  if (!SPK || SPK.context !== ac) { SPK = ac.createGain(); SPK.gain.value = muted ? 0 : 1; SPK.connect(ac.destination); }
+  return SPK;
+}
+export function setMute(on) { muted = !!on; if (SPK) SPK.gain.value = muted ? 0 : 1; }
+export const isMuted = () => muted;
 export const recStream = () => recDest ? recDest.stream : null;
 /** 書き出しの ときに まとめて 取る ための つなぎ口 */
 export const recNode = () => recDest;
@@ -52,7 +61,7 @@ export function hookAudio(m) {
   try {
     const ac = audioCtx();
     const node = ac.createMediaElementSource(m.el);
-    node.connect(ac.destination);
+    node.connect(speaker());
     node.connect(recDest);
     srcNodes.set(m.id, node);
   } catch (e) { /* つなげない ブラウザでは 素の音の まま */ }

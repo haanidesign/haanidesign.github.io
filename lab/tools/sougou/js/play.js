@@ -1,9 +1,9 @@
 /* さいせいと 書き出し。 */
-import { S, clamp, r2, toast, duration, $ } from './state.js?v=91';
-import { MEDIA, audioCtx, recStream, recNode, hookAudio, hookAll } from './media.js?v=91';
-import { allClips, findClip, trackOf } from './state.js?v=91';
-import { activeClips, flatClips, fadeAlpha, renderStage, canvas, setQuality, quality } from './render.js?v=91';
-import { bus } from './bus.js?v=91';
+import { S, clamp, r2, toast, duration, $ } from './state.js?v=92';
+import { MEDIA, audioCtx, recStream, recNode, hookAudio, hookAll, speaker } from './media.js?v=92';
+import { allClips, findClip, trackOf } from './state.js?v=92';
+import { activeClips, flatClips, fadeAlpha, renderStage, canvas, setQuality, quality } from './render.js?v=92';
+import { bus } from './bus.js?v=92';
 
 let raf = 0, t0 = 0, base = 0;
 
@@ -55,7 +55,7 @@ export function startVoices(from) {
     mg.gain.value = silent(tr) ? 0 : v;
     src.connect(g);
     g.connect(mg);
-    mg.connect(ac.destination);
+    mg.connect(speaker());
     const rd = recNode();                      // 通しで 録る ときにも 入る ように
     if (rd) { try { mg.connect(rd); } catch (e) { } }
     try { src.start(when, offset, len); } catch (e) { continue; }

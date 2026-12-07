@@ -2,30 +2,33 @@
 import {
   S, $, $$, clamp, r2, tc, toast, duration, allClips, findClip, selected, freeLane,
   bootProject, resetHist, snap as pushUndo, undo, redo, canUndo, canRedo, tidyTracks
-} from './state.js?v=91';
-import { wire, bus } from './bus.js?v=91';
-import { MEDIA, importFiles, hookAll } from './media.js?v=91';
-import { takeHandoff, doneHandoff } from './handoff.js?v=91';
-import { useCanvas, renderStage, renderOut, renderFull, outCanvas, fitView, view, setQuality, clearTrans } from './render.js?v=91';
-import { seek, play, pause, toggle, exportMovie, cancelExport, canExport, refreshVoices } from './play.js?v=91';
-import { exportMp4, hasCodecs, clearAudioCache } from './mp4.js?v=91';
-import { beatOn, beatSec, beatAt } from './beat.js?v=91';
-import * as TL from './ui/timeline.js?v=91';
-import * as P from './ui/panel.js?v=91';
-import { attachTaps, attachStage, attachPinchZoom } from './ui/gesture.js?v=91';
+} from './state.js?v=92';
+import { wire, bus } from './bus.js?v=92';
+import { MEDIA, importFiles, hookAll } from './media.js?v=92';
+import { takeHandoff, doneHandoff } from './handoff.js?v=92';
+import { useCanvas, renderStage, renderOut, renderFull, outCanvas, fitView, view, setQuality, clearTrans } from './render.js?v=92';
+import { seek, play, pause, toggle, exportMovie, cancelExport, canExport, refreshVoices } from './play.js?v=92';
+import { exportMp4, hasCodecs, clearAudioCache } from './mp4.js?v=92';
+import { beatOn, beatSec, beatAt } from './beat.js?v=92';
+import * as TL from './ui/timeline.js?v=92';
+import * as P from './ui/panel.js?v=92';
+import { attachTaps, attachStage, attachPinchZoom } from './ui/gesture.js?v=92';
 import {
   addFromMedia, addText, addColor, delSel, dupSel, openProject, relink
-} from './edit.js?v=91';
-import { addFontFile } from './text.js?v=91';
-import { makePack, openPack, zip } from './pack.js?v=91';
-import { showStart } from './ui/start.js?v=91';
-import { openDemo } from './demo.js?v=91';
-import { autoSaver, loadDoc, getBlob, newId, listDocs } from './store.js?v=91';
-import { trackOf, rootTracks } from './state.js?v=91';
-import { usedUgp, setUgokuSave, runTool, ugokuReady } from './ugoku.js?v=91';
-import { initSakuhin, markClean, markNew, save as skSave } from './sakuhin.js?v=91';
-import { setKoeHooks } from './ui/koe.js?v=91';
-import { closeScene, editing } from './scene.js?v=91';
+} from './edit.js?v=92';
+import { addFontFile } from './text.js?v=92';
+import { makePack, openPack, zip } from './pack.js?v=92';
+import { showStart } from './ui/start.js?v=92';
+import { openDemo } from './demo.js?v=92';
+import { autoSaver, loadDoc, getBlob, newId, listDocs } from './store.js?v=92';
+import { trackOf, rootTracks } from './state.js?v=92';
+import { usedUgp, setUgokuSave, runTool, ugokuReady } from './ugoku.js?v=92';
+import { initSakuhin, markClean, markNew, save as skSave } from './sakuhin.js?v=92';
+import { setKoeHooks } from './ui/koe.js?v=92';
+import { initToolGroups, initListGrip } from './ui/kobo.js?v=92';
+import { setMute, isMuted } from './media.js?v=92';
+import { groupScene } from './scene.js?v=92';
+import { closeScene, editing } from './scene.js?v=92';
 
 const cv = $('#stageCv');
 useCanvas(cv);
@@ -294,6 +297,22 @@ $('#tText').onclick = () => { addText(S.time); P.open('text'); };
 $('#tLyric').onclick = () => P.open('lyric');
 $('#tUgoku').onclick = () => P.open('ugoku');
 $('#tKoe').onclick = () => P.open('koe');
+/* 前の 総合工房と おなじ 画面の 部品 */
+$('#setting').onclick = () => P.open('setting');
+$('#mute').onclick = e => {
+  setMute(!isMuted());
+  e.currentTarget.classList.toggle('on', isMuted());
+  toast(isMuted() ? '作業中の 音を 切りました（書き出しには 入ります）' : '音を 出します');
+};
+$('#dan').onclick = () => P.open('track');
+$('#opPick').onclick = () => $('#tPick').click();
+$('#opGroup').onclick = () => groupScene();
+$('#opForm').onclick = () => P.open('form');
+$('#opLoop').onclick = () => { $('#loop').click(); $('#opLoop').classList.toggle('on', !!S.loop.on); };
+$('#opMove').onclick = () => $('#tMove').click();
+$('#opBin').onclick = () => P.open('bin');
+initToolGroups();
+initListGrip(() => { fitStage(); TL.drawAll(); });
 /* 🦴 ミニSpine … 前の 総合工房と おなじく 上の バーに */
 $('#spineBtn').onclick = () => { pause(); runTool('spineBtn', { fresh: true }); };
 $('#tMotte').onclick = () => P.open('motte');
