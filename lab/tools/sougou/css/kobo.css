@@ -212,6 +212,10 @@
   #top button, #top .name, #top .size{ min-height:40px !important; min-width:40px; }
   #clipbar .cb{ min-height:36px; min-width:44px; }
   #heads .rhead button{ min-height:36px; }
+  .skmodal .btn-sm{ min-height:40px; font-size:.85rem; }
+  .skx{ min-width:40px; min-height:40px; }
+  .val.dot{ min-height:36px; }
+  .colstar, .colfav{ min-width:36px; min-height:36px; }
 }
 
 /* すいつき線（前の 総合工房と おなじ。ピンクの 線と「はし・いま・拍」） */
@@ -240,3 +244,16 @@
   background:var(--fill); border:1px solid var(--line); border-radius:12px; font:inherit; font-size:.85rem; color:var(--ink); text-align:left; }
 .nrb-b b{ font-size:1.1rem; width:1.3rem; text-align:center; }
 .nrb-b:hover{ background:var(--main-soft); }
+/* せまい 画面（たて向き など）: 上の バーを 2段に おりかえす。書き出しが 画面の 外に 出ないように */
+@media (max-width:1060px){
+  #top{ flex-wrap:wrap; row-gap:.35rem; }
+  #top .spacer{ display:none; }
+  #top #full{ margin-left:auto; }
+}
+/* スマホ幅: 1段で 横に すべらせる。書き出しは いつも 右はしに 見える */
+@media (max-width:600px){
+  #top{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+  #top::-webkit-scrollbar{ display:none; }
+  #top #full{ margin-left:0; }
+  #top #export{ position:sticky; right:0; }
+}

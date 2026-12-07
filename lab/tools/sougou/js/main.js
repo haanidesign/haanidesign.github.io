@@ -2,33 +2,33 @@
 import {
   S, $, $$, clamp, r2, tc, toast, duration, allClips, findClip, selected, freeLane,
   bootProject, resetHist, snap as pushUndo, undo, redo, canUndo, canRedo, tidyTracks
-} from './state.js?v=99';
-import { wire, bus } from './bus.js?v=99';
-import { MEDIA, importFiles, hookAll } from './media.js?v=99';
-import { takeHandoff, doneHandoff } from './handoff.js?v=99';
-import { useCanvas, renderStage, renderOut, renderFull, outCanvas, fitView, view, setQuality, clearTrans, GUIDES } from './render.js?v=99';
-import { seek, play, pause, toggle, exportMovie, cancelExport, canExport, refreshVoices } from './play.js?v=99';
-import { exportMp4, hasCodecs, clearAudioCache } from './mp4.js?v=99';
-import { beatOn, beatSec, beatAt } from './beat.js?v=99';
-import * as TL from './ui/timeline.js?v=99';
-import * as P from './ui/panel.js?v=99';
-import { attachTaps, attachStage, attachPinchZoom } from './ui/gesture.js?v=99';
+} from './state.js?v=100';
+import { wire, bus } from './bus.js?v=100';
+import { MEDIA, importFiles, hookAll } from './media.js?v=100';
+import { takeHandoff, doneHandoff } from './handoff.js?v=100';
+import { useCanvas, renderStage, renderOut, renderFull, outCanvas, fitView, view, setQuality, clearTrans, GUIDES } from './render.js?v=100';
+import { seek, play, pause, toggle, exportMovie, cancelExport, canExport, refreshVoices } from './play.js?v=100';
+import { exportMp4, hasCodecs, clearAudioCache } from './mp4.js?v=100';
+import { beatOn, beatSec, beatAt } from './beat.js?v=100';
+import * as TL from './ui/timeline.js?v=100';
+import * as P from './ui/panel.js?v=100';
+import { attachTaps, attachStage, attachPinchZoom } from './ui/gesture.js?v=100';
 import {
   addFromMedia, addText, addColor, delSel, dupSel, openProject, relink
-} from './edit.js?v=99';
-import { addFontFile } from './text.js?v=99';
-import { makePack, openPack, zip } from './pack.js?v=99';
-import { showStart } from './ui/start.js?v=99';
-import { openDemo } from './demo.js?v=99';
-import { autoSaver, loadDoc, getBlob, newId, listDocs } from './store.js?v=99';
-import { trackOf, rootTracks } from './state.js?v=99';
-import { usedUgp, setUgokuSave, runTool, ugokuReady } from './ugoku.js?v=99';
-import { initSakuhin, markClean, markNew, save as skSave } from './sakuhin.js?v=99';
-import { setKoeHooks } from './ui/koe.js?v=99';
-import { initToolGroups, initListGrip } from './ui/kobo.js?v=99';
-import { setMute, isMuted } from './media.js?v=99';
-import { groupScene } from './scene.js?v=99';
-import { closeScene, editing } from './scene.js?v=99';
+} from './edit.js?v=100';
+import { addFontFile } from './text.js?v=100';
+import { makePack, openPack, zip } from './pack.js?v=100';
+import { showStart } from './ui/start.js?v=100';
+import { openDemo } from './demo.js?v=100';
+import { autoSaver, loadDoc, getBlob, newId, listDocs } from './store.js?v=100';
+import { trackOf, rootTracks } from './state.js?v=100';
+import { usedUgp, setUgokuSave, runTool, ugokuReady } from './ugoku.js?v=100';
+import { initSakuhin, markClean, markNew, save as skSave } from './sakuhin.js?v=100';
+import { setKoeHooks } from './ui/koe.js?v=100';
+import { initToolGroups, initListGrip } from './ui/kobo.js?v=100';
+import { setMute, isMuted } from './media.js?v=100';
+import { groupScene } from './scene.js?v=100';
+import { closeScene, editing } from './scene.js?v=100';
 
 const cv = $('#stageCv');
 useCanvas(cv);
