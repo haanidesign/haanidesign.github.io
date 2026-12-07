@@ -10,7 +10,7 @@
 
    サーバーが 無い（公開版）ときは ボタンを 出さない。 */
 
-import { S, changeCount, onBump } from '../state.js?v=468';
+import { S, changeCount, onBump } from '../state.js?v=469';
 
 const API = '/api/kobo';
 let H = null;               // main.js から もらう 呼び出し口

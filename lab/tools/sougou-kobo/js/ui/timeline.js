@@ -1,17 +1,17 @@
 /* タイムライン。レイヤーが上から並び、右にキーフレームが置かれる。
    時間軸は全体（0〜長さ）を横幅にぴったり収める。指1本でどこでも触れる。 */
 
-import { isTalk, talkStart, talkEnd, talkOut } from '../engine/talk.js?v=468';
-import { S, onChange, edit, beginEdit, commitEdit, frameAsset } from '../state.js?v=468';
+import { isTalk, talkStart, talkEnd, talkOut } from '../engine/talk.js?v=469';
+import { S, onChange, edit, beginEdit, commitEdit, frameAsset } from '../state.js?v=469';
 import { isFolder, treeRows, membersOf, removeLayers, willRemove, isDescendant,
-         nearestFolder, setParent, duplicateLayers } from '../engine/layer.js?v=468';
+         nearestFolder, setParent, duplicateLayers } from '../engine/layer.js?v=469';
 import { CHANNELS, STEP_CHANNELS, ALL_CHANNELS, pinTimes, hasPins, setPin, removePin, movePin, movePinRipple,
          scaleRange,
          setCurveAt, isHoldAt, easeAt, easeShapeAt, channelValue, framePinTimes, valuesAt,
-         pinChX, pinChY, channelsOf, fmtTime } from '../engine/anim.js?v=468';
-import { isPano, PANO_CHANNELS } from '../engine/pano.js?v=468';
-import { isCam, is3D, camOf, CAM_CHANNELS } from '../engine/camera.js?v=468';
-import { A as AUD, hasAudio, speechSpans } from '../io/audio.js?v=468';
+         pinChX, pinChY, channelsOf, fmtTime } from '../engine/anim.js?v=469';
+import { isPano, PANO_CHANNELS } from '../engine/pano.js?v=469';
+import { isCam, is3D, camOf, CAM_CHANNELS } from '../engine/camera.js?v=469';
+import { A as AUD, hasAudio, speechSpans } from '../io/audio.js?v=469';
 
 const HIT = 14;   // キーフレームをつかめる範囲（px）
 
@@ -305,6 +305,7 @@ export function createTimeline(root, opts = {}){
     const tr = treeRows(S.proj);
     const au = tr.filter(r => r.layer.kind === 'audio'), rest = tr.filter(r => r.layer.kind !== 'audio');
     [...au, ...rest].forEach(r => rows.appendChild(buildRow(r.layer, r.depth)));
+    rows.appendChild(buildFill());
     rows.appendChild(buildPlayhead());
     buildClipBar();
 
@@ -1783,13 +1784,58 @@ export function createTimeline(root, opts = {}){
     const xa = tl + Math.max(0, t2x(a)), xz = tl + Math.min(tw, t2x(z));
     const top = row.offsetTop;
     const mid = top + (row.offsetHeight - bh) / 2;
-    if(tl + tw - xz >= bw + 10){ bar.style.left = (xz + 6) + 'px'; bar.style.top = mid + 'px'; }
-    else if(xa - tl >= bw + 10){ bar.style.left = (xa - bw - 6) + 'px'; bar.style.top = mid + 'px'; }
+    /* ふだの はしの つまみを 指で つかめる よう、すこし はなして 置く（くっつけると ボタンを 押して しまう） */
+    const gap = 34;
+    if(tl + tw - xz >= bw + gap + 4){ bar.style.left = (xz + gap) + 'px'; bar.style.top = mid + 'px'; }
+    else if(xa - tl >= bw + gap + 4){ bar.style.left = (xa - bw - gap) + 'px'; bar.style.top = mid + 'px'; }
     else {
       /* あきが 無い（ふだが 横いっぱい）ときは、自分の ふだの 中（左の つまみの すぐ 右）に */
       bar.style.left = Math.max(tl + 8, Math.min(tl + tw - bw - 8, xa + 24)) + 'px';
       bar.style.top = mid + 'px';
     }
+  }
+
+  /* ---------- 行の 下の あいた 所 ----------
+     レイヤーが 少ない ときの 下の 白い 所も、なぞると よこ（時間）・たて（行）に 動く。
+     さわって はなすと その 時こくへ。行は さわらないので レイヤーは 動かない。 */
+  function buildFill(){
+    const f = document.createElement('div');
+    f.className = 'tlfill';
+    f.addEventListener('contextmenu', (e) => e.preventDefault());
+    f.addEventListener('pointerdown', (e) => {
+      if(pts.size > 1) return;
+      try{ f.setPointerCapture(e.pointerId); }catch(_){}
+      const tr0 = rows.querySelector('.track') || ruler;
+      const left = tr0.getBoundingClientRect().left;
+      const x0 = e.clientX, y0 = e.clientY, sx0 = scrollX(), sy0 = rows.scrollTop, pid = e.pointerId;
+      let pan = null;
+      S.playing = false;
+      S._tlHold = true;
+      const mv = (ev) => {
+        if(ev.pointerId !== pid) return;
+        if(pinch){ pan = pan || 'z'; return; }
+        const dx = ev.clientX - x0, dy = ev.clientY - y0;
+        if(!pan){
+          if(Math.hypot(dx, dy) < 8) return;
+          pan = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+        }
+        if(pan === 'x'){ if(setScroll(sx0 - dx)) onChange(); }
+        else if(pan === 'y') rows.scrollTop = sy0 - dy;
+      };
+      const up = (ev) => {
+        if(ev.pointerId !== pid) return;
+        window.removeEventListener('pointermove', mv);
+        window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', up);
+        S._tlHold = false;
+        if(!pan && ev.type === 'pointerup' && x0 >= left) S.time = snap(x2t(x0 - left));
+        onChange();
+      };
+      window.addEventListener('pointermove', mv);
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+    });
+    return f;
   }
 
   /* ---------- 並びかえ ---------- */

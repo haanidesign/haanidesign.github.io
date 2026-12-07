@@ -1443,3 +1443,11 @@ body.has-sk.docked #top #docSize{ display:none; }
 .rowbtns.kanarow{ flex-wrap:wrap; min-width:0; }
 .rowbtns.kanarow button{ flex:1 1 0; min-width:0; padding-left:8px; padding-right:8px; }
 @media (pointer:coarse){ .rowbtns.kanarow button{ min-height:40px; } }
+
+/* 行の 下の あいた 所：なぞると タイムラインが 動く */
+.tlfill{ flex:1 1 auto; min-height:40px; touch-action:none; }
+/* ふだの はしの つまみ：指で つかみやすく（見た目より 外へ 広く さわれる） */
+.lbar-h::before{ content:''; position:absolute; top:-6px; bottom:-6px; }
+.lbar-h.L::before{ left:-16px; right:-4px; }
+.lbar-h.R::before{ left:-4px; right:-16px; }
+@media (pointer:coarse){ .lbar-h{ width:20px; } .lbar-h::after{ left:8px; } }
