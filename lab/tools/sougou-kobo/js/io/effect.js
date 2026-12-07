@@ -5,12 +5,12 @@
    足した あとは ふつうの レイヤーと 同じく 動かす・大きさ・ふだ が 使える。
    どの 設定で 作ったかは layer.effect に のこし、あとから 作り直せる。 */
 
-import { S, edit, addAsset, selected } from '../state.js?v=473';
-import { newLayer } from '../engine/layer.js?v=473';
-import { spreadFrames } from '../engine/anim.js?v=473';
-import { loadImage } from './image.js?v=473';
-import { field, btnRow, button, guardSlide } from '../ui/sheet.js?v=473';
-import { PALS, PAL, CATS, FX, FXI, fxDefaults, totalFrames, renderTo } from '../../../effect-maker/fx.js?v=473';
+import { S, edit, addAsset, selected } from '../state.js?v=474';
+import { newLayer } from '../engine/layer.js?v=474';
+import { spreadFrames } from '../engine/anim.js?v=474';
+import { loadImage } from './image.js?v=474';
+import { field, btnRow, button, guardSlide } from '../ui/sheet.js?v=474';
+import { PALS, PAL, CATS, FX, FXI, fxDefaults, totalFrames, renderTo } from '../../../effect-maker/fx.js?v=474';
 
 /* シートを 閉じても のこる 下書き */
 let draft = null;

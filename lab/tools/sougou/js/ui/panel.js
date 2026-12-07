@@ -3,30 +3,32 @@
 import {
   S, $, $$, clamp, r2, tc, toast, duration, clipEnd, allClips, findClip, selected, selectedAll, setMany, newTrack, newClip,
   snap as pushUndo, syncLinked, uid, linkedOf, unlink
-} from '../state.js?v=87';
-import { MEDIA, paintPoster, mediaLabel, importFiles, LOG } from '../media.js?v=87';
-import { storeOk } from '../store.js?v=87';
-import { bus } from '../bus.js?v=87';
-import { haishokuPicker } from '../../../skin/haishoku.js?v=87';
-import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=87';
-import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=87';
+} from '../state.js?v=88';
+import { MEDIA, paintPoster, mediaLabel, importFiles, LOG } from '../media.js?v=88';
+import { storeOk } from '../store.js?v=88';
+import { bus } from '../bus.js?v=88';
+import { haishokuPicker } from '../../../skin/haishoku.js?v=88';
+import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=88';
+import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=88';
 import { ready as jzReady, styles as jzStyles, newJz, durOf as jzDur, clearCache as jzClear, linesOf as jzLines, cutsOf as jzCuts,
   EDIT_GROUPS as JZ_EDIT, partList as jzParts, cutNow as jzCutNow, partPool as jzPool,
   techOf as jzTech, setTech as jzSetTech, setCutCount as jzSetCuts, cutCountOf as jzCutCount, ovOf as jzOv,
-  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=87';
-import { fontPick } from './fontpick.js?v=87';
-import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf } from '../ugoku.js?v=87';
+  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=88';
+import { fontPick } from './fontpick.js?v=88';
+import { PAPER_KINDS, PAPER_BLENDS } from '../paper.js?v=88';
+import { koeBody, motteBody } from './koe.js?v=88';
+import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf } from '../ugoku.js?v=88';
 import { FX_IN, FX_OUT, FX_LOOP, EASES, ORDERS, fontList, fontFamily, addFontFile,
-  offOf, setOff, clearOff } from '../text.js?v=87';
+  offOf, setOff, clearOff } from '../text.js?v=88';
 import {
   addFromMedia, addText, addColor, addLyrics, delSel, dupSel, fitToMedia,
   addTrack, moveTrack, delTrack, renameTrack, saveProject, relink
-} from '../edit.js?v=87';
+} from '../edit.js?v=88';
 
 import {
   groupScene, openScene, sceneClips, keysFor, addArg, REP_PROPS, REP_MODES, newRep,
   copyFx, pasteFx, copyReps, pasteReps, hasFx, hasReps, BLENDS
-} from '../scene.js?v=87';
+} from '../scene.js?v=88';
 
 const DOCK_Q = '(min-width:980px) and (orientation:landscape)';
 export const docked = () => window.matchMedia(DOCK_Q).matches;
@@ -79,7 +81,7 @@ export function draw() {
 function titleOf() {
   return ({
     bin: '素材だな', form: 'ふだ', color: 'ふだ', sound: 'ふだ', text: 'もじ', pick: 'えらぶ',
-    ugoku: '動く絵', lyric: 'うた', beat: 'はやさ', master: 'しあげ', track: 'だん', file: 'さくひん', setting: 'せってい', help: 'つかいかた'
+    ugoku: '動く絵', koe: '声・録音', motte: 'もってくる', lyric: 'うた', beat: 'はやさ', master: 'しあげ', track: 'だん', file: 'さくひん', setting: 'せってい', help: 'つかいかた'
   })[kind] || 'せってい';
 }
 
@@ -308,6 +310,8 @@ function body() {
     case 'lyric': return lyricBody();
     case 'beat': return beatBody();
     case 'master': return masterBody();
+    case 'koe': return koeBody();
+    case 'motte': return motteBody();
     default: return f ? clipBody(f.c) : noSel();
   }
 }
@@ -1857,6 +1861,7 @@ function masterBody() {
     mr('レンズ フレア', 'flare', 0, 1, .02, ''),
     mr('まわり あたたかく', 'halo', 0, 1, .02, '')
   ]));
+  w.appendChild(paperGroup());
   w.appendChild(transGroup());
   w.appendChild(group('コマ打ち', [
     grid('うごきの きざみ', STEPS.map(([v, n]) =>
@@ -1888,6 +1893,22 @@ function masterBody() {
     ].map(([n, pr]) => btn(n, 'btn-sm', () => { Object.assign(S.master, pr); pushUndo(); bus.stage(); draw(); })))
   ]));
   return w;
+}
+
+/* 紙の 仕上げ（総合工房から） … 画用紙・和紙・水彩 の きめを ぜんたいに のせる */
+function paperGroup() {
+  const pf = S.master.paper || {};
+  const cur = pf.kind || 'なし';
+  const set = (o) => { S.master.paper = Object.assign({ amount: .7, blend: '乗算' }, S.master.paper || {}, o); pushUndo(); bus.stage(); draw(); };
+  const kids = [
+    grid('紙', PAPER_KINDS.map(k => btn(k, 'btn-sm' + (cur === k ? ' on' : ''), () => set({ kind: k }))))
+  ];
+  if (cur !== 'なし') {
+    kids.push(grid('のせ方', PAPER_BLENDS.map(k => btn(k, 'btn-sm' + ((pf.blend || '乗算') === k ? ' on' : ''), () => set({ blend: k })))));
+    kids.push(range('つよさ', pf.amount == null ? .7 : pf.amount, 0, 1, .05, '', v => { S.master.paper.amount = v; bus.stage(); }));
+  }
+  kids.push(hint('絵の 上に 紙の きめを のせます。水彩は 色の ふちが すこし にじみます。'));
+  return group('紙の 仕上げ', kids);
 }
 
 /* --- さくひん --- */

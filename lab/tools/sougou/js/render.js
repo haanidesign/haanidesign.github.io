@@ -1,14 +1,15 @@
 /* ステージ（プレビュー）に えがく。 */
-import { S, clamp, findClip } from './state.js?v=87';
-import { MEDIA, animFrame } from './media.js?v=87';
-import { drawText as paintText, textBox, glyphSpots } from './text.js?v=87';
-import { beatOn, beatAt } from './beat.js?v=87';
-import { drawPat, drawDeco } from './pattern.js?v=87';
-import { drawTrans } from './trans.js?v=87';
-import { camAt } from './camera.js?v=87';
-import { draw as jzDraw } from './jz.js?v=87';
-import { sceneTime, withArgs, repPose } from './scene.js?v=87';
-import { drawUgoku, ugSize } from './ugoku.js?v=87';
+import { S, clamp, findClip } from './state.js?v=88';
+import { MEDIA, animFrame } from './media.js?v=88';
+import { drawText as paintText, textBox, glyphSpots } from './text.js?v=88';
+import { beatOn, beatAt } from './beat.js?v=88';
+import { drawPat, drawDeco } from './pattern.js?v=88';
+import { drawTrans } from './trans.js?v=88';
+import { camAt } from './camera.js?v=88';
+import { draw as jzDraw } from './jz.js?v=88';
+import { sceneTime, withArgs, repPose } from './scene.js?v=88';
+import { drawUgoku, ugSize } from './ugoku.js?v=88';
+import { paperOver } from './paper.js?v=88';
 
 /* えがく 先は 2つ。
      out  … 作品の 大きさ そのまま。書き出し・録画・見本の 絵に つかう
@@ -613,7 +614,7 @@ function paintFull(G, t, noTrans) {
     G.filter = 'none';
   }
   G.setTransform(q, 0, 0, q, 0, 0);
-  if (!S.noBg) masterOver(G, t);
+  if (!S.noBg) { masterOver(G, t); if (M().paper) paperOver(G, M().paper, S.W, S.H); }
 
   if (!noTrans) {
     const tr = transAt(t);

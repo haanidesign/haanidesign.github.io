@@ -2,29 +2,30 @@
 import {
   S, $, $$, clamp, r2, tc, toast, duration, allClips, findClip, selected, freeLane,
   bootProject, resetHist, snap as pushUndo, undo, redo, canUndo, canRedo, tidyTracks
-} from './state.js?v=87';
-import { wire, bus } from './bus.js?v=87';
-import { MEDIA, importFiles, hookAll } from './media.js?v=87';
-import { takeHandoff, doneHandoff } from './handoff.js?v=87';
-import { useCanvas, renderStage, renderOut, renderFull, outCanvas, fitView, view, setQuality, clearTrans } from './render.js?v=87';
-import { seek, play, pause, toggle, exportMovie, cancelExport, canExport, refreshVoices } from './play.js?v=87';
-import { exportMp4, hasCodecs, clearAudioCache } from './mp4.js?v=87';
-import { beatOn, beatSec, beatAt } from './beat.js?v=87';
-import * as TL from './ui/timeline.js?v=87';
-import * as P from './ui/panel.js?v=87';
-import { attachTaps, attachStage, attachPinchZoom } from './ui/gesture.js?v=87';
+} from './state.js?v=88';
+import { wire, bus } from './bus.js?v=88';
+import { MEDIA, importFiles, hookAll } from './media.js?v=88';
+import { takeHandoff, doneHandoff } from './handoff.js?v=88';
+import { useCanvas, renderStage, renderOut, renderFull, outCanvas, fitView, view, setQuality, clearTrans } from './render.js?v=88';
+import { seek, play, pause, toggle, exportMovie, cancelExport, canExport, refreshVoices } from './play.js?v=88';
+import { exportMp4, hasCodecs, clearAudioCache } from './mp4.js?v=88';
+import { beatOn, beatSec, beatAt } from './beat.js?v=88';
+import * as TL from './ui/timeline.js?v=88';
+import * as P from './ui/panel.js?v=88';
+import { attachTaps, attachStage, attachPinchZoom } from './ui/gesture.js?v=88';
 import {
   addFromMedia, addText, addColor, delSel, dupSel, openProject, relink
-} from './edit.js?v=87';
-import { addFontFile } from './text.js?v=87';
-import { makePack, openPack, zip } from './pack.js?v=87';
-import { showStart } from './ui/start.js?v=87';
-import { openDemo } from './demo.js?v=87';
-import { autoSaver, loadDoc, getBlob, newId, listDocs } from './store.js?v=87';
-import { trackOf, rootTracks } from './state.js?v=87';
-import { usedUgp, setUgokuSave, runTool } from './ugoku.js?v=87';
-import { initSakuhin, markClean, markNew, save as skSave } from './sakuhin.js?v=87';
-import { closeScene, editing } from './scene.js?v=87';
+} from './edit.js?v=88';
+import { addFontFile } from './text.js?v=88';
+import { makePack, openPack, zip } from './pack.js?v=88';
+import { showStart } from './ui/start.js?v=88';
+import { openDemo } from './demo.js?v=88';
+import { autoSaver, loadDoc, getBlob, newId, listDocs } from './store.js?v=88';
+import { trackOf, rootTracks } from './state.js?v=88';
+import { usedUgp, setUgokuSave, runTool } from './ugoku.js?v=88';
+import { initSakuhin, markClean, markNew, save as skSave } from './sakuhin.js?v=88';
+import { setKoeHooks } from './ui/koe.js?v=88';
+import { closeScene, editing } from './scene.js?v=88';
 
 const cv = $('#stageCv');
 useCanvas(cv);
@@ -292,9 +293,27 @@ $('#modeClose').onclick = () => setTool('select');
 $('#tText').onclick = () => { addText(S.time); P.open('text'); };
 $('#tLyric').onclick = () => P.open('lyric');
 $('#tUgoku').onclick = () => P.open('ugoku');
-/* 総合工房の 道具。えらんだ 絵の ふだに そのまま はたらく */
+$('#tKoe').onclick = () => P.open('koe');
+$('#tMotte').onclick = () => P.open('motte');
+setKoeHooks({
+  redraw: () => P.draw(),
+  /* 声・録音は その 時こくに 置く（音の 段が うまって いれば 新しい 段に） */
+  addFiles: (files, at) => importFiles(files, made => {
+    relink();
+    let last = null;
+    (made || []).forEach(m => {
+      const tr = m.kind === 'audio' ? freeLane('audio', [{ start: at, dur: Math.min(m.dur || 1, 900) }]) : null;
+      const c = addFromMedia(m, at, tr); if (c) last = c.id;
+    });
+    if (last) { drawAll(); TL.reveal(last); }
+  }),
+  toast: (m, ms) => toast(m, ms),
+  busy: (on, m) => busy(on, m)
+});
+/* 総合工房の 道具。えらんだ 絵の ふだに そのまま はたらく
+   data-new … いつも まっさらの 動く絵を 足して ひらく。data-page … 総合工房の シートの 何まいめを ひらくか */
 $$('#tools [data-sk]').forEach(b => {
-  b.onclick = () => { pause(); runTool(b.dataset.sk, { adds: !!b.dataset.adds }); };
+  b.onclick = () => { pause(); runTool(b.dataset.sk, { adds: !!b.dataset.adds, fresh: !!b.dataset.new, page: b.dataset.page }); };
 });
 $('#tBeat').onclick = () => P.open('beat');
 $('#tForm').onclick = () => P.open('form');

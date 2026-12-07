@@ -10,11 +10,11 @@
 
    えがくのは 総合工房の えがき方を そのまま つかう。
    なおす ときは 総合工房を この 画面の 上に ひらき、もどる ときに 読みとる。 */
-import { S, clamp, toast, snap as pushUndo, newClip, freeLane, freeSlot, findClip } from './state.js?v=87';
-import { bus } from './bus.js?v=87';
-import { MEDIA } from './media.js?v=87';
-import { createRenderer } from '../../sougou-kobo/js/render/renderer.js?v=473';
-import { S as KS, plain } from '../../sougou-kobo/js/state.js?v=473';
+import { S, clamp, toast, snap as pushUndo, newClip, freeLane, freeSlot, findClip, undo } from './state.js?v=88';
+import { bus } from './bus.js?v=88';
+import { MEDIA } from './media.js?v=88';
+import { createRenderer } from '../../sougou-kobo/js/render/renderer.js?v=474';
+import { S as KS, plain } from '../../sougou-kobo/js/state.js?v=474';
 
 const KDB = 'sougou-kobo';
 
@@ -130,11 +130,13 @@ export async function addUgokuFrom(id, at) {
   if (!rec || !rec.proj) { toast('ひらけませんでした'); return null; }
   return addUgoku(JSON.parse(JSON.stringify(rec.proj)), at, false);
 }
-export function addUgokuBlank(at) { return addUgoku(blankProj(), at, true); }
+/* まっさらで 足して、なにも 入れずに もどった ときは ふだごと なかった ことに する */
+const blankIds = new Set();
+export function addUgokuBlank(at) { const c = addUgoku(blankProj(), at, true); if (c) blankIds.add(c.id); return c; }
 
 /* ---------- なおす（総合工房を 上に ひらく） ---------- */
 let open = null;
-export async function editUgoku(c, tool) {
+export async function editUgoku(c, tool, page) {
   if (!c || c.kind !== 'ugoku' || open) return;
   const id = c.ug.doc || ('ug_' + c.id);
   c.ug.doc = id;
@@ -144,7 +146,7 @@ export async function editUgoku(c, tool) {
   const box = document.createElement('div');
   box.className = 'ugbox';
   const fr = document.createElement('iframe');
-  fr.src = '../sougou-kobo/index.html?embed=' + encodeURIComponent(id) + (tool ? '&tool=' + encodeURIComponent(tool) : '');
+  fr.src = '../sougou-kobo/index.html?embed=' + encodeURIComponent(id) + (tool ? '&tool=' + encodeURIComponent(tool) : '') + (page != null && page !== '' ? '&page=' + encodeURIComponent(page) : '');
   fr.allow = 'autoplay; fullscreen';
   box.appendChild(fr);
   document.body.appendChild(box);
@@ -167,9 +169,15 @@ export function setUgokuSave(fn) { saveHook = fn; }
 async function closeUgoku() {
   if (!open) return;
   const { box } = open;
+  const cid = open.cid;
   await pullUgoku();
   box.remove();
   open = null;
+  if (blankIds.has(cid)) {
+    blankIds.delete(cid);
+    const f = findClip(cid), pj = f && projOf(f.c);
+    if (f && pj && !(pj.layers || []).length) { undo(); toast('なにも 入れなかったので ふだは 消しました', 2400); }
+  }
   bus.all();
 }
 /** 中の 総合工房の いまの すがたを ふだに 読みとる（ちがう ときだけ、もどす 記録に 入れる） */
@@ -234,7 +242,8 @@ export async function toUgoku(f) {
   return c;
 }
 /** 左の 列の 総合工房の 道具。tool … 総合工房の ボタンの id */
-export async function runTool(tool, { adds = false } = {}) {
+export async function runTool(tool, { adds = false, fresh = false, page } = {}) {
+  if (fresh) return editUgoku(addUgokuBlank(S.time), tool, page);
   const f = S.sel ? findClip(S.sel) : null;
   if (f && f.c.kind === 'ugoku') return editUgoku(f.c, tool);
   if (f && f.c.kind === 'image') {
