@@ -8,13 +8,13 @@
    気に入った 組み合わせを あとから 呼びもどせる。 */
 import {
   S, uid, clamp, newTrack, newClip, findClip, snap as pushUndo, toast
-} from './state.js?v=86';
-import { beatOn, beatSec } from './beat.js?v=86';
-import { GFONTS, setOff } from './text.js?v=86';
-import { bus } from './bus.js?v=86';
-import { PATS, DECOS } from './pattern.js?v=86';
-import { TRANS, TRANS_LIST } from './trans.js?v=86';
-import { CAMS as CAMLIST, CAM_LIST } from './camera.js?v=86';
+} from './state.js?v=87';
+import { beatOn, beatSec } from './beat.js?v=87';
+import { GFONTS, setOff } from './text.js?v=87';
+import { bus } from './bus.js?v=87';
+import { PATS, DECOS } from './pattern.js?v=87';
+import { TRANS, TRANS_LIST } from './trans.js?v=87';
+import { CAMS as CAMLIST, CAM_LIST } from './camera.js?v=87';
 
 /* ---------- たねから 同じ くじを ひく ---------- */
 function rng(seed) {

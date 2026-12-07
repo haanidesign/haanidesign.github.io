@@ -3,30 +3,30 @@
 import {
   S, $, $$, clamp, r2, tc, toast, duration, clipEnd, allClips, findClip, selected, selectedAll, setMany, newTrack, newClip,
   snap as pushUndo, syncLinked, uid, linkedOf, unlink
-} from '../state.js?v=86';
-import { MEDIA, paintPoster, mediaLabel, importFiles, LOG } from '../media.js?v=86';
-import { storeOk } from '../store.js?v=86';
-import { bus } from '../bus.js?v=86';
-import { haishokuPicker } from '../../../skin/haishoku.js?v=86';
-import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=86';
-import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=86';
+} from '../state.js?v=87';
+import { MEDIA, paintPoster, mediaLabel, importFiles, LOG } from '../media.js?v=87';
+import { storeOk } from '../store.js?v=87';
+import { bus } from '../bus.js?v=87';
+import { haishokuPicker } from '../../../skin/haishoku.js?v=87';
+import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=87';
+import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=87';
 import { ready as jzReady, styles as jzStyles, newJz, durOf as jzDur, clearCache as jzClear, linesOf as jzLines, cutsOf as jzCuts,
   EDIT_GROUPS as JZ_EDIT, partList as jzParts, cutNow as jzCutNow, partPool as jzPool,
   techOf as jzTech, setTech as jzSetTech, setCutCount as jzSetCuts, cutCountOf as jzCutCount, ovOf as jzOv,
-  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=86';
-import { fontPick } from './fontpick.js?v=86';
-import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf } from '../ugoku.js?v=86';
+  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=87';
+import { fontPick } from './fontpick.js?v=87';
+import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf } from '../ugoku.js?v=87';
 import { FX_IN, FX_OUT, FX_LOOP, EASES, ORDERS, fontList, fontFamily, addFontFile,
-  offOf, setOff, clearOff } from '../text.js?v=86';
+  offOf, setOff, clearOff } from '../text.js?v=87';
 import {
   addFromMedia, addText, addColor, addLyrics, delSel, dupSel, fitToMedia,
   addTrack, moveTrack, delTrack, renameTrack, saveProject, relink
-} from '../edit.js?v=86';
+} from '../edit.js?v=87';
 
 import {
   groupScene, openScene, sceneClips, keysFor, addArg, REP_PROPS, REP_MODES, newRep,
   copyFx, pasteFx, copyReps, pasteReps, hasFx, hasReps, BLENDS
-} from '../scene.js?v=86';
+} from '../scene.js?v=87';
 
 const DOCK_Q = '(min-width:980px) and (orientation:landscape)';
 export const docked = () => window.matchMedia(DOCK_Q).matches;
