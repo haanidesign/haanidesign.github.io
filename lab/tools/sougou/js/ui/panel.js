@@ -3,32 +3,33 @@
 import {
   S, $, $$, clamp, r2, tc, toast, duration, clipEnd, allClips, findClip, selected, selectedAll, setMany, newTrack, newClip,
   snap as pushUndo, syncLinked, uid, linkedOf, unlink
-} from '../state.js?v=97';
-import { MEDIA, paintPoster, mediaLabel, importFiles, LOG } from '../media.js?v=97';
-import { storeOk } from '../store.js?v=97';
-import { bus } from '../bus.js?v=97';
-import { haishokuPicker } from '../../../skin/haishoku.js?v=97';
-import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=97';
-import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=97';
+} from '../state.js?v=98';
+import { MEDIA, paintPoster, mediaLabel, importFiles, LOG } from '../media.js?v=98';
+import { storeOk } from '../store.js?v=98';
+import { bus } from '../bus.js?v=98';
+import { haishokuPicker } from '../../../skin/haishoku.js?v=98';
+import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=98';
+import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=98';
 import { ready as jzReady, styles as jzStyles, newJz, durOf as jzDur, clearCache as jzClear, linesOf as jzLines, cutsOf as jzCuts,
   EDIT_GROUPS as JZ_EDIT, partList as jzParts, cutNow as jzCutNow, partPool as jzPool,
   techOf as jzTech, setTech as jzSetTech, setCutCount as jzSetCuts, cutCountOf as jzCutCount, ovOf as jzOv,
-  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=97';
-import { fontPick } from './fontpick.js?v=97';
-import { PAPER_KINDS, PAPER_BLENDS } from '../paper.js?v=97';
-import { koeBody, motteBody } from './koe.js?v=97';
-import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf } from '../ugoku.js?v=97';
+  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=98';
+import { fontPick } from './fontpick.js?v=98';
+import { PAPER_KINDS, PAPER_BLENDS } from '../paper.js?v=98';
+import { PATS, DECOS } from '../pattern.js?v=98';
+import { koeBody, motteBody } from './koe.js?v=98';
+import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf, runTool } from '../ugoku.js?v=98';
 import { FX_IN, FX_OUT, FX_LOOP, EASES, ORDERS, fontList, fontFamily, addFontFile,
-  offOf, setOff, clearOff } from '../text.js?v=97';
+  offOf, setOff, clearOff } from '../text.js?v=98';
 import {
   addFromMedia, addText, addColor, addLyrics, delSel, dupSel, fitToMedia,
   addTrack, moveTrack, delTrack, renameTrack, saveProject, relink
-} from '../edit.js?v=97';
+} from '../edit.js?v=98';
 
 import {
   groupScene, openScene, sceneClips, keysFor, addArg, REP_PROPS, REP_MODES, newRep,
   copyFx, pasteFx, copyReps, pasteReps, hasFx, hasReps, BLENDS
-} from '../scene.js?v=97';
+} from '../scene.js?v=98';
 
 const DOCK_Q = '(min-width:980px) and (orientation:landscape)';
 export const docked = () => window.matchMedia(DOCK_Q).matches;
@@ -90,7 +91,7 @@ const scrollMemo = {};
 function titleOf() {
   return ({
     bin: '素材だな', form: 'ふだ', color: 'ふだ', sound: 'ふだ', text: 'もじ', pick: 'えらぶ',
-    ugoku: '動く絵', koe: '声・録音', narabe: 'ならべる', motte: 'もってくる', lyric: 'うた', beat: 'はやさ', master: 'しあげ', track: 'だん', file: 'さくひん', setting: 'せってい', help: 'つかいかた'
+    ugoku: '動く絵', koe: '声・録音', narabe: 'ならべる', haikei: '背景', motte: 'もってくる', lyric: 'うた', beat: 'はやさ', master: 'しあげ', track: 'だん', file: 'さくひん', setting: 'せってい', help: 'つかいかた'
   })[kind] || 'せってい';
 }
 
@@ -321,6 +322,7 @@ function body() {
     case 'master': return masterBody();
     case 'koe': return koeBody();
     case 'narabe': return narabeBody();
+    case 'haikei': return haikeiBody();
     case 'motte': return motteBody();
     default: return f ? clipBody(f.c) : noSel();
   }
@@ -679,7 +681,8 @@ function clipBody(c) {
           () => { c.grad = !c.grad; pushUndo(); live(); draw(); })
       ]),
       c.grad ? color('もう ひとつ', c.color2 || '#F2A0B8', v => { c.color2 = v; live(); }) : null,
-      c.grad ? range('むき', c.gradDir || 0, -180, 180, 5, '°', v => { c.gradDir = v; live(); }) : null
+      c.grad ? range('むき', c.gradDir || 0, -180, 180, 5, '°', v => { c.gradDir = v; live(); }) : null,
+      grid(null, [btn('🎨 がら・かざりを えらぶ', 'btn-sm', () => open('haikei'))])
     ]));
   }
 
@@ -2083,6 +2086,67 @@ const NRB = {
   midX: (bs, W) => bs.map(o => ({ x: W / 2, y: o.cy })),
   midY: (bs, W, H) => bs.map(o => ({ x: o.cx, y: H / 2 }))
 };
+/* ---------- 🎨 背景 ----------
+   前は 総合工房の 画面に 飛んで いたが、ここで えらべる ように した。
+   色の ふだ（いちばん 下の 段）に がら・かざりを のせる。
+   えらんで いる のが 色の ふだ なら、それを 変える */
+const BG_COLORS = [['きなり', '#FBFAEC'], ['しろ', '#FFFEF7'], ['くろ', '#1E1C14'], ['きいろ', '#E1DD60'],
+  ['ピンク', '#F2A0B8'], ['そら', '#BFE3F2'], ['くさ', '#B9DDB0'], ['みどり（くりぬき）', '#00B140']];
+function bgClip() { const f = selected(); return f && f.c.kind === 'color' ? f.c : null; }
+function addBg(set) {
+  const at = S.time;
+  const dur = Math.max(4, clipEnd() - at);
+  const c = newClip('color', { dur });
+  c.name = '背景';
+  c.color = '#FBFAEC';
+  Object.assign(c, set);
+  const hit = t => t.clips.some(x => at < x.start + x.dur - 1e-6 && x.start < at + dur - 1e-6);
+  let t = [...S.tracks].reverse().find(t => t.kind === 'video' && !t.lock && !hit(t));
+  if (!t) { t = newTrack('video', '背景'); S.tracks.push(t); }
+  c.start = at;
+  t.clips.push(c);
+  S.sel = c.id; S.selTrack = t.id;
+  return c;
+}
+function haikeiBody() {
+  const w = el('div');
+  const cur = bgClip();
+  const apply = (set, msg) => {
+    const c = bgClip();
+    if (c) Object.assign(c, set); else addBg(set);
+    pushUndo(); bus.all(); toast(msg);
+  };
+  w.appendChild(group(cur ? 'いま えらんで いる 背景' : '背景', [hint(cur
+    ? 'えらんで いる 色の ふだを 変えます。<b>新しく 足す</b> ときは ふだの えらびを 解いてから。'
+    : '下から えらぶと、<b>いちばん 下の 段</b>に 背景の ふだを 足します（いまの 時こくから おわりまで）。')]));
+  w.appendChild(group('いろ', [
+    grid(null, BG_COLORS.map(([n, col]) => {
+      const b = btn(n, 'btn-sm' + (cur && cur.color === col && !cur.grad ? ' on' : ''), () => apply({ color: col, grad: false }, '🎨 ' + n));
+      b.style.borderLeft = '14px solid ' + col;
+      return b;
+    })),
+    cur ? color('じぶんで えらぶ', cur.color, v => { cur.color = v; live(); }) : null
+  ]));
+  const pats = PATS.filter(p => p[0] !== 'none');
+  w.appendChild(group('がら', [
+    grid(null, [btn('なし', 'btn-sm' + (cur && (!cur.pat || cur.pat === 'none') ? ' on' : ''), () => apply({ pat: 'none' }, 'がら なし'))]
+      .concat(pats.map(([k, n]) => btn(n, 'btn-sm' + (cur && cur.pat === k ? ' on' : ''), () => apply({ pat: k }, '🎨 ' + n))))),
+    cur && cur.pat && cur.pat !== 'none' ? range('がらの こさ', cur.patAmt === undefined ? .5 : cur.patAmt, 0, 1, .05, '', v => { cur.patAmt = v; live(); }) : null,
+    cur && cur.pat && cur.pat !== 'none' ? color('がらの 色', cur.patColor || '#FFFEF7', v => { cur.patColor = v; live(); }) : null,
+    cur && cur.pat && cur.pat !== 'none' ? color('がらの 色 2', cur.patColor2 || '#E1DD60', v => { cur.patColor2 = v; live(); }) : null
+  ]));
+  const decos = DECOS.filter(p => p[0] !== 'none');
+  w.appendChild(group('上に のせる かざり', [
+    grid(null, [btn('なし', 'btn-sm' + (cur && (!cur.deco || cur.deco === 'none') ? ' on' : ''), () => apply({ deco: 'none' }, 'かざり なし'))]
+      .concat(decos.map(([k, n]) => btn(n, 'btn-sm' + (cur && cur.deco === k ? ' on' : ''), () => apply({ deco: k }, '✨ ' + n)))))
+  ]));
+  w.appendChild(group('もっと', [
+    hint('動く背景（キラキラ・夜空・桜・ゆき…）・まるの 背景・部屋・360°パノラマ は、<b>総合工房の 画面</b>で 作ります（動く絵の ふだに なります）。'),
+    grid(null, [btn('✨ 総合工房で 背景を 作る', 'btn-sm', () => runTool('bg', { fresh: true }))])
+  ]));
+  return w;
+}
+
 function narabeBody() {
   const w = el('div');
   const cs = nrbClips();

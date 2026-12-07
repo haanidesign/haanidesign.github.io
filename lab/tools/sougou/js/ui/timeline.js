@@ -2,12 +2,12 @@
 import {
   S, $, $$, clamp, r2, tc, uid, toast, buzz, snap as pushUndo,
   allClips, findClip, trackOf, duration, clipEnd, newTrack, freeSlot, selectedAll, setMany, syncLinked, fitsTrack
-} from '../state.js?v=97';
-import { MEDIA, paintPoster, paintPeaks } from '../media.js?v=97';
-import { bus } from '../bus.js?v=97';
-import { beatOn, stepSec, beatSec, nearestStep, beatAt } from '../beat.js?v=97';
-import { durOf as jzDur } from '../jz.js?v=97';
-import { moveTrack, delTrack, renameTrack, delSel, dupSel } from '../edit.js?v=97';
+} from '../state.js?v=98';
+import { MEDIA, paintPoster, paintPeaks } from '../media.js?v=98';
+import { bus } from '../bus.js?v=98';
+import { beatOn, stepSec, beatSec, nearestStep, beatAt } from '../beat.js?v=98';
+import { durOf as jzDur } from '../jz.js?v=98';
+import { moveTrack, delTrack, renameTrack, delSel, dupSel } from '../edit.js?v=98';
 
 const el = {};
 export function init() {
@@ -279,7 +279,7 @@ function clipEl(c) {
     : c.kind === 'jz' ? (c.name || 'うた')
     : c.kind === 'ugoku' ? (c.name || '動く絵')
     : c.kind === 'scene' ? ((S.scenes[c.sid] || {}).name || 'シーン')
-      : c.kind === 'color' ? (c.grad ? 'グラデ' : 'いろ') : (c.name || '素材');
+      : c.kind === 'color' ? (c.name === '背景' ? '背景' : c.grad ? 'グラデ' : 'いろ') : (c.name || '素材');
   d.innerHTML = `<div class="nm"></div><div class="body"></div>
     <div class="grip l"></div><div class="grip r"></div>`;
   d.querySelector('.nm').textContent =
