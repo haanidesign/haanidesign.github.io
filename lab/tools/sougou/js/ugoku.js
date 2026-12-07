@@ -10,8 +10,8 @@
 
    えがくのは 総合工房の えがき方を そのまま つかう。
    なおす ときは 総合工房を この 画面の 上に ひらき、もどる ときに 読みとる。 */
-import { S, clamp, toast, snap as pushUndo, newClip, freeLane, freeSlot, findClip } from './state.js?v=84';
-import { bus } from './bus.js?v=84';
+import { S, clamp, toast, snap as pushUndo, newClip, freeLane, freeSlot, findClip } from './state.js?v=85';
+import { bus } from './bus.js?v=85';
 import { createRenderer } from '../../sougou-kobo/js/render/renderer.js?v=472';
 import { S as KS, plain } from '../../sougou-kobo/js/state.js?v=472';
 

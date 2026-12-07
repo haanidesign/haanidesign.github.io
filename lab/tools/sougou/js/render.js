@@ -1,14 +1,14 @@
 /* ステージ（プレビュー）に えがく。 */
-import { S, clamp, findClip } from './state.js?v=84';
-import { MEDIA, animFrame } from './media.js?v=84';
-import { drawText as paintText, textBox, glyphSpots } from './text.js?v=84';
-import { beatOn, beatAt } from './beat.js?v=84';
-import { drawPat, drawDeco } from './pattern.js?v=84';
-import { drawTrans } from './trans.js?v=84';
-import { camAt } from './camera.js?v=84';
-import { draw as jzDraw } from './jz.js?v=84';
-import { sceneTime, withArgs, repPose } from './scene.js?v=84';
-import { drawUgoku, ugSize } from './ugoku.js?v=84';
+import { S, clamp, findClip } from './state.js?v=85';
+import { MEDIA, animFrame } from './media.js?v=85';
+import { drawText as paintText, textBox, glyphSpots } from './text.js?v=85';
+import { beatOn, beatAt } from './beat.js?v=85';
+import { drawPat, drawDeco } from './pattern.js?v=85';
+import { drawTrans } from './trans.js?v=85';
+import { camAt } from './camera.js?v=85';
+import { draw as jzDraw } from './jz.js?v=85';
+import { sceneTime, withArgs, repPose } from './scene.js?v=85';
+import { drawUgoku, ugSize } from './ugoku.js?v=85';
 
 /* えがく 先は 2つ。
      out  … 作品の 大きさ そのまま。書き出し・録画・見本の 絵に つかう

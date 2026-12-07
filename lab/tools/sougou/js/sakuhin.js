@@ -7,8 +7,8 @@
    動画・音・絵は 置き場（media）に かぎで 1回だけ 預ける。
    端末の 中の じどう保存（IndexedDB）は 落ちた とき用に そのまま 動く。
    PC の サーバーが 無い とき（公開版）は 出さない。 */
-import { S, toast, allClips } from './state.js?v=84';
-import { MEDIA } from './media.js?v=84';
+import { S, toast, allClips } from './state.js?v=85';
+import { MEDIA } from './media.js?v=85';
 
 const API = '/api/kobo/hen';
 const MEDIA_API = '/api/kobo/media/';
@@ -300,8 +300,9 @@ async function newWork() {
 /* ---------- はじめる ---------- */
 export async function initSakuhin(hooks) {
   try {
-    const r = await fetch('/api/kobo/ping', { cache: 'no-store' });
-    if (!(r.ok && (await r.json()).ok)) return false;
+    /* 作品の 置き場（hen）まで ある サーバーの ときだけ。古い serve.py の ままなら 出さない */
+    const r = await fetch(API, { cache: 'no-store' });
+    if (!(r.ok && Array.isArray(await r.json()))) return false;
   } catch (_) { return false; }
   H = hooks;
   const nm = document.getElementById('docName');
