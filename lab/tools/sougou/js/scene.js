@@ -1,7 +1,7 @@
 /* シーン（ふだを まとめた 部品）と、くりかえしの うごき・エフェクトの 写し。 */
-import { S, uid, toast, newClip, newTrack, selectedAll, snap as pushUndo } from './state.js?v=107';
-import { beatSec } from './beat.js?v=107';
-import { bus } from './bus.js?v=107';
+import { S, uid, toast, newClip, newTrack, selectedAll, snap as pushUndo } from './state.js?v=108';
+import { beatSec } from './beat.js?v=108';
+import { bus } from './bus.js?v=108';
 
 /* ---------- まとめる ---------- */
 export function groupScene() {
@@ -155,7 +155,7 @@ export function repPose(c, local) {
 /* ---------- 写し（コピー・はりつけ） ---------- */
 let FXC = null, REPC = null;
 export function copyFx(c) {
-  FXC = JSON.parse(JSON.stringify({ fx: c.fx, fxOff: !!c.fxOff, blend: c.blend || 'source-over', mblur: c.mblur || 0 }));
+  FXC = JSON.parse(JSON.stringify({ fx: c.fx, fxOff: !!c.fxOff, blend: c.blend || 'source-over', mblur: c.mblur || 0, edge: c.edge || null }));
   toast('エフェクトを 写した');
 }
 export function pasteFx(list) {

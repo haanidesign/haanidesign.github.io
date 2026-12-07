@@ -3,34 +3,34 @@
 import {
   S, $, $$, clamp, r2, tc, toast, duration, clipEnd, allClips, findClip, selected, selectedAll, setMany, newTrack, newClip,
   snap as pushUndo, syncLinked, uid, linkedOf, unlink
-} from '../state.js?v=107';
-import { MEDIA, paintPoster, paintPeaks, mediaLabel, importFiles, LOG } from '../media.js?v=107';
-import { eyedrop, thumbnail } from './extra.js?v=107';
-import { storeOk } from '../store.js?v=107';
-import { bus } from '../bus.js?v=107';
-import { haishokuPicker } from '../../../skin/haishoku.js?v=107';
-import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=107';
-import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=107';
+} from '../state.js?v=108';
+import { MEDIA, paintPoster, paintPeaks, mediaLabel, importFiles, LOG } from '../media.js?v=108';
+import { eyedrop, thumbnail } from './extra.js?v=108';
+import { storeOk } from '../store.js?v=108';
+import { bus } from '../bus.js?v=108';
+import { haishokuPicker } from '../../../skin/haishoku.js?v=108';
+import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=108';
+import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=108';
 import { ready as jzReady, styles as jzStyles, newJz, durOf as jzDur, clearCache as jzClear, linesOf as jzLines, cutsOf as jzCuts,
   EDIT_GROUPS as JZ_EDIT, partList as jzParts, cutNow as jzCutNow, partPool as jzPool,
   techOf as jzTech, setTech as jzSetTech, setCutCount as jzSetCuts, cutCountOf as jzCutCount, ovOf as jzOv,
-  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=107';
-import { fontPick } from './fontpick.js?v=107';
-import { PAPER_KINDS, PAPER_BLENDS } from '../paper.js?v=107';
-import { PATS, DECOS } from '../pattern.js?v=107';
-import { koeBody, motteBody } from './koe.js?v=107';
-import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf, runTool } from '../ugoku.js?v=107';
+  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=108';
+import { fontPick } from './fontpick.js?v=108';
+import { PAPER_KINDS, PAPER_BLENDS } from '../paper.js?v=108';
+import { PATS, DECOS } from '../pattern.js?v=108';
+import { koeBody, motteBody } from './koe.js?v=108';
+import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf, runTool } from '../ugoku.js?v=108';
 import { FX_IN, FX_OUT, FX_LOOP, EASES, ORDERS, fontList, fontFamily, addFontFile,
-  offOf, setOff, clearOff } from '../text.js?v=107';
+  offOf, setOff, clearOff } from '../text.js?v=108';
 import {
   addFromMedia, addText, addColor, addLyrics, delSel, dupSel, fitToMedia,
   addTrack, moveTrack, delTrack, renameTrack, saveProject, relink
-} from '../edit.js?v=107';
+} from '../edit.js?v=108';
 
 import {
   groupScene, openScene, sceneClips, keysFor, addArg, REP_PROPS, REP_MODES, newRep,
   copyFx, pasteFx, copyReps, pasteReps, hasFx, hasReps, BLENDS
-} from '../scene.js?v=107';
+} from '../scene.js?v=108';
 
 const DOCK_Q = '(min-width:980px) and (orientation:landscape)';
 export const docked = () => window.matchMedia(DOCK_Q).matches;
@@ -763,6 +763,16 @@ function clipBody(c) {
       c.grad ? color('もう ひとつ', c.color2 || '#F2A0B8', v => { c.color2 = v; live(); }) : null,
       c.grad ? range('むき', c.gradDir || 0, -180, 180, 5, '°', v => { c.gradDir = v; live(); }) : null,
       grid(null, [btn('🎨 がら・かざりを えらぶ', 'btn-sm', () => open('haikei'))])
+    ]));
+  }
+
+  if (c.kind === 'ugoku' || c.kind === 'image' || c.kind === 'video') {
+    const E = () => c.edge || (c.edge = { color: '#FFFEF7', w: 0 });
+    w.appendChild(group('ふち', [
+      rz(range('ふちの 太さ', c.edge ? c.edge.w : 0, 0, 40, .5, 'px', v => { E().w = v; live(); }),
+        () => { E().w = 0; }),
+      color('ふちの 色', c.edge ? c.edge.color : '#FFFEF7', v => { E().color = v; live(); }),
+      hint('絵の まわりに ふちを つけます。すきとおった 所の ある 絵（動く絵・切りぬいた PNG）で 使えます')
     ]));
   }
 

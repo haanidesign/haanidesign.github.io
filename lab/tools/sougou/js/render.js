@@ -1,15 +1,15 @@
 /* ステージ（プレビュー）に えがく。 */
-import { S, clamp, findClip } from './state.js?v=107';
-import { MEDIA, animFrame } from './media.js?v=107';
-import { drawText as paintText, textBox, glyphSpots } from './text.js?v=107';
-import { beatOn, beatAt } from './beat.js?v=107';
-import { drawPat, drawDeco } from './pattern.js?v=107';
-import { drawTrans } from './trans.js?v=107';
-import { camAt } from './camera.js?v=107';
-import { draw as jzDraw } from './jz.js?v=107';
-import { sceneTime, withArgs, repPose } from './scene.js?v=107';
-import { drawUgoku, ugSize } from './ugoku.js?v=107';
-import { paperOver } from './paper.js?v=107';
+import { S, clamp, findClip } from './state.js?v=108';
+import { MEDIA, animFrame } from './media.js?v=108';
+import { drawText as paintText, textBox, glyphSpots } from './text.js?v=108';
+import { beatOn, beatAt } from './beat.js?v=108';
+import { drawPat, drawDeco } from './pattern.js?v=108';
+import { drawTrans } from './trans.js?v=108';
+import { camAt } from './camera.js?v=108';
+import { draw as jzDraw } from './jz.js?v=108';
+import { sceneTime, withArgs, repPose } from './scene.js?v=108';
+import { drawUgoku, ugSize } from './ugoku.js?v=108';
+import { paperOver } from './paper.js?v=108';
 
 /* えがく 先は 2つ。
      out  … 作品の 大きさ そのまま。書き出し・録画・見本の 絵に つかう
@@ -752,6 +752,49 @@ function subCanvas(depth) {
   return s;
 }
 
+/* ふち（縁どり）。中身を 別の 紙に えがき、
+   その 形を ふちの 色で ぬった かげを まわりに ずらして かさねる。
+   太さは 作品の 大きさで 何px か（ふだの 大きさを 変えても 太さは そのまま） */
+const edgeCv = [];
+function edgePaper(i, W, H) {
+  let cv = edgeCv[i];
+  if (!cv) cv = edgeCv[i] = document.createElement('canvas');
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const g = cv.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalAlpha = 1; g.filter = 'none'; g.globalCompositeOperation = 'source-over';
+  g.clearRect(0, 0, W, H);
+  return g;
+}
+function withEdge(G, c, paint) {
+  const e = c.edge;
+  if (!e || !(e.w > 0)) { paint(G); return; }
+  const W = G.canvas.width, H = G.canvas.height;
+  const a = edgePaper(0, W, H);
+  a.setTransform(G.getTransform());
+  paint(a);
+  const b = edgePaper(1, W, H);
+  b.drawImage(a.canvas, 0, 0);
+  b.globalCompositeOperation = 'source-in';
+  b.fillStyle = e.color || '#1E1C14';
+  b.fillRect(0, 0, W, H);
+  const r = e.w * W / S.W;
+  G.save();
+  G.setTransform(1, 0, 0, 1, 0, 0);
+  G.filter = 'none';
+  // 太い ときは 内がわにも 輪を 足して すきまを うめる
+  const rings = r > 3 ? [r, r * .5] : [r];
+  for (const rr of rings) {
+    const n = Math.min(32, Math.max(12, Math.ceil(rr * 1.6)));
+    for (let k = 0; k < n; k++) {
+      const q = k / n * Math.PI * 2;
+      G.drawImage(b.canvas, Math.cos(q) * rr, Math.sin(q) * rr);
+    }
+  }
+  G.drawImage(a.canvas, 0, 0);
+  G.restore();
+}
+
 function paintScene(G, t, tracks = S.tracks, depth = 0) {
   for (const { c } of activeClips(t, tracks)) {
     if (c.kind === 'audio') continue;
@@ -801,9 +844,11 @@ function paintScene(G, t, tracks = S.tracks, depth = 0) {
         jzDraw(G, c.jz, lt * k + (c.inp || 0) * (c.speed || 1), S.W, S.H, S.playing && quality() < 1);
       }
       else if (c.kind === 'ugoku') {
-        G.filter = c.fxOff ? 'none' : filterStr(c.fx);
-        drawUgoku(G, c, lt, quality());
-        G.filter = 'none';
+        withEdge(G, c, g => {
+          g.filter = c.fxOff ? 'none' : filterStr(c.fx);
+          drawUgoku(g, c, lt, quality());
+          g.filter = 'none';
+        });
       }
       else if (c.kind === 'text') paintText(G, c, local, t);
       else if (c.kind === 'color') {
@@ -839,18 +884,22 @@ function paintScene(G, t, tracks = S.tracks, depth = 0) {
         const bmp = m && m.anim ? animFrame(m, lt * (c.speed || 1)) : null;
         if (bmp) {
           const { w, h } = fitSize(c, m);
-          G.filter = c.fxOff ? 'none' : filterStr(c.fx);
-          try { G.drawImage(bmp, -w / 2, -h / 2, w, h); } catch (e) { }
-          G.filter = 'none';
+          withEdge(G, c, g => {
+            g.filter = c.fxOff ? 'none' : filterStr(c.fx);
+            try { g.drawImage(bmp, -w / 2, -h / 2, w, h); } catch (e) { }
+            g.filter = 'none';
+          });
           G.restore();
           continue;
         }
         const ok = el && (c.kind === 'image' ? el.complete && el.naturalWidth : el.readyState >= 2);
         if (ok) {
           const { w, h } = fitSize(c, m);
-          G.filter = c.fxOff ? 'none' : filterStr(c.fx);
-          try { G.drawImage(el, -w / 2, -h / 2, w, h); } catch (e) { }
-          G.filter = 'none';
+          withEdge(G, c, g => {
+            g.filter = c.fxOff ? 'none' : filterStr(c.fx);
+            try { g.drawImage(el, -w / 2, -h / 2, w, h); } catch (e) { }
+            g.filter = 'none';
+          });
         } else if (m && m.poster) {
           const { w, h } = fitSize(c, m);
           try { G.drawImage(m.poster, -w / 2, -h / 2, w, h); } catch (e) { }
