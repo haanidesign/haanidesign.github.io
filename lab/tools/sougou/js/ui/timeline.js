@@ -2,12 +2,12 @@
 import {
   S, $, $$, clamp, r2, tc, uid, toast, buzz, snap as pushUndo,
   allClips, findClip, trackOf, duration, clipEnd, newTrack, freeSlot, selectedAll, setMany, syncLinked, fitsTrack
-} from '../state.js?v=109';
-import { MEDIA, paintPoster, paintPeaks } from '../media.js?v=109';
-import { bus } from '../bus.js?v=109';
-import { beatOn, stepSec, beatSec, nearestStep, beatAt } from '../beat.js?v=109';
-import { durOf as jzDur } from '../jz.js?v=109';
-import { moveTrack, delTrack, renameTrack, delSel, dupSel } from '../edit.js?v=109';
+} from '../state.js?v=110';
+import { MEDIA, paintPoster, paintPeaks } from '../media.js?v=110';
+import { bus } from '../bus.js?v=110';
+import { beatOn, stepSec, beatSec, nearestStep, beatAt } from '../beat.js?v=110';
+import { durOf as jzDur } from '../jz.js?v=110';
+import { moveTrack, delTrack, renameTrack, delSel, dupSel } from '../edit.js?v=110';
 
 const el = {};
 export function init() {
@@ -110,9 +110,14 @@ function drawClipBar() {
   const i = S.tracks.indexOf(t);
   const list = many || [head];
   /* ぜんぶの ふだが 動ける 行き先だけ 出す */
-  const canAll = nt => nt && list.every(x => fitsTrack(x.c, nt));
+  /* ⬆⬇ は おなじ なかまの 段（絵・動画は 映像の 段、文字は 文字の 段）にだけ 移す。
+     映像の ふだが 文字の 段に 入って しまうと わかりにくい */
+  const laneKind = k => k === 'audio' ? 'audio' : k === 'text' ? 'text' : 'video';
+  const kinds = [...new Set(list.map(x => laneKind(x.c.kind)))];
+  const canAll = nt => nt && list.every(x => fitsTrack(x.c, nt) && laneKind(x.c.kind) === nt.kind);
   const up = S.tracks.slice(0, i).reverse().find(canAll);
   const dn = S.tracks.slice(i + 1).find(canAll);
+  const nk = kinds.length === 1 ? kinds[0] : null;   // 新しい 段の なかま（まざって いれば 作らない）
   const lock = !many && t.lock;
   const b = (a2, label, title, off) =>
     `<button class="cb${off ? ' off' : ''}" data-c="${a2}" title="${title}"${off ? ' disabled' : ''}>${label}</button>`;
@@ -120,6 +125,7 @@ function drawClipBar() {
     (many ? `<span class="cn">${many.length}まい</span>` : '') +
     b('up', '⬆', 'ひとつ 上の 段へ', !up || lock) +
     b('dn', '⬇', 'ひとつ 下の 段へ', !dn || lock) +
+    b('nt', '＋段', 'この 上に 新しい 段を 作って そこへ 移す（かさねたい とき）', !nk || lock) +
     b('l', '◀', 'すこし 前へ', lock) +
     b('r', '▶', 'すこし うしろへ', lock) +
     (many ? '' : b('cut', '✂', 'いまの ところで 切る', lock) + b('dup', '⧉', 'ふやす', lock)) +
@@ -147,6 +153,20 @@ function drawClipBar() {
     }
     if (a2 === 'dup') { dupSel(); return; }
     if (a2 === 'cut') { splitHere(); return; }
+    if (a2 === 'nt') {
+      if (!nk) return;
+      const n = S.tracks.filter(x => x.kind === nk).length + 1;
+      const nt = newTrack(nk, ({ video: '映像', audio: '音', text: '文字' })[nk] + ' ' + n);
+      S.tracks.splice(Math.max(0, S.tracks.indexOf(t)), 0, nt);
+      list.forEach(x => {
+        x.t.clips = x.t.clips.filter(y => y !== x.c);
+        nt.clips.push(x.c);
+      });
+      S.selTrack = nt.id;
+      pushUndo(); bus.all(); buzz(14);
+      toast(`新しい 段「${nt.name}」に 移した`);
+      return;
+    }
     if (a2 === 'up' || a2 === 'dn') {
       const nt = a2 === 'up' ? up : dn;
       if (!nt) return;
