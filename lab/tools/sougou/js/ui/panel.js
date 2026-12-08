@@ -3,34 +3,36 @@
 import {
   S, $, $$, clamp, r2, tc, toast, duration, clipEnd, allClips, findClip, selected, selectedAll, setMany, newTrack, newClip,
   snap as pushUndo, syncLinked, uid, linkedOf, unlink
-} from '../state.js?v=110';
-import { MEDIA, paintPoster, paintPeaks, mediaLabel, importFiles, LOG } from '../media.js?v=110';
-import { eyedrop, thumbnail } from './extra.js?v=110';
-import { storeOk } from '../store.js?v=110';
-import { bus } from '../bus.js?v=110';
-import { haishokuPicker } from '../../../skin/haishoku.js?v=110';
-import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=110';
-import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=110';
+} from '../state.js?v=113';
+import { MEDIA, paintPoster, paintPeaks, mediaLabel, importFiles, LOG } from '../media.js?v=113';
+import { eyedrop, thumbnail } from './extra.js?v=113';
+import { storeOk } from '../store.js?v=113';
+import { bus } from '../bus.js?v=113';
+import { calcNum } from '../calc.js?v=113';
+import { haishokuPicker } from '../../../skin/haishoku.js?v=113';
+import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=113';
+import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=113';
 import { ready as jzReady, styles as jzStyles, newJz, durOf as jzDur, clearCache as jzClear, linesOf as jzLines, cutsOf as jzCuts,
   EDIT_GROUPS as JZ_EDIT, partList as jzParts, cutNow as jzCutNow, partPool as jzPool,
   techOf as jzTech, setTech as jzSetTech, setCutCount as jzSetCuts, cutCountOf as jzCutCount, ovOf as jzOv,
-  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=110';
-import { fontPick } from './fontpick.js?v=110';
-import { PAPER_KINDS, PAPER_BLENDS } from '../paper.js?v=110';
-import { PATS, DECOS } from '../pattern.js?v=110';
-import { koeBody, motteBody } from './koe.js?v=110';
-import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf, runTool } from '../ugoku.js?v=110';
+  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=113';
+import { fontPick } from './fontpick.js?v=113';
+import { PAPER_KINDS, PAPER_BLENDS } from '../paper.js?v=113';
+import { PATS, DECOS } from '../pattern.js?v=113';
+import { koeBody, motteBody } from './koe.js?v=113';
+import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf, runTool } from '../ugoku.js?v=113';
+import { hasKeys, keyAt, anyKeys, toggleKey, keyAll, delKeysHere, clearKeys, nearKey, setEase, keyTimes, EASES as KEASES, KPROPS } from '../keys.js?v=113';
 import { FX_IN, FX_OUT, FX_LOOP, EASES, ORDERS, fontList, fontFamily, addFontFile,
-  offOf, setOff, clearOff } from '../text.js?v=110';
+  offOf, setOff, clearOff } from '../text.js?v=113';
 import {
   addFromMedia, addText, addColor, addLyrics, delSel, dupSel, fitToMedia,
   addTrack, moveTrack, delTrack, renameTrack, saveProject, relink
-} from '../edit.js?v=110';
+} from '../edit.js?v=113';
 
 import {
   groupScene, openScene, sceneClips, keysFor, addArg, REP_PROPS, REP_MODES, newRep,
   copyFx, pasteFx, copyReps, pasteReps, hasFx, hasReps, BLENDS
-} from '../scene.js?v=110';
+} from '../scene.js?v=113';
 
 const DOCK_Q = '(min-width:980px) and (orientation:landscape)';
 export const docked = () => window.matchMedia(DOCK_Q).matches;
@@ -214,10 +216,12 @@ function range(label, val, min, max, step, unit, fn) {
   i.addEventListener('change', () => { show(); fn(+i.value, true); pushUndo(); });
   // 数字を おす → 打ちこむ。から のまま OK すると さわる まえに もどる
   v.addEventListener('click', () => {
-    const a = prompt(`${label}（${min}〜${max}）\nからのまま OK で さわる まえの ${r2(start)} に もどります`, r2(+i.value));
+    const a = prompt(`${label}（${min}〜${max}）\n計算も できます（100*2・+30 など）。からのまま OK で さわる まえの ${r2(start)} に もどります`, r2(+i.value));
     if (a === null) return;
-    const n = a.trim() === '' ? start : +a;
-    if (!isFinite(n)) { toast('数字を 入れて'); return; }
+    /* 「+30」「*2」の ように 記号から 書くと、いまの 数に たす・かける（「-10」は そのまま -10） */
+    const t = a.trim();
+    const n = t === '' ? start : (/^[+*/×÷＋＊]/.test(t) ? calcNum(r2(+i.value) + t, unit || '') : calcNum(t, unit || ''));
+    if (n === null || !isFinite(n)) { toast('数字か 計算を 入れて（100*2 など）'); return; }
     i.value = clamp(n, +min, +max);
     show(); fn(+i.value, true); pushUndo();
   });
@@ -229,6 +233,20 @@ function rz(node, reset) {
   b.type = 'button'; b.title = 'この 行を もとに もどす';
   b.addEventListener('click', () => { reset(); pushUndo(); live(); draw(); });
   node.appendChild(b);
+  return node;
+}
+/* 行の おしりに ◇（キーフレーム）。おすと いまの 時間に キーを 打つ／ある ときは けす。
+   キーの ある 行は 時間を 動かして 値を かえると その 時間に キーが ふえる */
+function kf(node, c, props) {
+  const lt = S.time - c.start;
+  const has = props.some(p => hasKeys(c, p));
+  const here = props.some(p => keyAt(c, p, lt));
+  const b = el('button', 'btn-sm kfb' + (has ? ' has' : '') + (here ? ' here' : ''), here ? '◆' : '◇');
+  b.type = 'button';
+  b.title = here ? 'この 時間の キーを けす' : has ? 'この 時間に キーを 打つ' : 'キーを 打つ（時間で 変えられる ように なる）';
+  b.addEventListener('click', () => { toggleKey(c, props); pushUndo(); live(); draw(); });
+  node.appendChild(b);
+  if (has) node.classList.add('keyed');
   return node;
 }
 function pick(label, opts, val, fn) {
@@ -593,30 +611,30 @@ function clipBody(c) {
       const lk = c.sxLink !== false;
       const nb = c.kind !== 'text';      // 文字は 字くばりに ななめ・反転が ある
       w.appendChild(group('かたち', [
-        rz(range('よこ', c.x, -S.W, S.W, 1, '', v => { c.x = v; live(); }), () => { c.x = 0; }),
-        rz(range('たて', c.y, -S.H, S.H, 1, '', v => { c.y = v; live(); }), () => { c.y = 0; }),
-        rz(range('おく', XF('z', 0), -800, 600, 5, '', v => { c.z = v; live(); }), () => { c.z = 0; }),
-        rz(range('大きさ', c.scale, .05, 4, .01, 'x', v => { c.scale = v; live(); }), () => { c.scale = 1; }),
-        rz(range('のび よこ', XF('sx', 1), .05, 4, .01, 'x', (v, done) => {
+        kf(rz(range('よこ', c.x, -S.W, S.W, 1, '', v => { c.x = v; live(); }), () => { c.x = 0; }), c, ['x']),
+        kf(rz(range('たて', c.y, -S.H, S.H, 1, '', v => { c.y = v; live(); }), () => { c.y = 0; }), c, ['y']),
+        kf(rz(range('おく', XF('z', 0), -800, 600, 5, '', v => { c.z = v; live(); }), () => { c.z = 0; }), c, ['z']),
+        kf(rz(range('大きさ', c.scale, .05, 4, .01, 'x', v => { c.scale = v; live(); }), () => { c.scale = 1; }), c, ['scale']),
+        kf(rz(range('のび よこ', XF('sx', 1), .05, 4, .01, 'x', (v, done) => {
           if (lk) c.sy = clamp(XF('sy', 1) * v / XF('sx', 1), .05, 4);
           c.sx = v; live(); if (done && lk) draw();
-        }), () => { c.sx = 1; if (lk) c.sy = 1; }),
-        rz(range('のび たて', XF('sy', 1), .05, 4, .01, 'x', (v, done) => {
+        }), () => { c.sx = 1; if (lk) c.sy = 1; }), c, lk ? ['sx', 'sy'] : ['sx']),
+        kf(rz(range('のび たて', XF('sy', 1), .05, 4, .01, 'x', (v, done) => {
           if (lk) c.sx = clamp(XF('sx', 1) * v / XF('sy', 1), .05, 4);
           c.sy = v; live(); if (done && lk) draw();
-        }), () => { c.sy = 1; if (lk) c.sx = 1; }),
+        }), () => { c.sy = 1; if (lk) c.sx = 1; }), c, lk ? ['sx', 'sy'] : ['sy']),
         grid('のびの つなぎ', [btn(lk ? '🔗 よこ たて いっしょ' : '✂ よこ たて べつべつ', 'btn-sm' + (lk ? ' on' : ''),
           () => { c.sxLink = !lk; draw(); })]),
-        rz(range('かたむき', c.rot, -180, 180, 1, '°', v => { c.rot = v; live(); }), () => { c.rot = 0; }),
-        rz(range('たて回転', XF('rx', 0), -180, 180, 1, '°', v => { c.rx = v; live(); }), () => { c.rx = 0; }),
-        rz(range('よこ回転', XF('ry', 0), -180, 180, 1, '°', v => { c.ry = v; live(); }), () => { c.ry = 0; }),
-        nb ? rz(range('ななめ よこ', XF('skx', 0), -60, 60, 1, '°', v => { c.skx = v; live(); }), () => { c.skx = 0; }) : null,
-        nb ? rz(range('ななめ たて', XF('sky', 0), -60, 60, 1, '°', v => { c.sky = v; live(); }), () => { c.sky = 0; }) : null,
+        kf(rz(range('かたむき', c.rot, -180, 180, 1, '°', v => { c.rot = v; live(); }), () => { c.rot = 0; }), c, ['rot']),
+        kf(rz(range('たて回転', XF('rx', 0), -180, 180, 1, '°', v => { c.rx = v; live(); }), () => { c.rx = 0; }), c, ['rx']),
+        kf(rz(range('よこ回転', XF('ry', 0), -180, 180, 1, '°', v => { c.ry = v; live(); }), () => { c.ry = 0; }), c, ['ry']),
+        nb ? kf(rz(range('ななめ よこ', XF('skx', 0), -60, 60, 1, '°', v => { c.skx = v; live(); }), () => { c.skx = 0; }), c, ['skx']) : null,
+        nb ? kf(rz(range('ななめ たて', XF('sky', 0), -60, 60, 1, '°', v => { c.sky = v; live(); }), () => { c.sky = 0; }), c, ['sky']) : null,
         nb ? grid('反転', [
           btn('⇋ よこ', 'btn-sm' + (c.flipH ? ' on' : ''), () => { c.flipH = !c.flipH; pushUndo(); live(); draw(); }),
           btn('⇵ たて', 'btn-sm' + (c.flipV ? ' on' : ''), () => { c.flipV = !c.flipV; pushUndo(); live(); draw(); })
         ]) : null,
-        rz(range('すけ', c.opacity, 0, 1, .01, '', v => { c.opacity = v; live(); }), () => { c.opacity = 1; }),
+        kf(rz(range('すけ', c.opacity, 0, 1, .01, '', v => { c.opacity = v; live(); }), () => { c.opacity = 1; }), c, ['opacity']),
         c.kind !== 'text'
           ? pick('おさめ方', [['contain', 'ぜんぶ 入れる'], ['cover', '画面を うめる'], ['fill', 'ひきのばす']],
             c.fit, v => { c.fit = v; live(); }) : null,
@@ -632,10 +650,12 @@ function clipBody(c) {
         ]),
         grid('ぜんぶ', [btn('↺ 形を ぜんぶ もどす', 'btn-sm btn-p', () => {
           c.x = c.y = 0; c.scale = 1; c.rot = 0; c.opacity = 1;
+          clearKeys(c);
           ['sx', 'sy', 'rx', 'ry', 'z', 'skx', 'sky', 'flipH', 'flipV', 'sxLink'].forEach(k => { delete c[k]; });
           pushUndo(); live(); draw();
         })])
       ]));
+      w.appendChild(keyGroup(c, nb));
     }
   }
 
@@ -809,6 +829,42 @@ function clipBody(c) {
     w.appendChild(hint(`もとの 素材: ${m.name}<br>${r2(m.dur)}s の うち ${r2(c.inp)}s から つかって いる`));
   }
   return w;
+}
+
+/* --- かたちの キーフレーム --- */
+function keyGroup(c, nb) {
+  const on = anyKeys(c);
+  const props = KPROPS.filter(p => nb || (p !== 'skx' && p !== 'sky'));
+  const go = dir => {
+    const t = nearKey(c, dir);
+    if (t === null) { toast(dir < 0 ? '前の キーは ありません' : 'つぎの キーは ありません'); return; }
+    bus.seek(t);
+  };
+  const n = on ? keyTimes(c).length : 0;
+  return group('キーフレーム', [
+    on ? hint(`この ふだには キーが <b>${n}か所</b> あります（ふだの 上の ◆）。`) :
+      hint('かたちの 行の <b>◇</b> を おすと、その 値に キーを 打てます。時間を 動かして 値を かえると そこにも キーが できて、あいだが なめらかに 動きます。'),
+    grid(null, [
+      btn('◀ 前の キー', 'btn-sm', () => go(-1)),
+      btn('つぎの キー ▶', 'btn-sm', () => go(1)),
+      btn('◆ ぜんぶ 打つ', 'btn-sm btn-y', () => { keyAll(c, props); pushUndo(); live(); draw(); toast('いまの かたちを キーに した'); }),
+      on ? btn('✕ ここの キーを けす', 'btn-sm', () => {
+        const k = delKeysHere(c);
+        if (!k) { toast('この 時間に キーは ありません'); return; }
+        pushUndo(); live(); draw();
+      }) : null
+    ].filter(Boolean)),
+    on ? pick('つなぎ方', KEASES, (() => {
+      const lt = S.time - c.start;
+      const k = KPROPS.map(p => keyAt(c, p, lt)).find(Boolean);
+      return (k && k.e) || 'smooth';
+    })(), v => { setEase(c, v); live(); }) : null,
+    on ? hint('つなぎ方は いまの 時間の キーから つぎの キーまでに かかります（ここに キーが なければ ぜんぶ）。') : null,
+    on ? grid(null, [btn('キーを ぜんぶ けす', 'btn-sm btn-p', () => {
+      if (!confirm('この ふだの キーを ぜんぶ けします（いまの かたちは のこります）。いい？')) return;
+      clearKeys(c); pushUndo(); live(); draw();
+    })]) : null
+  ]);
 }
 
 /* --- エフェクト（かさね方・ON/OFF・写し） --- */
@@ -2131,7 +2187,7 @@ function settingBody() {
       return grid('素材に 合わせる', vis.slice(0, 8).map(x =>
         btn(`${(x.name || '素材').slice(0, 10)} ${x.w}×${x.h}`, 'btn-sm', () => { fitToMedia(x); draw(); })));
     })(),
-    pick('コマ数', [['24', '24 fps'], ['30', '30 fps'], ['60', '60 fps']], S.fps, v => { S.fps = +v; bus.all(); }),
+    pick('コマ数', [['12', '12 fps'], ['24', '24 fps'], ['30', '30 fps'], ['60', '60 fps']], S.fps, v => { S.fps = +v; bus.all(); }),
     color('下じき', S.bg, v => { S.bg = v; bus.stage(); })
   ]));
   w.appendChild(durGroup());
@@ -2539,6 +2595,9 @@ function helpBody() {
   <p>動画工房の 編集に、総合工房の「動く絵」（レイヤー・パペット・ミニSpine・文字）を 足した 道具です。</p>
   <p><b>🏃 動く絵</b> … 左の「動く絵」から 置く。ふだを えらんで「✏ 中を なおす」で 総合工房が 上に ひらき、
   おわったら 上の「◀ 動画に もどる」。なおした ぶんは ↶ で もどせます。</p>
+  <p><b>◆ キーフレーム</b> … ふだの かたちの 行の ◇ を おすと、その 時間に キーを 打てます。時間を 動かして 値を かえると
+  そこにも キーが できて、あいだが 動きます。ふだの 上の ◆ を おすと その 時間へ とびます。</p>
+  <p><b>数字の 欄</b> … 100*2・(1+2)*3・50%・30° の ように 計算や 単位も 打てます。数字の ボタンで「+30」と 打つと いまの 数に たします。</p>
   <p><b>↗ 総合工房へ</b> … 左の 列の いちばん下の なかま（↗ の しるしの ある 道具と 上の 🦴）は、
   総合工房の 画面に 切りかわります。ほかの 道具は この 画面の 中で おわります。</p>
   <p><b>保存</b> … PC で 動かして いる ときは 上の「新規／保存／別名で保存／作品一覧」で PC に 保存（Ctrl+S）。

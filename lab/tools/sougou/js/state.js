@@ -1,5 +1,5 @@
 /* 作品の 中身と、もどす／やりなおし。 */
-import { bus } from './bus.js?v=110';
+import { bus } from './bus.js?v=113';
 
 export const $  = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -161,7 +161,10 @@ export function freeLane(kind, items) {
 
 /* ---- もどす／やりなおし ---- */
 let HIST = [], HPOS = -1;
+/* 記録する 前に よぶ もの（キーフレーム：さわった 値を キーに する） */
+export const hooks = { beforeSnap: null };
 export function snap() {
+  if (hooks.beforeSnap) hooks.beforeSnap();
   const s = JSON.stringify({ tracks: S.tracks, sel: S.sel, beat: S.beat, master: S.master, loop: S.loop, scenes: S.scenes, edit: S.edit });
   if (HIST[HPOS] === s) return;
   HIST = HIST.slice(0, HPOS + 1);

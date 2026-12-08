@@ -2,35 +2,40 @@
 import {
   S, $, $$, clamp, r2, tc, toast, duration, allClips, findClip, selected, freeLane,
   bootProject, resetHist, snap as pushUndo, undo, redo, canUndo, canRedo, tidyTracks
-} from './state.js?v=110';
-import { wire, bus } from './bus.js?v=110';
-import { MEDIA, importFiles, hookAll } from './media.js?v=110';
-import { takeHandoff, doneHandoff } from './handoff.js?v=110';
-import { useCanvas, renderStage, renderOut, renderFull, outCanvas, fitView, view, setQuality, clearTrans, GUIDES } from './render.js?v=110';
-import { seek, play, pause, toggle, exportMovie, cancelExport, canExport, refreshVoices } from './play.js?v=110';
-import { exportMp4, hasCodecs, clearAudioCache } from './mp4.js?v=110';
-import { beatOn, beatSec, beatAt } from './beat.js?v=110';
-import * as TL from './ui/timeline.js?v=110';
-import * as P from './ui/panel.js?v=110';
-import { attachTaps, attachStage, attachPinchZoom } from './ui/gesture.js?v=110';
+} from './state.js?v=113';
+import { wire, bus } from './bus.js?v=113';
+import { MEDIA, importFiles, hookAll } from './media.js?v=113';
+import { takeHandoff, doneHandoff } from './handoff.js?v=113';
+import { useCanvas, renderStage, renderOut, renderFull, outCanvas, fitView, view, setQuality, clearTrans, GUIDES } from './render.js?v=113';
+import { seek, play, pause, toggle, exportMovie, cancelExport, canExport, refreshVoices } from './play.js?v=113';
+import { exportMp4, hasCodecs, clearAudioCache } from './mp4.js?v=113';
+import { beatOn, beatSec, beatAt } from './beat.js?v=113';
+import * as TL from './ui/timeline.js?v=113';
+import * as P from './ui/panel.js?v=113';
+import { attachTaps, attachStage, attachPinchZoom } from './ui/gesture.js?v=113';
 import {
   addFromMedia, addText, addColor, delSel, dupSel, openProject, relink
-} from './edit.js?v=110';
-import { addFontFile } from './text.js?v=110';
-import { makePack, openPack, zip } from './pack.js?v=110';
-import { showStart } from './ui/start.js?v=110';
-import { openDemo } from './demo.js?v=110';
-import { autoSaver, loadDoc, getBlob, newId, listDocs } from './store.js?v=110';
-import { trackOf, rootTracks } from './state.js?v=110';
-import { usedUgp, setUgokuSave, runTool, ugokuReady } from './ugoku.js?v=110';
-import { initSakuhin, markClean, markNew, save as skSave } from './sakuhin.js?v=110';
-import { setKoeHooks } from './ui/koe.js?v=110';
-import { initToolGroups, initListGrip } from './ui/kobo.js?v=110';
-import { setMute, isMuted } from './media.js?v=110';
-import { groupScene } from './scene.js?v=110';
-import { closeScene, editing } from './scene.js?v=110';
-import { initExtra } from './ui/extra.js?v=110';
-import { watchColors } from '../../../haani-color.js?v=110';
+} from './edit.js?v=113';
+import { addFontFile } from './text.js?v=113';
+import { makePack, openPack, zip } from './pack.js?v=113';
+import { showStart } from './ui/start.js?v=113';
+import { openDemo } from './demo.js?v=113';
+import { autoSaver, loadDoc, getBlob, newId, listDocs } from './store.js?v=113';
+import { trackOf, rootTracks } from './state.js?v=113';
+import { usedUgp, setUgokuSave, runTool, ugokuReady } from './ugoku.js?v=113';
+import { initSakuhin, markClean, markNew, save as skSave } from './sakuhin.js?v=113';
+import { setKoeHooks } from './ui/koe.js?v=113';
+import { initToolGroups, initListGrip } from './ui/kobo.js?v=113';
+import { setMute, isMuted } from './media.js?v=113';
+import { groupScene } from './scene.js?v=113';
+import { closeScene, editing } from './scene.js?v=113';
+import { initExtra } from './ui/extra.js?v=113';
+import { wireCalc } from './calc.js?v=113';
+import { quickSize } from './ui/quick.js?v=113';
+import { hooks as stHooks } from './state.js?v=113';
+import { commitKeys } from './keys.js?v=113';
+stHooks.beforeSnap = commitKeys;
+import { watchColors } from '../../../haani-color.js?v=113';
 
 const cv = $('#stageCv');
 useCanvas(cv);
@@ -169,7 +174,11 @@ wire({
 
 /* ---------- 上バー ---------- */
 $('#home').onclick = backToStart;
-$('#docSize').onclick = () => P.open('setting');
+/* 大きさ・コマ数は その 場の 小さな メニューで 変える（くわしくは 設定の 欄） */
+bus.openPanel = k => P.open(k);
+$('#docSize').onclick = () => quickSize($('#docSize'));
+$('#docSize').title = 'おすと 大きさ・コマ数を その 場で 変えられる';
+if ($('#status')) { $('#status').onclick = () => quickSize($('#status')); $('#status').title = 'おすと 大きさ・コマ数を 変えられる'; }
 
 /* ---------- 作業中の 画質 ----------
    動画を のせると 毎コマ 原寸で 描き直すのが おもい。
@@ -567,7 +576,13 @@ async function exportPng(opt = {}) {
   }
 }
 
+/* 書き出しの あとは 再生の 位置を もとに もどす（やめた ときも） */
 async function doExport(opt = {}) {
+  const keepT = S.time;
+  try { return await doExport1(opt); }
+  finally { pause(); seek(keepT); TL.follow && TL.follow(); drawAll(); }
+}
+async function doExport1(opt = {}) {
   if (S.edit.length) { while (S.edit.length) closeScene(); toast('シーンを とじて 書き出します'); }
   if (!allClips().length) { toast('まだ なにも 置いていない'); return; }
   if (opt.kind === 'png' || opt.kind === 'pngalpha') {
@@ -617,6 +632,13 @@ async function doExport(opt = {}) {
   } finally { busy(false); drawAll(); }
 }
 $('#busyCancel').onclick = () => { exStop = true; cancelExport(); };
+/* 書き出し中は Esc で やめる */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !$('#busy').classList.contains('on')) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  exStop = true; cancelExport();
+  $('#busyMsg').textContent = 'やめて います…';
+}, true);
 
 /* ---------- キー（PCで つかう とき） ---------- */
 document.addEventListener('keydown', e => {
@@ -816,6 +838,7 @@ TL.setZoom(60, 0);
 playUI();
 setTool('select');
 initExtra({ save: (b, n) => save(b, n), open: k => P.open(k) });
+wireCalc();
 watchColors();
 
 /* さくひんが あれば はじめの 画面、なければ そのまま はじめる */

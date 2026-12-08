@@ -308,3 +308,39 @@ body.basic #zmFit, body.basic #status, body.basic #fno{ display:none !important;
 #tools .tool.jump{ position:relative; }
 #tools .tool.jump::after{ content:'↗'; position:absolute; top:3px; right:6px; font-size:.68rem; font-weight:800; color:var(--ink); line-height:1; }
 #tools .toolhead.jumphead{ color:var(--ink); }
+
+/* かたちの キーフレーム */
+.row > .kfb{ flex:0 0 26px; min-width:26px; min-height:30px; padding:0; font-size:.8rem; color:var(--ink2); }
+.row:has(> .kfb) input[type=range]{ min-width:0; }
+.row:has(> .kfb) > .rz{ flex-basis:28px; min-width:28px; }
+.row > .kfb.has{ color:var(--ink); }
+.row > .kfb.here{ background:var(--main); color:var(--ink); }
+.row.keyed > label{ font-weight:800; }
+.row.keyed > label::after{ content:' ◆'; font-size:.62rem; color:var(--ink); }
+.clip .kfdot{
+  position:absolute; bottom:3px; width:9px; height:9px; margin-left:-4.5px;
+  background:var(--main); border:1.5px solid var(--ink); transform:rotate(45deg);
+  z-index:3; cursor:pointer; box-sizing:border-box;
+}
+
+/* 大きさ・コマ数の その場 メニュー */
+.qmenu{
+  position:fixed; z-index:300; width:min(340px, calc(100vw - 16px)); box-sizing:border-box;
+  background:#FFFEF7; border:1px solid var(--line); border-top:1.5px solid var(--ink); border-radius:16px;
+  padding:.55rem .6rem .5rem; box-shadow:none;
+}
+.qmenu .qm-h{ font-size:.72rem; font-weight:800; color:var(--ink); margin:.15rem .1rem .3rem; }
+.qmenu .qm-row{ display:flex; flex-wrap:wrap; gap:.3rem; margin-bottom:.45rem; }
+.qmenu .qm-b{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
+  min-width:70px; min-height:34px; padding:.2rem .55rem; border-radius:999px;
+  border:1px solid var(--line); background:#fff; color:var(--ink); box-shadow:none; cursor:pointer;
+}
+.qmenu .qm-b b{ font-size:.78rem; }
+.qmenu .qm-b small{ font-size:.6rem; color:var(--ink2); }
+.qmenu .qm-b.on{ background:var(--main); border-color:var(--ink); }
+.qmenu .qm-b:hover{ background:var(--main-soft); }
+.qmenu .qm-b.on:hover{ background:var(--main); }
+.qmenu .qm-foot{ margin:0; justify-content:flex-end; }
+.qmenu .qm-foot .qm-b{ flex-direction:row; }
+#status{ cursor:pointer; }

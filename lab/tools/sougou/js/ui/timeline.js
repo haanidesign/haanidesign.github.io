@@ -2,12 +2,13 @@
 import {
   S, $, $$, clamp, r2, tc, uid, toast, buzz, snap as pushUndo,
   allClips, findClip, trackOf, duration, clipEnd, newTrack, freeSlot, selectedAll, setMany, syncLinked, fitsTrack
-} from '../state.js?v=110';
-import { MEDIA, paintPoster, paintPeaks } from '../media.js?v=110';
-import { bus } from '../bus.js?v=110';
-import { beatOn, stepSec, beatSec, nearestStep, beatAt } from '../beat.js?v=110';
-import { durOf as jzDur } from '../jz.js?v=110';
-import { moveTrack, delTrack, renameTrack, delSel, dupSel } from '../edit.js?v=110';
+} from '../state.js?v=113';
+import { MEDIA, paintPoster, paintPeaks } from '../media.js?v=113';
+import { bus } from '../bus.js?v=113';
+import { beatOn, stepSec, beatSec, nearestStep, beatAt } from '../beat.js?v=113';
+import { durOf as jzDur } from '../jz.js?v=113';
+import { moveTrack, delTrack, renameTrack, delSel, dupSel } from '../edit.js?v=113';
+import { keyTimes, shiftKeys, anyKeys } from '../keys.js?v=113';
 
 const el = {};
 export function init() {
@@ -356,6 +357,21 @@ function clipEl(c) {
       body.appendChild(f);
     }
   }
+  /* キーフレームの しるし。おすと その 時間へ とぶ */
+  if (c.kf && anyKeys(c)) {
+    keyTimes(c).forEach(kt => {
+      if (kt > c.dur + 1e-6) return;
+      const k = document.createElement('i');
+      k.className = 'kfdot'; k.style.left = t2x(kt) + 'px';
+      k.title = 'キー ' + r2(c.start + kt) + 's（おすと ここへ）';
+      k.addEventListener('pointerdown', e => {
+        e.stopPropagation(); e.preventDefault();
+        S.sel = c.id;
+        bus.seek(c.start + kt); bus.all();
+      });
+      d.appendChild(k);
+    });
+  }
   if (c.fin > 0) body.appendChild(fadeMark('left', t2x(c.fin)));
   if (c.fout > 0) body.appendChild(fadeMark('right', t2x(c.fout)));
   return d;
@@ -559,6 +575,11 @@ function grab(e) {
       S.selTrack = lane.dataset.tid; S.sel = null; S.selChar = null;
       if (S.tool !== 'pick') S.selMany = [];
       bus.all();
+    } else if (S.sel || (S.selMany || []).length) {
+      /* 段の 下の 何も ない ところ でも はずす */
+      S.sel = null; S.selChar = null;
+      if (S.tool !== 'pick') S.selMany = [];
+      bus.all();
     }
     return;
   }
@@ -651,6 +672,8 @@ document.addEventListener('pointermove', e => {
     if (ni < 0) { ns -= ni / (c.speed || 1); d += ni / (c.speed || 1); ni = 0; }
     if (d < 1 / S.fps) return;
     c.start = Math.max(0, ns); c.dur = d; c.inp = ni;
+    /* 頭を 切ると キーフレームも 中身に あわせて ずらす */
+    if (drag.before.kf) { const k = shiftKeys(drag.before.kf, -(c.start - drag.start0)); if (k) c.kf = k; else delete c.kf; }
   } else {
     let d = snapTo(drag.start0 + drag.dur0 + dt, c.id) - c.start;
     d = Math.max(1 / S.fps, d);
@@ -740,6 +763,11 @@ export function splitAt(f, t, quiet) {
   const off = t - c.start;
   b.start = t; b.dur = c.dur - off; b.inp = c.inp + off * (c.speed || 1); b.fin = 0;
   c.dur = off; c.fout = 0;
+  /* 切り口の がわの 出る・消える うごきも はずす（まん中で もう一度 出て くると へん） */
+  if (b.anim && b.anim !== 'kenburns') b.anim = 'none';
+  if (c.kind === 'text' && c.text) { c.text.fxOut = 'none'; if (b.text) b.text.fxIn = 'none'; }
+  /* キーフレームは うしろ半分の 頭に あわせて ずらす */
+  if (c.kf) { const k = shiftKeys(c.kf, -off); if (k) b.kf = k; else delete b.kf; }
   f.t.clips.push(b);
   if (!quiet) {
     /* つないだ ふだ（前後に ばらした 文字PV）も 同じ ところで 切って、

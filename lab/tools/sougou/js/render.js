@@ -1,15 +1,17 @@
 /* ステージ（プレビュー）に えがく。 */
-import { S, clamp, findClip } from './state.js?v=110';
-import { MEDIA, animFrame } from './media.js?v=110';
-import { drawText as paintText, textBox, glyphSpots } from './text.js?v=110';
-import { beatOn, beatAt } from './beat.js?v=110';
-import { drawPat, drawDeco } from './pattern.js?v=110';
-import { drawTrans } from './trans.js?v=110';
-import { camAt } from './camera.js?v=110';
-import { draw as jzDraw } from './jz.js?v=110';
-import { sceneTime, withArgs, repPose } from './scene.js?v=110';
-import { drawUgoku, ugSize } from './ugoku.js?v=110';
-import { paperOver } from './paper.js?v=110';
+import { S, clamp, findClip } from './state.js?v=113';
+import { MEDIA, animFrame } from './media.js?v=113';
+import { drawText as paintText, textBox, glyphSpots } from './text.js?v=113';
+import { beatOn, beatAt } from './beat.js?v=113';
+import { drawPat, drawDeco } from './pattern.js?v=113';
+import { drawTrans } from './trans.js?v=113';
+import { camAt } from './camera.js?v=113';
+import { draw as jzDraw } from './jz.js?v=113';
+import { sceneTime, withArgs, repPose } from './scene.js?v=113';
+import { drawUgoku, ugSize } from './ugoku.js?v=113';
+import { paperOver } from './paper.js?v=113';
+import { syncKeys, applyKeys } from './keys.js?v=113';
+import { bus } from './bus.js?v=113';
 
 /* えがく 先は 2つ。
      out  … 作品の 大きさ そのまま。書き出し・録画・見本の 絵に つかう
@@ -451,6 +453,7 @@ export function renderOut(t = S.time) {
 }
 /** 原寸で 1枚 焼く（書き出し・写真 用）。画質は そのあと もとに もどす */
 export function renderFull(t = S.time) {
+  liveT = null;
   const keep = quality();
   setQuality(1);
   const c = renderOut(t);
@@ -460,13 +463,21 @@ export function renderFull(t = S.time) {
 }
 
 /** 画面に 出す ぶん。わくの 外も うっすら 見せる */
+let liveT = null, kfPanelT = 0;
 export function renderStage(t = S.time, handles = true) {
+  liveT = null;
   if (!V || !vcv) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const r = vcv.getBoundingClientRect();
   const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
   if (vcv.width !== w || vcv.height !== h) { vcv.width = w; vcv.height = h; }
 
+  /* キーフレームの ある ふだは、いまの 時間の 値を c.x などに 入れて おく。
+     変わったら 欄の 数字も 書きなおす（さいせい中は しない） */
+  if (t === S.time) {
+    if (syncKeys(S.time) && !S.playing) { clearTimeout(kfPanelT); kfPanelT = setTimeout(() => bus.panel(), 60); }
+    liveT = stepTime(t);
+  }
   renderOut(t);                       // わくの 中は いつも これ
 
   V.setTransform(1, 0, 0, 1, 0, 0);
@@ -809,10 +820,12 @@ function paintScene(G, t, tracks = S.tracks, depth = 0) {
       const back = k * mb * 0.05;
       const lt = local - back;
       if (lt < 0) continue;
+      /* キーフレーム：この 時間の 値を 一時的に 入れる（いま 画面で さわって いる ときは そのまま） */
+      const unK = c.kf ? applyKeys(c, lt, S.time, k === 0 && depth === 0 && liveT !== null && t === liveT) : null;
       const pose = poseOf(c, lt);
       const fade = k === 0 ? 1 : (1 - k / steps) * .5;
       const alpha = pose.alpha * fade;
-      if (alpha <= 0.002) continue;
+      if (alpha <= 0.002) { if (unK) unK(); continue; }
 
       G.save();
       G.globalAlpha = clamp(alpha, 0, 1);
@@ -890,6 +903,7 @@ function paintScene(G, t, tracks = S.tracks, depth = 0) {
             g.filter = 'none';
           });
           G.restore();
+          if (unK) unK();
           continue;
         }
         const ok = el && (c.kind === 'image' ? el.complete && el.naturalWidth : el.readyState >= 2);
@@ -906,6 +920,7 @@ function paintScene(G, t, tracks = S.tracks, depth = 0) {
         }
       }
       G.restore();
+      if (unK) unK();
     }
   }
   G.globalAlpha = 1; G.filter = 'none';

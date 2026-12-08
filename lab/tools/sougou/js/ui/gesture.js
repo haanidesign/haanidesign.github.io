@@ -2,10 +2,10 @@
    ・ステージ … 1本で うごかす、2本で 大きさと かたむき
    ・どこでも … 2本指トン＝もどす、3本指トン＝やりなおし
    ・タイムライン … 2本指で つまんで 時間じくを のばす／ちぢめる */
-import { S, clamp, findClip, selected, snap as pushUndo, buzz } from '../state.js?v=110';
-import { clipBox, handlePoints, toProject, panView, zoomAt, charSpots, view } from '../render.js?v=110';
-import { setOff, offOf } from '../text.js?v=110';
-import { bus } from '../bus.js?v=110';
+import { S, clamp, findClip, selected, snap as pushUndo, buzz } from '../state.js?v=113';
+import { clipBox, handlePoints, toProject, panView, zoomAt, charSpots, view } from '../render.js?v=113';
+import { setOff, offOf } from '../text.js?v=113';
+import { bus } from '../bus.js?v=113';
 
 const TAP_MS = 360;     // これより 長く さわって いたら トンでは ない
 const TAP_SLOP = 18;    // これくらいの ずれなら 止まって いたと みなす
@@ -190,7 +190,7 @@ export function attachStage(cv) {
       st = { mode: 'move', c, p, x0: c.x, y0: c.y, moved: false, T: snapTargets(c) };
       lastGuide = '';
     } else {
-      st = { mode: 'pan', sx: e.clientX, sy: e.clientY, moved: false };
+      st = { mode: 'pan', sx: e.clientX, sy: e.clientY, ox: e.clientX, oy: e.clientY, moved: false };
     }
   });
 
@@ -212,7 +212,7 @@ export function attachStage(cv) {
     if (st.mode === 'pan') {
       panView(e.clientX - st.sx, e.clientY - st.sy);
       st.sx = e.clientX; st.sy = e.clientY;
-      st.moved = true;
+      if (Math.hypot(e.clientX - st.ox, e.clientY - st.oy) > 5) st.moved = true;   // ちょんと おした だけは 動かして いない
       bus.stage();
       return;
     }
@@ -277,6 +277,10 @@ export function attachStage(cv) {
     if (S._guides || S._readout) { S._guides = null; S._readout = null; bus.stage(); }
     if (pts.size === 0 && st) {
       if (st.moved && st.mode !== 'pan') { pushUndo(); bus.panel(); }
+      /* 何も ない ところを ちょんと おした → えらんで いる ものを はずす */
+      else if (st.mode === 'pan' && !st.moved && !st.multi && (S.sel || (S.selMany || []).length || S.selChar !== null)) {
+        S.sel = null; S.selMany = []; S.selChar = null; bus.all();
+      }
       st = null;
     }
   };
