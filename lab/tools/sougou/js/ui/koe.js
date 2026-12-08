@@ -7,7 +7,7 @@
    声を 作る・もってくる は PC の 総合工房サーバー（ランチャーから 起動）ごしに 動く。
    公開版には その 口が 無いので、説明だけ 出す。 */
 
-import { S } from '../state.js?v=113';
+import { S } from '../state.js?v=114';
 
 const API = '/api/kobo';
 let redraw = () => {};

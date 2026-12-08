@@ -2,40 +2,40 @@
 import {
   S, $, $$, clamp, r2, tc, toast, duration, allClips, findClip, selected, freeLane,
   bootProject, resetHist, snap as pushUndo, undo, redo, canUndo, canRedo, tidyTracks
-} from './state.js?v=113';
-import { wire, bus } from './bus.js?v=113';
-import { MEDIA, importFiles, hookAll } from './media.js?v=113';
-import { takeHandoff, doneHandoff } from './handoff.js?v=113';
-import { useCanvas, renderStage, renderOut, renderFull, outCanvas, fitView, view, setQuality, clearTrans, GUIDES } from './render.js?v=113';
-import { seek, play, pause, toggle, exportMovie, cancelExport, canExport, refreshVoices } from './play.js?v=113';
-import { exportMp4, hasCodecs, clearAudioCache } from './mp4.js?v=113';
-import { beatOn, beatSec, beatAt } from './beat.js?v=113';
-import * as TL from './ui/timeline.js?v=113';
-import * as P from './ui/panel.js?v=113';
-import { attachTaps, attachStage, attachPinchZoom } from './ui/gesture.js?v=113';
+} from './state.js?v=114';
+import { wire, bus } from './bus.js?v=114';
+import { MEDIA, importFiles, hookAll } from './media.js?v=114';
+import { takeHandoff, doneHandoff } from './handoff.js?v=114';
+import { useCanvas, renderStage, renderOut, renderFull, outCanvas, fitView, view, setQuality, clearTrans, GUIDES } from './render.js?v=114';
+import { seek, play, pause, toggle, exportMovie, cancelExport, canExport, refreshVoices } from './play.js?v=114';
+import { exportMp4, hasCodecs, clearAudioCache } from './mp4.js?v=114';
+import { beatOn, beatSec, beatAt } from './beat.js?v=114';
+import * as TL from './ui/timeline.js?v=114';
+import * as P from './ui/panel.js?v=114';
+import { attachTaps, attachStage, attachPinchZoom } from './ui/gesture.js?v=114';
 import {
   addFromMedia, addText, addColor, delSel, dupSel, openProject, relink
-} from './edit.js?v=113';
-import { addFontFile } from './text.js?v=113';
-import { makePack, openPack, zip } from './pack.js?v=113';
-import { showStart } from './ui/start.js?v=113';
-import { openDemo } from './demo.js?v=113';
-import { autoSaver, loadDoc, getBlob, newId, listDocs } from './store.js?v=113';
-import { trackOf, rootTracks } from './state.js?v=113';
-import { usedUgp, setUgokuSave, runTool, ugokuReady } from './ugoku.js?v=113';
-import { initSakuhin, markClean, markNew, save as skSave } from './sakuhin.js?v=113';
-import { setKoeHooks } from './ui/koe.js?v=113';
-import { initToolGroups, initListGrip } from './ui/kobo.js?v=113';
-import { setMute, isMuted } from './media.js?v=113';
-import { groupScene } from './scene.js?v=113';
-import { closeScene, editing } from './scene.js?v=113';
-import { initExtra } from './ui/extra.js?v=113';
-import { wireCalc } from './calc.js?v=113';
-import { quickSize } from './ui/quick.js?v=113';
-import { hooks as stHooks } from './state.js?v=113';
-import { commitKeys } from './keys.js?v=113';
+} from './edit.js?v=114';
+import { addFontFile } from './text.js?v=114';
+import { makePack, openPack, zip } from './pack.js?v=114';
+import { showStart } from './ui/start.js?v=114';
+import { openDemo } from './demo.js?v=114';
+import { autoSaver, loadDoc, getBlob, newId, listDocs } from './store.js?v=114';
+import { trackOf, rootTracks } from './state.js?v=114';
+import { usedUgp, setUgokuSave, runTool, ugokuReady } from './ugoku.js?v=114';
+import { initSakuhin, markClean, markNew, save as skSave } from './sakuhin.js?v=114';
+import { setKoeHooks } from './ui/koe.js?v=114';
+import { initToolGroups, initListGrip } from './ui/kobo.js?v=114';
+import { setMute, isMuted } from './media.js?v=114';
+import { groupScene } from './scene.js?v=114';
+import { closeScene, editing } from './scene.js?v=114';
+import { initExtra } from './ui/extra.js?v=114';
+import { wireCalc } from './calc.js?v=114';
+import { quickSize } from './ui/quick.js?v=114';
+import { hooks as stHooks } from './state.js?v=114';
+import { commitKeys } from './keys.js?v=114';
 stHooks.beforeSnap = commitKeys;
-import { watchColors } from '../../../haani-color.js?v=113';
+import { watchColors } from '../../../haani-color.js?v=114';
 
 const cv = $('#stageCv');
 useCanvas(cv);

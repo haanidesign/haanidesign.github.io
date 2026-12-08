@@ -3,36 +3,36 @@
 import {
   S, $, $$, clamp, r2, tc, toast, duration, clipEnd, allClips, findClip, selected, selectedAll, setMany, newTrack, newClip,
   snap as pushUndo, syncLinked, uid, linkedOf, unlink
-} from '../state.js?v=113';
-import { MEDIA, paintPoster, paintPeaks, mediaLabel, importFiles, LOG } from '../media.js?v=113';
-import { eyedrop, thumbnail } from './extra.js?v=113';
-import { storeOk } from '../store.js?v=113';
-import { bus } from '../bus.js?v=113';
-import { calcNum } from '../calc.js?v=113';
-import { haishokuPicker } from '../../../skin/haishoku.js?v=113';
-import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=113';
-import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=113';
+} from '../state.js?v=114';
+import { MEDIA, paintPoster, paintPeaks, mediaLabel, importFiles, LOG } from '../media.js?v=114';
+import { eyedrop, thumbnail } from './extra.js?v=114';
+import { storeOk } from '../store.js?v=114';
+import { bus } from '../bus.js?v=114';
+import { calcNum } from '../calc.js?v=114';
+import { haishokuPicker } from '../../../skin/haishoku.js?v=114';
+import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=114';
+import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=114';
 import { ready as jzReady, styles as jzStyles, newJz, durOf as jzDur, clearCache as jzClear, linesOf as jzLines, cutsOf as jzCuts,
   EDIT_GROUPS as JZ_EDIT, partList as jzParts, cutNow as jzCutNow, partPool as jzPool,
   techOf as jzTech, setTech as jzSetTech, setCutCount as jzSetCuts, cutCountOf as jzCutCount, ovOf as jzOv,
-  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=113';
-import { fontPick } from './fontpick.js?v=113';
-import { PAPER_KINDS, PAPER_BLENDS } from '../paper.js?v=113';
-import { PATS, DECOS } from '../pattern.js?v=113';
-import { koeBody, motteBody } from './koe.js?v=113';
-import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf, runTool } from '../ugoku.js?v=113';
-import { hasKeys, keyAt, anyKeys, toggleKey, keyAll, delKeysHere, clearKeys, nearKey, setEase, keyTimes, EASES as KEASES, KPROPS } from '../keys.js?v=113';
+  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=114';
+import { fontPick } from './fontpick.js?v=114';
+import { PAPER_KINDS, PAPER_BLENDS } from '../paper.js?v=114';
+import { PATS, DECOS } from '../pattern.js?v=114';
+import { koeBody, motteBody } from './koe.js?v=114';
+import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf, runTool } from '../ugoku.js?v=114';
+import { hasKeys, keyAt, anyKeys, toggleKey, keyAll, delKeysHere, clearKeys, nearKey, setEase, keyTimes, EASES as KEASES, KPROPS } from '../keys.js?v=114';
 import { FX_IN, FX_OUT, FX_LOOP, EASES, ORDERS, fontList, fontFamily, addFontFile,
-  offOf, setOff, clearOff } from '../text.js?v=113';
+  offOf, setOff, clearOff } from '../text.js?v=114';
 import {
   addFromMedia, addText, addColor, addLyrics, delSel, dupSel, fitToMedia,
   addTrack, moveTrack, delTrack, renameTrack, saveProject, relink
-} from '../edit.js?v=113';
+} from '../edit.js?v=114';
 
 import {
   groupScene, openScene, sceneClips, keysFor, addArg, REP_PROPS, REP_MODES, newRep,
   copyFx, pasteFx, copyReps, pasteReps, hasFx, hasReps, BLENDS
-} from '../scene.js?v=113';
+} from '../scene.js?v=114';
 
 const DOCK_Q = '(min-width:980px) and (orientation:landscape)';
 export const docked = () => window.matchMedia(DOCK_Q).matches;
@@ -2000,6 +2000,17 @@ function masterBody() {
     mr('ざらざら', 'grain', 0, 1, .02, ''),
     mr('色ずれ', 'rgb', 0, 1, .02, '')
   ]));
+  w.appendChild(group('シネスコ（黒帯）', [
+    hint('上下に 黒い 帯を かぶせて、映画の 横長（2.39：1 など）に 見せます。書き出しにも 入ります。'),
+    grid('かぶせる', [
+      btn((M.cine || 0) > 0 ? '✓ つけて いる' : 'つける', 'btn-sm' + ((M.cine || 0) > 0 ? ' on' : ''),
+        () => { M.cine = (M.cine || 0) > 0 ? 0 : 1; pushUndo(); bus.stage(); draw(); }),
+    ]),
+    pick('横：縦', [['2.39', '2.39：1 シネスコ'], ['2', '2：1'], ['1.85', '1.85：1 ビスタ']],
+      String(M.cineR || 2.39), v => { M.cineR = +v; pushUndo(); bus.stage(); }),
+    mr('帯の 太さ', 'cine', 0, 1, .01, ''),
+    hint('太さは 1 で その 比に ぴったり。まん中の 値で 帯を うすく できます。作品を はじめから 横長に したい ときは 上の 大きさで 2.39：1 を えらぶ。')
+  ]));
   w.appendChild(group('こわす（グリッチ）', [
     mr('よこ ずれ', 'slice', 0, 1, .02, ''),
     mr('ブロック ずれ', 'block', 0, 1, .02, ''),
@@ -2176,7 +2187,7 @@ function settingBody() {
       ['1080x1920', '9:16  1080×1920 たて'], ['720x1280', '9:16  720×1280 たて'],
       ['1080x1080', '1:1  1080×1080 しかく'], ['1080x1350', '4:5  1080×1350'],
       ['1440x1080', '4:3  1440×1080'], ['1080x1440', '3:4  1080×1440'],
-      ['2560x1080', '21:9  2560×1080'], ['854x480', '16:9  854×480 かるい']
+      ['2560x1080', '21:9  2560×1080'], ['1920x804', '2.39:1  1920×804 シネスコ'], ['1280x536', '2.39:1  1280×536 シネスコ'], ['854x480', '16:9  854×480 かるい']
     ], `${S.W}x${S.H}`, v => {
       const [w2, h2] = v.split('x').map(Number);
       S.W = w2; S.H = h2; bus.size(); bus.all();

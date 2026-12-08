@@ -1,17 +1,17 @@
 /* ステージ（プレビュー）に えがく。 */
-import { S, clamp, findClip } from './state.js?v=113';
-import { MEDIA, animFrame } from './media.js?v=113';
-import { drawText as paintText, textBox, glyphSpots } from './text.js?v=113';
-import { beatOn, beatAt } from './beat.js?v=113';
-import { drawPat, drawDeco } from './pattern.js?v=113';
-import { drawTrans } from './trans.js?v=113';
-import { camAt } from './camera.js?v=113';
-import { draw as jzDraw } from './jz.js?v=113';
-import { sceneTime, withArgs, repPose } from './scene.js?v=113';
-import { drawUgoku, ugSize } from './ugoku.js?v=113';
-import { paperOver } from './paper.js?v=113';
-import { syncKeys, applyKeys } from './keys.js?v=113';
-import { bus } from './bus.js?v=113';
+import { S, clamp, findClip } from './state.js?v=114';
+import { MEDIA, animFrame } from './media.js?v=114';
+import { drawText as paintText, textBox, glyphSpots } from './text.js?v=114';
+import { beatOn, beatAt } from './beat.js?v=114';
+import { drawPat, drawDeco } from './pattern.js?v=114';
+import { drawTrans } from './trans.js?v=114';
+import { camAt } from './camera.js?v=114';
+import { draw as jzDraw } from './jz.js?v=114';
+import { sceneTime, withArgs, repPose } from './scene.js?v=114';
+import { drawUgoku, ugSize } from './ugoku.js?v=114';
+import { paperOver } from './paper.js?v=114';
+import { syncKeys, applyKeys } from './keys.js?v=114';
+import { bus } from './bus.js?v=114';
 
 /* えがく 先は 2つ。
      out  … 作品の 大きさ そのまま。書き出し・録画・見本の 絵に つかう
@@ -731,8 +731,27 @@ function paintFull(G, t, noTrans) {
       drawTrans(G, tr.x.kind, S.W, S.H, tr.p, { img, seed: tr.x.seed || 1 });
     }
   }
+  cineBars(G, q);
   G.setTransform(1, 0, 0, 1, 0, 0);
   G.globalAlpha = 1; G.filter = 'none';
+}
+
+/* シネスコの 黒帯。いちばん 上に、上下に 帯を かぶせて 映画の 横長に 見せる。
+   cine … 0〜1（1 で その 比に ぴったり）・cineR … 横：縦（2.39 など）。
+   もう その 比より 横長の 作品には 何も しない */
+function cineBars(G, q) {
+  const m = M();
+  const a = m.cine || 0;
+  if (a <= 0) return;
+  const r = m.cineR || 2.39;
+  const full = (S.H - S.W / r) / 2;
+  if (full <= 0) return;
+  const h = full * Math.min(1, a);
+  G.setTransform(q, 0, 0, q, 0, 0);
+  G.globalAlpha = 1; G.globalCompositeOperation = 'source-over'; G.filter = 'none';
+  G.fillStyle = m.cineCol || '#000';
+  G.fillRect(-2, -2, S.W + 4, h + 2);
+  G.fillRect(-2, S.H - h, S.W + 4, h + 2);
 }
 
 /** その 時こくの ふだの すがた（うごきの ぶんだけ ずれる） */
