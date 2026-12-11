@@ -10,9 +10,9 @@
 
    えがくのは 総合工房の えがき方を そのまま つかう。
    なおす ときは 総合工房を この 画面の 上に ひらき、もどる ときに 読みとる。 */
-import { S, clamp, toast, snap as pushUndo, newClip, freeLane, freeSlot, findClip, undo } from './state.js?v=118';
-import { bus } from './bus.js?v=118';
-import { MEDIA } from './media.js?v=118';
+import { S, clamp, toast, snap as pushUndo, newClip, freeLane, freeSlot, findClip, undo } from './state.js?v=120';
+import { bus } from './bus.js?v=120';
+import { MEDIA } from './media.js?v=120';
 import { createRenderer } from '../../sougou-kobo/js/render/renderer.js?v=477';
 import { S as KS, plain } from '../../sougou-kobo/js/state.js?v=477';
 
@@ -93,6 +93,34 @@ export function ugCycle(pj) {
   const pt = ls.find(l => l.bgPattern && l.loop && l.loop.to > 0);
   if (pt && !ls.some(l => l !== pt && l.tracks && Object.keys(l.tracks).length)) return pt.loop.to;
   return Math.max(.05, pj.duration || 1);
+}
+/** 🦴 ミニSpine の 動き 1周の 秒数（なければ 0） */
+export function spineCycle(pj) {
+  const l = pj && (pj.layers || []).find(x => x.spine && x.loop && x.loop.to > x.loop.from);
+  return l ? l.loop.to - l.loop.from : 0;
+}
+/* 動画に はじめて ミニSpine を 入れた ときだけ、ふだと 動画の 長さを その 1周に する。
+   2本目 から は さわらない */
+function eachClip(fn) {
+  const walk = ts => (ts || []).forEach(t => t.clips.forEach(fn));
+  walk(S.tracks);
+  Object.values(S.scenes || {}).forEach(sc => walk(sc.tracks));
+}
+export function fitFirstSpine(c) {
+  let other = false;
+  eachClip(x => { if (x !== c && hasSpine(x)) other = true; });
+  if (other) return 0;
+  const per = spineCycle(projOf(c)) / (c.speed || 1);
+  if (!(per > .05)) return 0;
+  const end = c.start + per;
+  c.dur = per; c.inp = 0;
+  // 下に しいて ある 背景の 色ふだ も いっしょに そろえる
+  eachClip(x => {
+    if (x !== c && x.kind === 'color' && x.start <= c.start + .01 && x.start + x.dur > end) x.dur = Math.max(.1, end - x.start);
+  });
+  // 長さを きめて いる ときだけ きめなおす（ふだんは ふだの おわりが 動画の おわり。あとから 足せば のびる）
+  if (S.dur > 0) S.dur = end;
+  return per;
 }
 /** 動画の 上で 1周に かかる 秒数（はやさ こみ） */
 export const ugPeriod = c => ugCycle(projOf(c)) / (c.speed || 1);
@@ -235,7 +263,10 @@ async function pullUgoku() {
       const before = JSON.stringify(plain(projOf(f.c)));
       const now = JSON.stringify(rec.proj);
       if (before !== now) {
+        const hadSp = hasSpine(f.c);
         f.c.ug.key = putProj(JSON.parse(now));
+        const per = !hadSp && hasSpine(f.c) ? fitFirstSpine(f.c) : 0;
+        if (per) setTimeout(() => toast('動画の 長さを ミニSpine の 1周（' + (Math.round(per * 100) / 100) + '秒）に しました', 3000), 1200);
         f.c.name = rec.proj.name && rec.proj.name !== 'むだい' ? rec.proj.name : f.c.name;
         pads.delete(cid);
         pushUndo();
