@@ -3,36 +3,36 @@
 import {
   S, $, $$, clamp, r2, tc, toast, duration, clipEnd, allClips, findClip, selected, selectedAll, setMany, newTrack, newClip,
   snap as pushUndo, syncLinked, uid, linkedOf, unlink
-} from '../state.js?v=115';
-import { MEDIA, paintPoster, paintPeaks, mediaLabel, importFiles, LOG } from '../media.js?v=115';
-import { eyedrop, thumbnail } from './extra.js?v=115';
-import { storeOk } from '../store.js?v=115';
-import { bus } from '../bus.js?v=115';
-import { calcNum } from '../calc.js?v=115';
-import { haishokuPicker } from '../../../skin/haishoku.js?v=115';
-import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=115';
-import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=115';
+} from '../state.js?v=116';
+import { MEDIA, paintPoster, paintPeaks, mediaLabel, importFiles, LOG } from '../media.js?v=116';
+import { eyedrop, thumbnail } from './extra.js?v=116';
+import { storeOk } from '../store.js?v=116';
+import { bus } from '../bus.js?v=116';
+import { calcNum } from '../calc.js?v=116';
+import { haishokuPicker } from '../../../skin/haishoku.js?v=116';
+import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=116';
+import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=116';
 import { ready as jzReady, styles as jzStyles, newJz, durOf as jzDur, clearCache as jzClear, linesOf as jzLines, cutsOf as jzCuts,
   EDIT_GROUPS as JZ_EDIT, partList as jzParts, cutNow as jzCutNow, partPool as jzPool,
   techOf as jzTech, setTech as jzSetTech, setCutCount as jzSetCuts, cutCountOf as jzCutCount, ovOf as jzOv,
-  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=115';
-import { fontPick } from './fontpick.js?v=115';
-import { PAPER_KINDS, PAPER_BLENDS } from '../paper.js?v=115';
-import { PATS, DECOS } from '../pattern.js?v=115';
-import { koeBody, motteBody } from './koe.js?v=115';
-import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf, runTool } from '../ugoku.js?v=115';
-import { hasKeys, keyAt, anyKeys, toggleKey, keyAll, delKeysHere, clearKeys, nearKey, setEase, keyTimes, EASES as KEASES, KPROPS } from '../keys.js?v=115';
+  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=116';
+import { fontPick } from './fontpick.js?v=116';
+import { PAPER_KINDS, PAPER_BLENDS } from '../paper.js?v=116';
+import { PATS, DECOS } from '../pattern.js?v=116';
+import { koeBody, motteBody } from './koe.js?v=116';
+import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf, runTool, ugCycle, ugPeriod } from '../ugoku.js?v=116';
+import { hasKeys, keyAt, anyKeys, toggleKey, keyAll, delKeysHere, clearKeys, nearKey, setEase, keyTimes, EASES as KEASES, KPROPS } from '../keys.js?v=116';
 import { FX_IN, FX_OUT, FX_LOOP, EASES, ORDERS, fontList, fontFamily, addFontFile,
-  offOf, setOff, clearOff } from '../text.js?v=115';
+  offOf, setOff, clearOff } from '../text.js?v=116';
 import {
   addFromMedia, addText, addColor, addLyrics, delSel, dupSel, fitToMedia,
   addTrack, moveTrack, delTrack, renameTrack, saveProject, relink
-} from '../edit.js?v=115';
+} from '../edit.js?v=116';
 
 import {
   groupScene, openScene, sceneClips, keysFor, addArg, REP_PROPS, REP_MODES, newRep,
   copyFx, pasteFx, copyReps, pasteReps, hasFx, hasReps, BLENDS
-} from '../scene.js?v=115';
+} from '../scene.js?v=116';
 
 const DOCK_Q = '(min-width:980px) and (orientation:landscape)';
 export const docked = () => window.matchMedia(DOCK_Q).matches;
@@ -935,6 +935,16 @@ function ugokuGroup(c) {
       pj ? btn('⇔ もとの ながさ', 'btn-sm', () => { c.dur = Math.max(.1, pj.duration || c.dur); c.inp = 0; pushUndo(); bus.all(); }) : null
     ].filter(Boolean)),
     hint(pj ? `中の 作品: ${pj.w}×${pj.h}・${r2(pj.duration || 0)}秒・レイヤー ${(pj.layers || []).length}まい` : '中身が 見つかりません'),
+    pj ? range('1周の 長さ', ugPeriod(c), .5, 30, .1, 's', v => { c.speed = clamp(ugCycle(pj) / Math.max(.1, v), .02, 50); live(); }) : null,
+    pj ? grid(null, [
+      ...[2, 4, 8].map(sec => btn(sec + '秒で 1周', 'btn-sm' + (Math.abs(ugPeriod(c) - sec) < .05 ? ' on' : ''),
+        () => { c.speed = ugCycle(pj) / sec; pushUndo(); live(); draw(); })),
+      btn('ふだを ちょうど 周の 切れ目に', 'btn-sm', () => {
+        const per = ugPeriod(c), n = Math.max(1, Math.round(c.dur / per));
+        c.dur = n * per; c.inp = 0; syncLinked(c); pushUndo(); bus.all(); toast(n + '周 ぶんに しました（' + r2(c.dur) + '秒）');
+      })
+    ]) : null,
+    pj ? hint(`いまは ${r2(ugPeriod(c))}秒で 1周。ふだの 長さ ${r2(c.dur)}秒 ＝ ${r2(c.dur / ugPeriod(c))}周。長く すると ゆっくりに なります`) : null,
     grid(null, [
       btn(u.loop !== false ? 'くりかえす: する' : 'くりかえす: しない', 'btn-sm' + (u.loop !== false ? ' on' : ''),
         () => { u.loop = u.loop === false; pushUndo(); live(); draw(); }),

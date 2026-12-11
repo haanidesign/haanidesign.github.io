@@ -10,9 +10,9 @@
 
    えがくのは 総合工房の えがき方を そのまま つかう。
    なおす ときは 総合工房を この 画面の 上に ひらき、もどる ときに 読みとる。 */
-import { S, clamp, toast, snap as pushUndo, newClip, freeLane, freeSlot, findClip, undo } from './state.js?v=115';
-import { bus } from './bus.js?v=115';
-import { MEDIA } from './media.js?v=115';
+import { S, clamp, toast, snap as pushUndo, newClip, freeLane, freeSlot, findClip, undo } from './state.js?v=116';
+import { bus } from './bus.js?v=116';
+import { MEDIA } from './media.js?v=116';
 import { createRenderer } from '../../sougou-kobo/js/render/renderer.js?v=477';
 import { S as KS, plain } from '../../sougou-kobo/js/state.js?v=477';
 
@@ -82,10 +82,24 @@ function padOf(c, w, h) {
   if (p.cv.width !== w || p.cv.height !== h) { p.cv.width = w; p.cv.height = h; }
   return p;
 }
+/** 中の 作品が 1周で もとに もどる 長さ（秒）。
+   動く背景（キラキラ・桜…）は その「1周の 長さ」、流れる もようは ひとマス ずれる 長さ、
+   ほかは 作品の 長さ。ここで くりかえすと つなぎ目が 出ない */
+export function ugCycle(pj) {
+  if (!pj) return 1;
+  const ls = pj.layers || [];
+  const ug = ls.find(l => l.kind === 'ugoku' && l.ugoku && l.visible !== false);
+  if (ug) return Math.max(.5, ug.ugoku.loop || 6);
+  const pt = ls.find(l => l.bgPattern && l.loop && l.loop.to > 0);
+  if (pt && !ls.some(l => l !== pt && l.tracks && Object.keys(l.tracks).length)) return pt.loop.to;
+  return Math.max(.05, pj.duration || 1);
+}
+/** 動画の 上で 1周に かかる 秒数（はやさ こみ） */
+export const ugPeriod = c => ugCycle(projOf(c)) / (c.speed || 1);
 /** 動く絵の 中の 時間 */
 export function ugTime(c, lt) {
   const pj = projOf(c);
-  const d = Math.max(.05, (pj && pj.duration) || 1);
+  const d = ugCycle(pj);
   let t = lt * (c.speed || 1) + (c.inp || 0);
   if (c.ug.loop !== false) t = ((t % d) + d) % d;
   else t = clamp(t, 0, d - 1e-3);
@@ -142,7 +156,10 @@ export function ugSize(c) {
 
 /* ---------- 足す ---------- */
 export function addUgoku(proj, at = S.time, noBg = true) {
-  const c = newClip('ugoku', { name: proj.name && proj.name !== 'むだい' ? proj.name : '動く絵', dur: Math.max(.3, proj.duration || 4) });
+  // 動く背景などは 1周の 切れ目で おわる 長さに する（おわりで ぷつっと とばない）
+  const cyc = ugCycle(proj), d0 = Math.max(.3, proj.duration || 4);
+  const dur = Math.abs(cyc - d0) > .01 && cyc >= .5 ? Math.max(1, Math.round(d0 / cyc)) * cyc : d0;
+  const c = newClip('ugoku', { name: proj.name && proj.name !== 'むだい' ? proj.name : '動く絵', dur });
   c.ug = { key: putProj(proj), doc: null, loop: true, noBg };
   const t = freeLane('video', [{ start: at, dur: c.dur }]);
   c.start = freeSlot(t, at, c.dur);
