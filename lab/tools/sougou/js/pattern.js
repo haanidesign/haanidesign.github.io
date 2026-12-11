@@ -708,8 +708,52 @@ function paint(g, f, W, H, opt) {
   const o = Object.assign({ a: '#FFFEF7', b: '#E1DD60', amt: 1, t: 0, idx: 0 }, opt);
   o.seed = o.seed === undefined ? hashStr(o.key || 'x') : o.seed;
   o.r = rnd(o.seed);
-  g.save();
-  g.globalAlpha = Math.max(0, Math.min(1, o.amt));
-  try { f(g, W, H, o); } catch (e) { }
-  g.restore();
+  const amt = Math.max(0, Math.min(1, o.amt));
+  const spd = o.spd > 0 ? o.spd : 1;
+  const one = (t, a) => {
+    if (a <= 0) return;
+    o.t = t; o.r = rnd(o.seed);
+    g.save();
+    /* がらの 中で すける 度合いを 決めて いても、「こさ」を かけ算で 効かせる */
+    const D = alphaDesc(g), ctx = g;
+    if (D) Object.defineProperty(ctx, 'globalAlpha', { configurable: true,
+      get() { return D.get.call(ctx) / a; },
+      set(v) { D.set.call(ctx, Math.max(0, Math.min(1, +v || 0)) * a); } });
+    ctx.globalAlpha = 1;
+    try { f(ctx, W, H, o); } catch (e) { }
+    finally { if (D) delete ctx.globalAlpha; ctx.restore(); }
+  };
+  /* 1周の 長さ（per 秒）が あれば、その 長さで くりかえす。
+     周の おわりの ほうで つぎの 周の 頭へ すこしずつ 入れかえるので、つなぎ目が 見えない。
+       A … いまの 周（時こく τ+per）、B … 頭へ もどる がわ（時こく τ）。τ=per で B は 次の 周の A と 同じ */
+  const per = o.per > 0 ? o.per : 0;
+  if (!per) { one(Math.max(0, o.t) * spd, amt); return; }
+  const tau = ((o.t % per) + per) % per;
+  const F = Math.min(per * .35, Math.max(.3, per * .25));
+  let w = (tau - (per - F)) / F; w = w <= 0 ? 0 : w >= 1 ? 1 : w * w * (3 - 2 * w);
+  if (w <= 0) { one((tau + per) * spd, amt); return; }
+  if (w >= 1) { one(tau * spd, amt); return; }
+  /* 入れかえ中は 2まいを べつの 紙に えがいて から 重ねる
+     （がらの 中で 自分で すける 度合いを 決める もの（オーロラ など）も まざる ように） */
+  const m = g.getTransform ? g.getTransform() : { a: 1, d: 1 };
+  const sx = Math.hypot(m.a, m.b || 0) || 1, sy = Math.hypot(m.c || 0, m.d) || 1;
+  const cw = Math.max(1, Math.ceil(W * sx)), ch = Math.max(1, Math.ceil(H * sy));
+  const pad = (k) => {
+    const c = OFF[k] || (OFF[k] = document.createElement('canvas'));
+    if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
+    const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cw, ch); x.setTransform(sx, 0, 0, sy, 0, 0);
+    return [c, x];
+  };
+  const [ca, xa] = pad(0), [cb, xb] = pad(1);
+  const keep = g; g = xa; one((tau + per) * spd, 1); g = xb; one(tau * spd, 1); g = keep;
+  g.save(); g.globalAlpha = amt * (1 - w); g.drawImage(ca, 0, 0, W, H);
+  g.globalAlpha = amt * w; g.drawImage(cb, 0, 0, W, H); g.restore();
+}
+const OFF = [];
+function alphaDesc(g) {
+  for (let p = Object.getPrototypeOf(g); p; p = Object.getPrototypeOf(p)) {
+    const d = Object.getOwnPropertyDescriptor(p, 'globalAlpha');
+    if (d && d.get && d.set) return d;
+  }
+  return null;
 }

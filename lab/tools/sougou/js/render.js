@@ -1,17 +1,17 @@
 /* ステージ（プレビュー）に えがく。 */
-import { S, clamp, findClip } from './state.js?v=116';
-import { MEDIA, animFrame } from './media.js?v=116';
-import { drawText as paintText, textBox, glyphSpots } from './text.js?v=116';
-import { beatOn, beatAt } from './beat.js?v=116';
-import { drawPat, drawDeco } from './pattern.js?v=116';
-import { drawTrans } from './trans.js?v=116';
-import { camAt } from './camera.js?v=116';
-import { draw as jzDraw } from './jz.js?v=116';
-import { sceneTime, withArgs, repPose } from './scene.js?v=116';
-import { drawUgoku, ugSize } from './ugoku.js?v=116';
-import { paperOver } from './paper.js?v=116';
-import { syncKeys, applyKeys } from './keys.js?v=116';
-import { bus } from './bus.js?v=116';
+import { S, clamp, findClip } from './state.js?v=118';
+import { MEDIA, animFrame } from './media.js?v=118';
+import { drawText as paintText, textBox, glyphSpots } from './text.js?v=118';
+import { beatOn, beatAt } from './beat.js?v=118';
+import { drawPat, drawDeco } from './pattern.js?v=118';
+import { drawTrans } from './trans.js?v=118';
+import { camAt } from './camera.js?v=118';
+import { draw as jzDraw } from './jz.js?v=118';
+import { sceneTime, withArgs, repPose } from './scene.js?v=118';
+import { drawUgoku, ugSize } from './ugoku.js?v=118';
+import { paperOver } from './paper.js?v=118';
+import { syncKeys, applyKeys } from './keys.js?v=118';
+import { bus } from './bus.js?v=118';
 
 /* えがく 先は 2つ。
      out  … 作品の 大きさ そのまま。書き出し・録画・見本の 絵に つかう
@@ -901,7 +901,7 @@ function paintScene(G, t, tracks = S.tracks, depth = 0) {
           const o = {
             a: c.patColor || '#FFFEF7', b: c.patColor2 || '#E1DD60',
             amt: c.patAmt === undefined ? .5 : c.patAmt,
-            t: lt, key: c.id, idx: c.patIdx || 0, big: c.patBig
+            t: lt, key: c.id, idx: c.patIdx || 0, big: c.patBig, per: c.patPer || 0, spd: c.patSpd || 1
           };
           if (c.pat && c.pat !== 'none') drawPat(G, c.pat, S.W, S.H, o);
           if (c.deco && c.deco !== 'none')
