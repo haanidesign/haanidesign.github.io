@@ -1,76 +1,76 @@
 /* 下から出てくる設定シート。細かい数字はここに隠す。 */
 
-import { fontReady, KANA_STEPS } from '../moji/text.js?v=476';
-import { allTools as favAll, isFav, toggleFav } from './favtools.js?v=476';
-import { UI_PARTS, uiScale, setUI, resetUI } from './uiscale.js?v=476';
-import { omakase } from '../moji/omakase.js?v=476';
-import { newTelopLayer, tplState, telopDur, MODES as TL_MODES, FONTS as TL_FONTS, INFX as TL_IN, IDLEFX as TL_IDLE, OUTFX as TL_OUT, KZ as TL_KZ } from '../moji/telop.js?v=476';
-import { newMichiLayer, MICHI_KINDS, MICHI_FONTS, michiCanvas } from '../moji/michi.js?v=476';
-import { telopCanvas } from '../moji/telop.js?v=476';
-import { MATOME } from '../moji/matome.js?v=476';
-import { newLens, LIGHT_PRE, readDepth, depthAt, autoFocus } from '../depth/lens.js?v=476';
-import { ugokuCanvas } from '../engine/ugoku.js?v=476';
-import { jzCanvas } from '../moji/jizura.js?v=476';
-import { previewBox } from './preview.js?v=476';
-import { newJzLayer, loadEngine as loadJz, ready as jzReady, styles as jzStyles, durOf as jzDur } from '../moji/jizura.js?v=476';
-import { newLayer } from '../engine/layer.js?v=476';
-import { WHOLE as HN_WHOLE, ONE as HN_ONE, applyWholeHone, applyOneHone, bonesFound, HONE_OPT } from '../rig/honemotion.js?v=476';
-import { PRESETS as UG_PRESETS, BASES as UG_BASES, SHAPE_NAMES as UG_SHAPES, MOTIONS as UG_MOTIONS, newUgokuLayer, newUgoku, newParticles, newDots } from '../engine/ugoku.js?v=476';
-import { newPhys, PHYS_LOOKS } from '../engine/phys.js?v=476';
-import { newMojiLayer, newMojiText } from '../moji/moji.js?v=476';
-import { EASES as MJ_EASES } from '../moji/text.js?v=476';
-import { haishokuPicker } from '../../../skin/haishoku.js?v=476';
-import { FX_IN as MJ_IN, FX_LOOP as MJ_LOOP, FX_OUT as MJ_OUT, ORDERS as MJ_ORDERS, fontList as mjFonts, fontFamily as mjFamily, BUNDLED as MJ_BUNDLED, addFontFile as mjAddFont, userFonts as mjUserFonts, removeFont as mjRemoveFont } from '../moji/text.js?v=476';
-import { TRANS_LIST } from '../render/trans.js?v=476';
-import { FX_KEYS, FX_GROUPS, FX_LOOKS, isPct, anyFx, newCine } from '../render/fx.js?v=476';
-import { SHIGUSA, PARTS, findParts, charRoot, applyShigusa, applyPart, SHIGUSA_OPT } from '../engine/shigusa.js?v=476';
-import { S, onChange, beginEdit, commitEdit, edit, selected, addAsset, plain, frameAsset } from '../state.js?v=476';
+import { fontReady, KANA_STEPS } from '../moji/text.js?v=477';
+import { allTools as favAll, isFav, toggleFav } from './favtools.js?v=477';
+import { UI_PARTS, uiScale, setUI, resetUI } from './uiscale.js?v=477';
+import { omakase } from '../moji/omakase.js?v=477';
+import { newTelopLayer, tplState, telopDur, MODES as TL_MODES, FONTS as TL_FONTS, INFX as TL_IN, IDLEFX as TL_IDLE, OUTFX as TL_OUT, KZ as TL_KZ } from '../moji/telop.js?v=477';
+import { newMichiLayer, MICHI_KINDS, MICHI_FONTS, michiCanvas } from '../moji/michi.js?v=477';
+import { telopCanvas } from '../moji/telop.js?v=477';
+import { MATOME } from '../moji/matome.js?v=477';
+import { newLens, LIGHT_PRE, readDepth, depthAt, autoFocus } from '../depth/lens.js?v=477';
+import { ugokuCanvas } from '../engine/ugoku.js?v=477';
+import { jzCanvas } from '../moji/jizura.js?v=477';
+import { previewBox } from './preview.js?v=477';
+import { newJzLayer, loadEngine as loadJz, ready as jzReady, styles as jzStyles, durOf as jzDur } from '../moji/jizura.js?v=477';
+import { newLayer } from '../engine/layer.js?v=477';
+import { WHOLE as HN_WHOLE, ONE as HN_ONE, applyWholeHone, applyOneHone, bonesFound, HONE_OPT } from '../rig/honemotion.js?v=477';
+import { PRESETS as UG_PRESETS, BASES as UG_BASES, SHAPE_NAMES as UG_SHAPES, MOTIONS as UG_MOTIONS, newUgokuLayer, newUgoku, newParticles, newDots } from '../engine/ugoku.js?v=477';
+import { newPhys, PHYS_LOOKS } from '../engine/phys.js?v=477';
+import { newMojiLayer, newMojiText } from '../moji/moji.js?v=477';
+import { EASES as MJ_EASES } from '../moji/text.js?v=477';
+import { haishokuPicker } from '../../../skin/haishoku.js?v=477';
+import { FX_IN as MJ_IN, FX_LOOP as MJ_LOOP, FX_OUT as MJ_OUT, ORDERS as MJ_ORDERS, fontList as mjFonts, fontFamily as mjFamily, BUNDLED as MJ_BUNDLED, addFontFile as mjAddFont, userFonts as mjUserFonts, removeFont as mjRemoveFont } from '../moji/text.js?v=477';
+import { TRANS_LIST } from '../render/trans.js?v=477';
+import { FX_KEYS, FX_GROUPS, FX_LOOKS, isPct, anyFx, newCine } from '../render/fx.js?v=477';
+import { SHIGUSA, PARTS, findParts, charRoot, applyShigusa, applyPart, SHIGUSA_OPT } from '../engine/shigusa.js?v=477';
+import { S, onChange, beginEdit, commitEdit, edit, selected, addAsset, plain, frameAsset } from '../state.js?v=477';
 import { isDescendant, setParent, isFolder, membersOf, ungroup, mergeAsFrames,
          attachMany, copyLayers, pasteLayers, removeLayers, willRemove,
          duplicateLayers, newPaintLayer, newSolidLayer, newAdjustLayer,
          newFlip, isFlip, flipIndex, groupInto,
-         splitFrames, newCamLayer, nearestFolder } from '../engine/layer.js?v=476';
-import { masksOf, toMasks, maskAnimated, clearMaskKeys, setMaskKeys } from '../engine/mask.js?v=476';
+         splitFrames, newCamLayer, nearestFolder } from '../engine/layer.js?v=477';
+import { masksOf, toMasks, maskAnimated, clearMaskKeys, setMaskKeys } from '../engine/mask.js?v=477';
 import { hasPins, setPin, channelValue, valuesAt, spreadFrames,
          framePinTimes, removePin, pinChX, pinChY, EASES, EASE_LIST,
-         curveAt, MY_EASE_MAX } from '../engine/anim.js?v=476';
+         curveAt, MY_EASE_MAX } from '../engine/anim.js?v=477';
 import { swayKeys, swayPose, newSway, RIGID,
-         afterKeys, afterAngle, afterLen, stopTimes } from '../engine/puppet.js?v=476';
-import { pathKeys, pathLength, resample } from '../engine/path.js?v=476';
-import { blinkKeys, talkKeys, sample as sampleKeys } from '../engine/anim.js?v=476';
-import { PRESET_GROUPS, CATS } from '../engine/presets.js?v=476';
-import { applyRig, rigRootOf, newRigSet, MOTION_NAMES, autoRig, rigReport, rigParts, autoPins } from '../io/rig.js?v=476';
-import { addLinesLayer, newLines, isLines } from '../io/lines.js?v=476';
-import { addDiscLayer, newDisc, isDisc } from '../io/disc.js?v=476';
-import { applySabun, sabunRootOf, sabunFolder, unSabun, sabunPick, GLITCH_KINDS } from '../io/sabun.js?v=476';
-import { fontPick } from './fontpick.js?v=476';
-import { mojiFxCard, mojiCharCard } from './mojifx.js?v=476';
+         afterKeys, afterAngle, afterLen, stopTimes } from '../engine/puppet.js?v=477';
+import { pathKeys, pathLength, resample } from '../engine/path.js?v=477';
+import { blinkKeys, talkKeys, sample as sampleKeys } from '../engine/anim.js?v=477';
+import { PRESET_GROUPS, CATS } from '../engine/presets.js?v=477';
+import { applyRig, rigRootOf, newRigSet, MOTION_NAMES, autoRig, rigReport, rigParts, autoPins } from '../io/rig.js?v=477';
+import { addLinesLayer, newLines, isLines } from '../io/lines.js?v=477';
+import { addDiscLayer, newDisc, isDisc } from '../io/disc.js?v=477';
+import { applySabun, sabunRootOf, sabunFolder, unSabun, sabunPick, GLITCH_KINDS } from '../io/sabun.js?v=477';
+import { fontPick } from './fontpick.js?v=477';
+import { mojiFxCard, mojiCharCard } from './mojifx.js?v=477';
 import { FONTS, allFonts, renderTextLayer, shortName, newTextStyle, textToCanvas,
-         addTextLayer } from '../io/text.js?v=476';
+         addTextLayer } from '../io/text.js?v=477';
 import { addBgLayer, paintBg, fitToCanvas, isBg,
-         paintPattern, addPatternBg, DIR_PRESETS } from '../io/bg.js?v=476';
-import { PATTERN_NAMES } from '../io/pattern.js?v=476';
+         paintPattern, addPatternBg, DIR_PRESETS } from '../io/bg.js?v=477';
+import { PATTERN_NAMES } from '../io/pattern.js?v=477';
 import { isPano, addPanoLayer, spinKeys, sweepKeys, panoDefaults,
-         PITCH_MAX } from '../engine/pano.js?v=476';
-import { ballOn, ballDefaults, ballSpinKeys } from '../engine/ball.js?v=476';
-import { isRoom, addRoomLayer, FACES as ROOM_FACES } from '../engine/room.js?v=476';
+         PITCH_MAX } from '../engine/pano.js?v=477';
+import { ballOn, ballDefaults, ballSpinKeys } from '../engine/ball.js?v=477';
+import { isRoom, addRoomLayer, FACES as ROOM_FACES } from '../engine/room.js?v=477';
 import { isTalk, addTalkLayer, addNextTalk, talkDefaults, talkMouthKeys,
          talkEnd, talkStart, talkOut, niceHold,
-         overlapping, fixOverlaps } from '../engine/talk.js?v=476';
-import { readAsDataURL, loadImage } from '../io/image.js?v=476';
+         overlapping, fixOverlaps } from '../engine/talk.js?v=477';
+import { readAsDataURL, loadImage } from '../io/image.js?v=477';
 import { isCam, camOf, resetCam, depthScale, is3D, ORBIT_MAX,
          DOLLY_MIN, DOLLY_MAX, depthOf, CAM_CHANNELS,
-         DEPTH_MIN, DEPTH_MAX, DEPTH_PRESETS } from '../engine/camera.js?v=476';
-import { bakeLayers, applyBake } from '../io/flatten.js?v=476';
-import { newHand } from '../engine/hand.js?v=476';
-import { newReveal, totalLen, paintDirty } from '../engine/paint.js?v=476';
+         DEPTH_MIN, DEPTH_MAX, DEPTH_PRESETS } from '../engine/camera.js?v=477';
+import { bakeLayers, applyBake } from '../io/flatten.js?v=477';
+import { newHand } from '../engine/hand.js?v=477';
+import { newReveal, totalLen, paintDirty } from '../engine/paint.js?v=477';
 import { createWheel, favs, addFav, delFav, hasFav, parseHex, hex as toHex }
-  from './colorwheel.js?v=476';
+  from './colorwheel.js?v=477';
 import { A as AUD, hasAudio, clearAudio, voiceMouthKeys, speechSpans, levels,
          startRec, stopRec, cancelRec, isRecording, setPitch,
-         guessBpm, firstOnset, playBlip } from '../io/audio.js?v=476';
+         guessBpm, firstOnset, playBlip } from '../io/audio.js?v=477';
 import { rhythmKeys, rhythmChannels, beatTimes, beatSec, markKeys,
-         RHYTHM_KINDS, putHit } from '../engine/rhythm.js?v=476';
+         RHYTHM_KINDS, putHit } from '../engine/rhythm.js?v=477';
 
 /* スライダーを つまんでいる間は 中身を作り直さない。
    作り直すと つまんでいた部品が 消えてしまい、
@@ -1163,7 +1163,7 @@ export function buildLayerSheet(box, closeFn){
   /* ✂ AI で 背景を 消す（透明に する） */
   if(l.kind === 'image' && l.frames.length){
     box.appendChild(btnRow(button('✂ AIで 背景を 消す', () => {
-      import('../io/haikei.js?v=476').then(m => m.openHaikei(l, { toast: notify, done: () => onChange() }))
+      import('../io/haikei.js?v=477').then(m => m.openHaikei(l, { toast: notify, done: () => onChange() }))
         .catch(e => { console.error(e); notify('読みこめませんでした'); });
     })));
   }

@@ -1469,12 +1469,13 @@ function buildProps(){
       host.appendChild(rng('減衰', () => b.damp, v => b.damp = v, 0.3, 0.99, 0.01));
       host.appendChild(rng('重力', () => b.grav, v => b.grav = v, -1, 1, 0.02));
       host.appendChild(rng('慣性', () => b.inertia, v => b.inertia = v, 0.2, 1.6, 0.05));
+      host.appendChild(rng('重さ', () => b.weight ?? 0.5, v => { b.weight = v; }, 0, 1, 0.05));
       host.appendChild(btnRow(mkBtn('子ボーンにも同設定', () => {
         edit('揺れ設定を子へ', () => {
           const kids = childMap(S.proj), stack = [...(kids[b.id]||[])];
           while(stack.length){
             const id = stack.pop(), c = boneById(id); if(!c) continue;
-            c.spring = true; c.stiff = b.stiff; c.damp = b.damp; c.grav = b.grav; c.inertia = b.inertia;
+            c.spring = true; c.stiff = b.stiff; c.damp = b.damp; c.grav = b.grav; c.inertia = b.inertia; c.weight = b.weight;
             (kids[id]||[]).forEach(k => stack.push(k));
           }
           S.springState = {};

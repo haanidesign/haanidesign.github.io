@@ -1,7 +1,7 @@
 /* 上の「1280×720 / 30fps」を おすと、その 場で 大きさと コマ数を 変えられる 小さな メニュー。
    くわしい ことは いままでの 設定の 欄で。 */
-import { S, toast } from '../state.js?v=114';
-import { bus } from '../bus.js?v=114';
+import { S, toast } from '../state.js?v=115';
+import { bus } from '../bus.js?v=115';
 
 const SIZES = [
   ['1280x720', '16:9', '1280×720'], ['1920x1080', '16:9', '1920×1080'],

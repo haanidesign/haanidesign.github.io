@@ -697,15 +697,15 @@ function buildPartRig(targetId, P){
    1本の 長い 骨より、短い 骨を いくつも つないだ ほうが しなやかに 曲がる。
    先へ 行くほど やわらかく する。 */
 const SOFT = {
-  'かため':     { s0:.35, s1:.20, damp:.80, grav:.03, lim0:6,  lim1:15 },
-  'ふつう':     { s0:.22, s1:.10, damp:.86, grav:.06, lim0:8,  lim1:22 },
-  'やわらかい': { s0:.16, s1:.06, damp:.88, grav:.08, lim0:10, lim1:28 },
-  'ふわふわ':   { s0:.10, s1:.035, damp:.92, grav:.04, lim0:12, lim1:35 }
+  'かため':     { s0:.35, s1:.20, damp:.80, grav:.03, lim0:6,  lim1:15, w:.3 },
+  'ふつう':     { s0:.22, s1:.10, damp:.86, grav:.06, lim0:8,  lim1:22, w:.5 },
+  'やわらかい': { s0:.16, s1:.06, damp:.88, grav:.08, lim0:10, lim1:28, w:.55 },
+  'ふわふわ':   { s0:.10, s1:.035, damp:.92, grav:.04, lim0:12, lim1:35, w:.35 }
 };
 function softAt(kind, i, n){
   const k = SOFT[kind] || SOFT['やわらかい'], t = n > 1 ? i / (n - 1) : 0;
   /* 根もとは 頭に ほぼ くっついて いる（少しだけ 振れる）。先へ 行くほど 大きく 振れて いい */
-  return { spring:true, stiff: +(k.s0 + (k.s1 - k.s0) * t).toFixed(3), damp:k.damp, grav:k.grav, inertia:1,
+  return { spring:true, stiff: +(k.s0 + (k.s1 - k.s0) * t).toFixed(3), damp:k.damp, grav:k.grav, inertia:1, weight:k.w ?? .5,
            limit: Math.round(k.lim0 + (k.lim1 - k.lim0) * t) };
 }
 /** a→e を n本の 揺れる 骨で つなぐ。id の ならびを かえす */
@@ -740,6 +740,14 @@ function setSoftness(b, kind){
   edit('揺れ: ' + kind, () => ch.forEach((x, i) => Object.assign(x, softAt(kind, i, ch.length))));
   S.springState = {}; S.spring = true;
   setStatus('「' + kind + '」に しました（' + ch.length + '本）');
+  refreshUI();
+}
+
+function setWeight(b, v, nm){
+  const ch = springChain(b);
+  edit('揺れの 重さ: ' + nm, () => ch.forEach(x => { x.weight = v; }));
+  S.springState = {}; S.spring = true;
+  setStatus('重さを「' + nm + '」に しました（' + ch.length + '本）');
   refreshUI();
 }
 
@@ -810,6 +818,13 @@ buildProps = function(){
   const r2 = el('div', 'soft-row');
   [3, 4, 6].forEach(n => r2.appendChild(mkBtn(n + '本に', () => splitChain(b, n), 'btn btn-sm' + (ch.length === n ? ' on' : ''))));
   box.appendChild(r2);
+  /* 重さ: 重いほど ゆっくり 大きく 振れて、ぷるぷる せずに おさまる */
+  const wNow = b.weight ?? .5;
+  box.appendChild(el('div', 'hint', '重さ（重いほど ゆっくり ゆれて、ぷるぷる しない）'));
+  const r3 = el('div', 'soft-row');
+  [['かるい', .2], ['ふつう', .5], ['おもい', .85]].forEach(([nm, v]) => r3.appendChild(mkBtn(nm, () => setWeight(b, v, nm),
+    'btn btn-sm' + (Math.abs(wNow - v) < .08 ? ' on' : ''))));
+  box.appendChild(r3);
   if(anchor) anchor.after(box); else host.appendChild(box);
 };
 

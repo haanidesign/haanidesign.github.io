@@ -14,11 +14,11 @@
      'H:<骨のid>:sx/sy' … 大きさ（1 が そのまま）
    キーの ならびは ほかの キーと 同じ なので、ずらす・けす・イージングも そのまま きく。 */
 import { M, CH, computePose, applyIKs, invCache, bindSlot, deformSlot, buildGridMesh, drawSlot,
-         autoWeights, uid, topoBones, applySprings } from './core.js?v=476';
-import { sample, mapTime, remapTime } from '../engine/anim.js?v=476';
-import { newLayer } from '../engine/layer.js?v=476';
-import { S, undoDepth } from '../state.js?v=476';
-import { fitMesh, hairChain } from './rigplus.js?v=476';
+         autoWeights, uid, topoBones, applySprings } from './core.js?v=477';
+import { sample, mapTime, remapTime } from '../engine/anim.js?v=477';
+import { newLayer } from '../engine/layer.js?v=477';
+import { S, undoDepth } from '../state.js?v=477';
+import { fitMesh, hairChain } from './rigplus.js?v=477';
 
 export const boneCh = (id, ch) => 'H:' + id + ':' + ch;
 export const isBoneCh = (c) => /^H:.+:(rot|x|y|sx|sy|shear)$/.test(c);
@@ -202,14 +202,14 @@ const SIM = new Map();
 const hasSpring = (h) => h.bones.some(b => b.spring);
 function cloneSt(st){
   const o = {};
-  for(const k in st){ const s = st[k]; o[k] = { x: s.x, y: s.y, px: s.px, py: s.py }; }
+  for(const k in st){ const s = st[k]; o[k] = { ...s }; }
   return o;
 }
 export function honePoseLive(l, time){
   const h = l.hone;
   if(!hasSpring(h)) return honePose(l, time);
   const u = undoDepth();
-  const key = [u.idx, u.size, JSON.stringify(h.bones.map(b => [b.id, b.spring, b.stiff, b.damp, b.grav, b.inertia, b.limit]))].join('|');
+  const key = [u.idx, u.size, JSON.stringify(h.bones.map(b => [b.id, b.spring, b.stiff, b.damp, b.grav, b.inertia, b.limit, b.weight]))].join('|');
   let c = SIM.get(l.id);
   if(!c || c.key !== key){ c = { key, st: [] }; SIM.set(l.id, c); }
   const k = Math.max(0, Math.floor(Math.max(0, time) / SDT));
