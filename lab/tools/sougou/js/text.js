@@ -1,8 +1,8 @@
 /* もじの 組み方（よこ書き・たて書き・ツメ）と、うごき（エフェクト）。
    1文字ずつ 置き場を 出して、1文字ずつ うごかす。 */
-import { S, clamp } from './state.js?v=120';
-import { beatOn, beatSec, beatAt } from './beat.js?v=120';
-import { bus } from './bus.js?v=120';
+import { S, clamp } from './state.js?v=121';
+import { beatOn, beatSec, beatAt } from './beat.js?v=121';
+import { bus } from './bus.js?v=121';
 
 /* ---------- フォント ---------- */
 export const FONTS = [
@@ -56,10 +56,33 @@ export function ensureFont(key) {
     )).then(() => { bus.stage(); bus.panel(); });
   }
 }
+/* 道具に 入れて ある 書たい（fonts/ の 中。ライセンスも そこに ある）。
+   えらんだ ときに だけ 読む */
+export const LFONTS = [
+  ['l-denki', 'でんきチップ（ドット）', 'x8y12pxDenkiChip', 'x8y12pxDenkiChip.woff2']
+];
+const lLoaded = new Set();
+const lWait = new Set();
+/** 書き出す 前に、読みかけの 書たいを 待つ */
+export async function fontsReady() {
+  await Promise.all([...lWait]);
+  try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) { }
+}
+function ensureLocal(key) {
+  const f = LFONTS.find(x => x[0] === key);
+  if (!f || lLoaded.has(key) || typeof FontFace === 'undefined') return;
+  lLoaded.add(key);
+  const face = new FontFace(f[2], `url(${new URL('../fonts/' + f[3], import.meta.url).href})`);
+  const p = face.load().then(ff => { document.fonts.add(ff); bus.stage(); bus.panel(); })
+    .catch(() => { lLoaded.delete(key); }).finally(() => lWait.delete(p));
+  lWait.add(p);
+}
 export const userFonts = [];      // {key,label,family}
 export function fontFamily(key) {
   const u = userFonts.find(f => f.key === key);
   if (u) return `'${u.family}', sans-serif`;
+  const l = LFONTS.find(f => f[0] === key);
+  if (l) { ensureLocal(key); return `'${l[2]}', 'DotGothic16', monospace`; }
   const g = GFONTS.find(f => f[0] === key);
   if (g) { ensureFont(key); return `'${g[2]}', sans-serif`; }
   const f = FONTS.find(f => f[0] === key);
@@ -68,6 +91,7 @@ export function fontFamily(key) {
 export function fontList() {
   return [
     ...FONTS.map(f => [f[0], f[1]]),
+    ...LFONTS.map(f => [f[0], f[1]]),
     ...GFONTS.map(f => [f[0], f[1]]),
     ...userFonts.map(f => [f.key, f.label])
   ];
