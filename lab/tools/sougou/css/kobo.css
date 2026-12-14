@@ -344,3 +344,9 @@ body.basic #zmFit, body.basic #status, body.basic #fno{ display:none !important;
 .qmenu .qm-foot{ margin:0; justify-content:flex-end; }
 .qmenu .qm-foot .qm-b{ flex-direction:row; }
 #status{ cursor:pointer; }
+
+/* PSD の 入れ方を きく まど */
+.psdask{ position:fixed; inset:0; z-index:400; display:flex; align-items:center; justify-content:center; background:rgba(30,28,20,.18); }
+.psdask .psdask-box{ position:relative; width:min(380px, calc(100vw - 24px)); }
+.psdask .qm-b{ flex:1 1 30%; min-height:46px; }
+.psdask-note{ font-size:.7rem; color:var(--ink2); line-height:1.6; margin:.1rem .15rem 0; }

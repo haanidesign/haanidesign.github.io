@@ -1,7 +1,7 @@
 /* 素材（動画・画像・音）の とりこみと 音の つなぎ。 */
-import { S, uid, r2, toast, clamp, allClips } from './state.js?v=121';
-import { bus } from './bus.js?v=121';
-import { analyse } from './beat.js?v=121';
+import { S, uid, r2, toast, clamp, allClips } from './state.js?v=124';
+import { bus } from './bus.js?v=124';
+import { analyse } from './beat.js?v=124';
 
 export const MEDIA = new Map();
 
@@ -196,10 +196,118 @@ function loadPsdLib() {
   });
   return psdLib;
 }
+/* ---- PSD を フォルダごと／レイヤーごとに わける ----
+   どれも PSD と おなじ 大きさの 絵に する（置いた ときに 位置が そのまま 合う）。
+   ag-psd の children は 奥→手前 の ならび。 */
+const BLEND = {
+  multiply: 'multiply', screen: 'screen', overlay: 'overlay', darken: 'darken', lighten: 'lighten',
+  'color dodge': 'color-dodge', 'color burn': 'color-burn', 'hard light': 'hard-light', 'soft light': 'soft-light',
+  difference: 'difference', exclusion: 'exclusion', hue: 'hue', saturation: 'saturation', color: 'color',
+  luminosity: 'luminosity', 'linear dodge': 'lighter'
+};
+const blendOf = n => BLEND[n && n.blendMode] || 'source-over';
+const opaOf = n => (n && n.opacity !== undefined ? n.opacity : 1);
+function newCv(W, H) { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }
+/** フォルダ（または レイヤー）を 1まいに かさねる。クリッピングは すぐ 下の 絵で ぬく */
+function compose(node, W, H) {
+  const out = newCv(W, H), g = out.getContext('2d');
+  if (!node.children) {
+    if (node.canvas) g.drawImage(node.canvas, node.left || 0, node.top || 0);
+    return out;
+  }
+  let base = null, baseNode = null;
+  const flush = () => {
+    if (!base) return;
+    g.save(); g.globalAlpha = opaOf(baseNode); g.globalCompositeOperation = blendOf(baseNode);
+    g.drawImage(base, 0, 0); g.restore();
+    base = null; baseNode = null;
+  };
+  for (const ch of node.children) {
+    if (ch.hidden) continue;
+    if (ch.clipping && base) {
+      const bg = base.getContext('2d');
+      bg.save(); bg.globalAlpha = opaOf(ch); bg.globalCompositeOperation = 'source-atop';
+      bg.drawImage(compose(ch, W, H), 0, 0); bg.restore();
+      continue;
+    }
+    flush();
+    base = compose(ch, W, H); baseNode = ch;
+  }
+  flush();
+  return out;
+}
+/** わけた 絵の ならび（奥→手前）。mode: 'top' フォルダごと / 'each' レイヤーごと */
+function psdUnits(psd, mode) {
+  const W = psd.width, H = psd.height, out = [];
+  if (mode === 'top') {
+    (psd.children || []).forEach(ch => {
+      if (ch.hidden) return;
+      if (ch.clipping && out.length) {          // クリッピングは 下の 絵に まぜる
+        const u = out[out.length - 1], g = u.cv.getContext('2d');
+        g.save(); g.globalAlpha = opaOf(ch); g.globalCompositeOperation = 'source-atop'; g.drawImage(compose(ch, W, H), 0, 0); g.restore();
+        return;
+      }
+      const cv = newCv(W, H), g = cv.getContext('2d');
+      g.globalAlpha = opaOf(ch); g.drawImage(compose(ch, W, H), 0, 0);
+      out.push({ name: ch.name || 'レイヤー', cv });
+    });
+    return out;
+  }
+  const walk = (node, alpha) => {
+    for (const ch of node.children || []) {
+      if (ch.hidden) continue;
+      if (ch.children) { walk(ch, alpha * opaOf(ch)); continue; }
+      if (!ch.canvas) continue;
+      if (ch.clipping && out.length) {
+        const u = out[out.length - 1], g = u.cv.getContext('2d');
+        g.save(); g.globalAlpha = opaOf(ch); g.globalCompositeOperation = 'source-atop';
+        g.drawImage(ch.canvas, ch.left || 0, ch.top || 0); g.restore();
+        continue;
+      }
+      const cv = newCv(W, H), g = cv.getContext('2d');
+      g.globalAlpha = alpha * opaOf(ch);
+      g.drawImage(ch.canvas, ch.left || 0, ch.top || 0);
+      out.push({ name: ch.name || 'レイヤー', cv });
+    }
+  };
+  walk(psd, 1);
+  return out;
+}
+function countLeaves(n) { return (n.children || []).reduce((a, ch) => a + (ch.hidden ? 0 : ch.children ? countLeaves(ch) : (!ch.clipping ? 1 : 0)), 0); }
+async function psdSplit(file, psd, mode) {
+  const units = psdUnits(psd, mode);
+  const stack = uid(), base = file.name.replace(/\.psb?d?$/i, '');
+  for (let i = 0; i < units.length; i++) {
+    const u = units[i];
+    const blob = await new Promise(r => u.cv.toBlob(r, 'image/png'));
+    if (!blob) continue;
+    const png = new File([blob], base + '_' + u.name + '.png', { type: 'image/png' });
+    const url = URL.createObjectURL(png);
+    const m = { id: uid(), name: u.name, kind: 'image', url, dur: 5, w: psd.width, h: psd.height, poster: null, file: png, stack, stackN: i };
+    const el = new Image();
+    await new Promise(r => { el.onload = r; el.onerror = r; el.src = url; });
+    m.el = el;
+    MEDIA.set(m.id, m);
+    makePoster(m);
+    psdMade.push(m);
+  }
+  mark(file, 'よめた ' + units.length + 'まいに わけた');
+  return units.length;
+}
 async function psdIn(file, done) {
   try {
     const lib = await loadPsdLib();
     const buf = await file.arrayBuffer();
+    const head = lib.readPsd(buf, { skipLayerImageData: true, skipCompositeImageData: true, skipThumbnail: true });
+    const nTop = (head.children || []).filter(ch => !ch.hidden && !ch.clipping).length;
+    const nLeaf = countLeaves(head);
+    const { askPsd } = await import('./ui/psdask.js?v=124');
+    const mode = (nTop > 1 || nLeaf > 1) ? await askPsd(file.name, nTop, nLeaf) : 'one';
+    if (mode !== 'one') {
+      const full = lib.readPsd(buf, { skipCompositeImageData: true, skipThumbnail: true });
+      const n = await psdSplit(file, full, mode);
+      if (n) { bus.all(); done(); return; }
+    }
     const psd = lib.readPsd(buf, { skipLayerImageData: true, skipThumbnail: true });
     const cv = psd.canvas;
     if (!cv) throw new Error('絵が 入って いない');

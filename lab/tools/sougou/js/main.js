@@ -1,41 +1,41 @@
 /* 全部を つなぐ ところ。 */
 import {
-  S, $, $$, clamp, r2, tc, toast, duration, allClips, findClip, selected, freeLane,
+  S, $, $$, clamp, r2, tc, toast, duration, allClips, findClip, selected, freeLane, newTrack,
   bootProject, resetHist, snap as pushUndo, undo, redo, canUndo, canRedo, tidyTracks
-} from './state.js?v=121';
-import { wire, bus } from './bus.js?v=121';
-import { MEDIA, importFiles, hookAll } from './media.js?v=121';
-import { takeHandoff, doneHandoff } from './handoff.js?v=121';
-import { useCanvas, renderStage, renderOut, renderFull, outCanvas, fitView, view, setQuality, clearTrans, GUIDES } from './render.js?v=121';
-import { seek, play, pause, toggle, exportMovie, cancelExport, canExport, refreshVoices } from './play.js?v=121';
-import { exportMp4, hasCodecs, clearAudioCache } from './mp4.js?v=121';
-import { beatOn, beatSec, beatAt } from './beat.js?v=121';
-import * as TL from './ui/timeline.js?v=121';
-import * as P from './ui/panel.js?v=121';
-import { attachTaps, attachStage, attachPinchZoom } from './ui/gesture.js?v=121';
+} from './state.js?v=124';
+import { wire, bus } from './bus.js?v=124';
+import { MEDIA, importFiles, hookAll } from './media.js?v=124';
+import { takeHandoff, doneHandoff } from './handoff.js?v=124';
+import { useCanvas, renderStage, renderOut, renderFull, outCanvas, fitView, view, setQuality, clearTrans, GUIDES } from './render.js?v=124';
+import { seek, play, pause, toggle, exportMovie, cancelExport, canExport, refreshVoices } from './play.js?v=124';
+import { exportMp4, hasCodecs, clearAudioCache } from './mp4.js?v=124';
+import { beatOn, beatSec, beatAt } from './beat.js?v=124';
+import * as TL from './ui/timeline.js?v=124';
+import * as P from './ui/panel.js?v=124';
+import { attachTaps, attachStage, attachPinchZoom } from './ui/gesture.js?v=124';
 import {
   addFromMedia, addText, addColor, delSel, dupSel, openProject, relink
-} from './edit.js?v=121';
-import { addFontFile, fontsReady } from './text.js?v=121';
-import { makePack, openPack, zip } from './pack.js?v=121';
-import { showStart } from './ui/start.js?v=121';
-import { openDemo } from './demo.js?v=121';
-import { autoSaver, loadDoc, getBlob, newId, listDocs } from './store.js?v=121';
-import { trackOf, rootTracks } from './state.js?v=121';
-import { usedUgp, setUgokuSave, runTool, ugokuReady } from './ugoku.js?v=121';
-import { initSakuhin, markClean, markNew, save as skSave } from './sakuhin.js?v=121';
-import { setKoeHooks } from './ui/koe.js?v=121';
-import { initToolGroups, initListGrip } from './ui/kobo.js?v=121';
-import { setMute, isMuted } from './media.js?v=121';
-import { groupScene } from './scene.js?v=121';
-import { closeScene, editing } from './scene.js?v=121';
-import { initExtra } from './ui/extra.js?v=121';
-import { wireCalc } from './calc.js?v=121';
-import { quickSize } from './ui/quick.js?v=121';
-import { hooks as stHooks } from './state.js?v=121';
-import { commitKeys } from './keys.js?v=121';
+} from './edit.js?v=124';
+import { addFontFile, fontsReady } from './text.js?v=124';
+import { makePack, openPack, zip } from './pack.js?v=124';
+import { showStart } from './ui/start.js?v=124';
+import { openDemo } from './demo.js?v=124';
+import { autoSaver, loadDoc, getBlob, newId, listDocs } from './store.js?v=124';
+import { trackOf, rootTracks } from './state.js?v=124';
+import { usedUgp, setUgokuSave, runTool, ugokuReady } from './ugoku.js?v=124';
+import { initSakuhin, markClean, markNew, save as skSave } from './sakuhin.js?v=124';
+import { setKoeHooks } from './ui/koe.js?v=124';
+import { initToolGroups, initListGrip } from './ui/kobo.js?v=124';
+import { setMute, isMuted } from './media.js?v=124';
+import { groupScene } from './scene.js?v=124';
+import { closeScene, editing } from './scene.js?v=124';
+import { initExtra } from './ui/extra.js?v=124';
+import { wireCalc } from './calc.js?v=124';
+import { quickSize } from './ui/quick.js?v=124';
+import { hooks as stHooks } from './state.js?v=124';
+import { commitKeys } from './keys.js?v=124';
 stHooks.beforeSnap = commitKeys;
-import { watchColors } from '../../../haani-color.js?v=121';
+import { watchColors } from '../../../haani-color.js?v=124';
 
 const cv = $('#stageCv');
 useCanvas(cv);
@@ -410,7 +410,17 @@ function placeAll(made, at) {
   if (!made || !made.length) return;
   const where = at === undefined ? S.time : at;
   let last = null;
-  made.forEach(m => { const c = addFromMedia(m, where); if (c) last = c.id; });
+  made.forEach(m => {
+    let c;
+    if (m.stack) {
+      /* PSD を わけた 絵: 1つずつ 新しい 段に。あとの ほど 上の 段（手前） */
+      const t = newTrack('video', String(m.name).slice(0, 12) || '映像');
+      S.tracks.unshift(t);
+      c = addFromMedia(m, where, t);
+    } else c = addFromMedia(m, where);
+    if (c) last = c.id;
+  });
+  if (made.some(m => m.stack)) toast('PSD を ' + made.filter(m => m.stack).length + 'つの 段に わけて 入れました', 2800);
   if (last) { drawAll(); TL.reveal(last); }
 }
 $('#file').onchange = e => {
