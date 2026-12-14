@@ -2,10 +2,10 @@
    本命 … WebCodecs で 1コマずつ 焼いて、mp4-muxer で MP4 の 箱に 詰める。
    音は タイムラインの とおりに まぜてから AAC に する。
    WebCodecs が ない 端末は、これまでどおり 通しで 録る やり方に まわす。 */
-import { S, clamp, duration, allClips, r2 } from './state.js?v=126';
-import { MEDIA, animFrameAt } from './media.js?v=126';
-import { renderOut, outCanvas, activeClips, flatClips, setQuality, quality } from './render.js?v=126';
-import { fadeAlpha } from './render.js?v=126';
+import { S, clamp, duration, allClips, r2 } from './state.js?v=129';
+import { MEDIA, animFrameAt } from './media.js?v=129';
+import { renderOut, outCanvas, activeClips, flatClips, setQuality, quality } from './render.js?v=129';
+import { fadeAlpha } from './render.js?v=129';
 
 const even = n => Math.max(2, Math.round(n / 2) * 2);
 
@@ -128,7 +128,7 @@ async function pickAudioCodec(buf) {
   }
   return null;
 }
-async function encodeAudio(muxer, cfg, buf, dur) {
+async function encodeAudio(muxer, cfg, buf, dur, from = 0) {
   let failed = null;
   const enc = new AudioEncoder({
     output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
@@ -136,7 +136,8 @@ async function encodeAudio(muxer, cfg, buf, dur) {
   });
   enc.configure(cfg);
   const rate = cfg.sampleRate, ch = cfg.numberOfChannels;
-  const total = Math.min(buf.length, Math.floor(dur * rate));
+  const off = Math.max(0, Math.floor(from * rate));      // はんいの はじめ から
+  const total = Math.max(0, Math.min(buf.length - off, Math.floor(dur * rate)));
   const block = 4096;
   const chans = [];
   for (let c = 0; c < ch; c++) chans.push(buf.getChannelData(Math.min(c, buf.numberOfChannels - 1)));
@@ -145,7 +146,7 @@ async function encodeAudio(muxer, cfg, buf, dur) {
     const data = new Float32Array(n * ch);
     for (let c = 0; c < ch; c++) {
       const src = chans[c];
-      for (let j = 0; j < n; j++) data[c * n + j] = src[i + j] || 0;
+      for (let j = 0; j < n; j++) data[c * n + j] = src[off + i + j] || 0;
     }
     const ad = new AudioData({
       format: 'f32-planar', sampleRate: rate,
@@ -161,14 +162,15 @@ async function encodeAudio(muxer, cfg, buf, dur) {
 }
 
 /* ---------- 本体 ---------- */
-export async function exportMp4({ fps = S.fps, bitrate = 12000000, onProgress = () => { }, shouldStop = () => false } = {}) {
+export async function exportMp4({ fps = S.fps, bitrate = 12000000, range = null, onProgress = () => { }, shouldStop = () => false } = {}) {
   if (!hasCodecs()) return null;
   const width = even(S.W), height = even(S.H);
   const v = await pickCodec(width, height, fps, bitrate);
   if (!v) return null;
   const cfg = v.cfg;
 
-  const dur = duration();
+  const A = range ? range.a : 0, B = range ? range.b : duration();
+  const dur = Math.max(1 / fps, B - A);
   const total = Math.max(1, Math.ceil(dur * fps));
   const keepQ = quality();
   setQuality(1);                       // 書き出しは いつも 原寸
@@ -176,7 +178,7 @@ export async function exportMp4({ fps = S.fps, bitrate = 12000000, onProgress = 
   onProgress(0, '音を まぜています');
   let abuf = null, a = null;
   try {
-    abuf = await mixAudio(dur);
+    abuf = await mixAudio(B);
     a = await pickAudioCodec(abuf);
   } catch (e) { abuf = null; a = null; }
   const acfg = a ? a.cfg : null;
@@ -201,7 +203,7 @@ export async function exportMp4({ fps = S.fps, bitrate = 12000000, onProgress = 
   for (let i = 0; i < total; i++) {
     if (shouldStop()) { setQuality(keepQ); try { enc.close(); } catch (e) { } throw new Error('やめました'); }
     if (failed) throw failed;
-    const t = i / fps;
+    const t = A + i / fps;
     await prepareFrame(t, fps);
     renderOut(t);
     const frame = new VideoFrame(cv, {
@@ -220,7 +222,7 @@ export async function exportMp4({ fps = S.fps, bitrate = 12000000, onProgress = 
 
   if (acfg && abuf) {
     onProgress(.97, '音を 詰めています');
-    await encodeAudio(muxer, acfg, abuf, dur);
+    await encodeAudio(muxer, acfg, abuf, dur, A);
   }
   muxer.finalize();
   setQuality(keepQ);

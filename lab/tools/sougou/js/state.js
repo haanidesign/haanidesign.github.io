@@ -1,5 +1,5 @@
 /* 作品の 中身と、もどす／やりなおし。 */
-import { bus } from './bus.js?v=126';
+import { bus } from './bus.js?v=129';
 
 export const $  = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -121,6 +121,15 @@ export const clipEnd = () => Math.max(0.5, ...allClips().map(({ c }) => c.start 
 export const rootTracks = () => S.edit.length ? S.edit[0].tracks : S.tracks;
 /** 作品の ながさ。きめて あれば その ながさ、なければ ふだに 合わせる */
 export const duration = () => (S.dur > 0 ? S.dur : clipEnd());
+/** 書き出す はんい。くりかえしが 入って いれば その ところ だけ（which='all' なら ぜんぶ） */
+export function outRange(which) {
+  const L = S.loop, D = duration();
+  if (which !== 'all' && L && L.on && L.b > L.a) {
+    const a = Math.max(0, Math.min(L.a, D)), b = Math.max(a, Math.min(L.b, D));
+    if (b - a > .01) return { a, b, loop: true };
+  }
+  return { a: 0, b: D, loop: false };
+}
 
 export function bootProject() {
   S.tracks = [

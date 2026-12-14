@@ -1,7 +1,7 @@
 /* シーン（ふだを まとめた 部品）と、くりかえしの うごき・エフェクトの 写し。 */
-import { S, uid, toast, newClip, newTrack, selectedAll, snap as pushUndo } from './state.js?v=126';
-import { beatSec } from './beat.js?v=126';
-import { bus } from './bus.js?v=126';
+import { S, uid, toast, newClip, newTrack, selectedAll, snap as pushUndo } from './state.js?v=129';
+import { beatSec } from './beat.js?v=129';
+import { bus } from './bus.js?v=129';
 
 /* ---------- まとめる ---------- */
 export function groupScene() {

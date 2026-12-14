@@ -3,36 +3,36 @@
 import {
   S, $, $$, clamp, r2, tc, toast, duration, clipEnd, allClips, findClip, selected, selectedAll, setMany, newTrack, newClip,
   snap as pushUndo, syncLinked, uid, linkedOf, unlink
-} from '../state.js?v=126';
-import { MEDIA, paintPoster, paintPeaks, mediaLabel, importFiles, LOG } from '../media.js?v=126';
-import { eyedrop, thumbnail } from './extra.js?v=126';
-import { storeOk } from '../store.js?v=126';
-import { bus } from '../bus.js?v=126';
-import { calcNum } from '../calc.js?v=126';
-import { haishokuPicker } from '../../../skin/haishoku.js?v=126';
-import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=126';
-import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=126';
+} from '../state.js?v=129';
+import { MEDIA, paintPoster, paintPeaks, mediaLabel, importFiles, LOG } from '../media.js?v=129';
+import { eyedrop, thumbnail } from './extra.js?v=129';
+import { storeOk } from '../store.js?v=129';
+import { bus } from '../bus.js?v=129';
+import { calcNum } from '../calc.js?v=129';
+import { haishokuPicker } from '../../../skin/haishoku.js?v=129';
+import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=129';
+import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=129';
 import { ready as jzReady, styles as jzStyles, newJz, durOf as jzDur, clearCache as jzClear, linesOf as jzLines, cutsOf as jzCuts,
   EDIT_GROUPS as JZ_EDIT, partList as jzParts, cutNow as jzCutNow, partPool as jzPool,
   techOf as jzTech, setTech as jzSetTech, setCutCount as jzSetCuts, cutCountOf as jzCutCount, ovOf as jzOv,
-  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=126';
-import { fontPick } from './fontpick.js?v=126';
-import { PAPER_KINDS, PAPER_BLENDS } from '../paper.js?v=126';
-import { PATS, DECOS } from '../pattern.js?v=126';
-import { koeBody, motteBody } from './koe.js?v=126';
-import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf, runTool, ugCycle, ugPeriod } from '../ugoku.js?v=126';
-import { hasKeys, keyAt, anyKeys, toggleKey, keyAll, delKeysHere, clearKeys, nearKey, setEase, keyTimes, EASES as KEASES, KPROPS } from '../keys.js?v=126';
+  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=129';
+import { fontPick } from './fontpick.js?v=129';
+import { PAPER_KINDS, PAPER_BLENDS } from '../paper.js?v=129';
+import { PATS, DECOS } from '../pattern.js?v=129';
+import { koeBody, motteBody } from './koe.js?v=129';
+import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf, runTool, ugCycle, ugPeriod } from '../ugoku.js?v=129';
+import { hasKeys, keyAt, anyKeys, toggleKey, keyAll, delKeysHere, clearKeys, nearKey, setEase, keyTimes, EASES as KEASES, KPROPS } from '../keys.js?v=129';
 import { FX_IN, FX_OUT, FX_LOOP, EASES, ORDERS, fontList, fontFamily, addFontFile,
-  offOf, setOff, clearOff } from '../text.js?v=126';
+  offOf, setOff, clearOff } from '../text.js?v=129';
 import {
   addFromMedia, addText, addColor, addLyrics, delSel, dupSel, fitToMedia,
   addTrack, moveTrack, delTrack, renameTrack, saveProject, relink
-} from '../edit.js?v=126';
+} from '../edit.js?v=129';
 
 import {
   groupScene, openScene, sceneClips, keysFor, addArg, REP_PROPS, REP_MODES, newRep,
   copyFx, pasteFx, copyReps, pasteReps, hasFx, hasReps, BLENDS
-} from '../scene.js?v=126';
+} from '../scene.js?v=129';
 
 const DOCK_Q = '(min-width:980px) and (orientation:landscape)';
 export const docked = () => window.matchMedia(DOCK_Q).matches;
@@ -2141,13 +2141,21 @@ function fileBody() {
     ]),
     hint('サムネは いまの 絵を 1280×720（たてなら 720×1280）の JPG に します。<br>WIP は 作って いる 画面 そのものを 録る もの。<br>パソコンの ブラウザだけ。タブレットでは つかえない。')
   ]));
+  const L = S.loop, hasLoop = !!(L && L.on && L.b > L.a);
+  const exr = el('select');
+  (hasLoop
+    ? [['loop', 'くりかえし ' + r2(L.a) + '〜' + r2(L.b) + '秒'], ['all', 'ぜんぶ']]
+    : [['all', 'ぜんぶ']])
+    .forEach(([v, l]) => { const o = el('option', null, l); o.value = v; exr.appendChild(o); });
   w.appendChild(group('書き出す', [
+    row('どこを', exr),
     row('きれいさ', exq),
     row('かたち', exk),
     grid(null, [btn('▶ 動画に する', 'btn-g', () => {
       if (!docked()) close();
-      bus.export({ name: nm.value.trim() || 'douga', bps: +exq.value, kind: exk.value });
+      bus.export({ name: nm.value.trim() || 'douga', bps: +exq.value, kind: exk.value, range: exr.value });
     })]),
+    hint(hasLoop ? 'くりかえしが 入って いるので、その ところ だけ 書き出せます。' : 'くりかえし（↻）で ところを えらぶと、そこ だけ 書き出せます。'),
     hint((bus.canMp4 && bus.canMp4()
       ? 'MP4 は 1コマずつ 焼く やり方。<br>長いと 時間は かかるが、コマ落ちしない。'
       : 'この ブラウザは MP4 に できないので、<br>通しで 録って WebM に します。') +

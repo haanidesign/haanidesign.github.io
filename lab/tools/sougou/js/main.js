@@ -1,41 +1,41 @@
 /* 全部を つなぐ ところ。 */
 import {
-  S, $, $$, clamp, r2, tc, toast, duration, allClips, findClip, selected, freeLane, newTrack,
+  S, $, $$, clamp, r2, tc, toast, duration, outRange, allClips, findClip, selected, freeLane, newTrack,
   bootProject, resetHist, snap as pushUndo, undo, redo, canUndo, canRedo, tidyTracks
-} from './state.js?v=126';
-import { wire, bus } from './bus.js?v=126';
-import { MEDIA, importFiles, hookAll } from './media.js?v=126';
-import { takeHandoff, doneHandoff } from './handoff.js?v=126';
-import { useCanvas, renderStage, renderOut, renderFull, outCanvas, fitView, view, setQuality, clearTrans, GUIDES } from './render.js?v=126';
-import { seek, play, pause, toggle, exportMovie, cancelExport, canExport, refreshVoices } from './play.js?v=126';
-import { exportMp4, hasCodecs, clearAudioCache } from './mp4.js?v=126';
-import { beatOn, beatSec, beatAt } from './beat.js?v=126';
-import * as TL from './ui/timeline.js?v=126';
-import * as P from './ui/panel.js?v=126';
-import { attachTaps, attachStage, attachPinchZoom } from './ui/gesture.js?v=126';
+} from './state.js?v=129';
+import { wire, bus } from './bus.js?v=129';
+import { MEDIA, importFiles, hookAll } from './media.js?v=129';
+import { takeHandoff, doneHandoff } from './handoff.js?v=129';
+import { useCanvas, renderStage, renderOut, renderFull, outCanvas, fitView, view, setQuality, clearTrans, GUIDES } from './render.js?v=129';
+import { seek, play, pause, toggle, exportMovie, cancelExport, canExport, refreshVoices } from './play.js?v=129';
+import { exportMp4, hasCodecs, clearAudioCache } from './mp4.js?v=129';
+import { beatOn, beatSec, beatAt } from './beat.js?v=129';
+import * as TL from './ui/timeline.js?v=129';
+import * as P from './ui/panel.js?v=129';
+import { attachTaps, attachStage, attachPinchZoom } from './ui/gesture.js?v=129';
 import {
   addFromMedia, addText, addColor, delSel, dupSel, openProject, relink
-} from './edit.js?v=126';
-import { addFontFile, fontsReady } from './text.js?v=126';
-import { makePack, openPack, zip } from './pack.js?v=126';
-import { showStart } from './ui/start.js?v=126';
-import { openDemo } from './demo.js?v=126';
-import { autoSaver, loadDoc, getBlob, newId, listDocs } from './store.js?v=126';
-import { trackOf, rootTracks } from './state.js?v=126';
-import { usedUgp, setUgokuSave, runTool, ugokuReady } from './ugoku.js?v=126';
-import { initSakuhin, markClean, markNew, save as skSave } from './sakuhin.js?v=126';
-import { setKoeHooks } from './ui/koe.js?v=126';
-import { initToolGroups, initListGrip } from './ui/kobo.js?v=126';
-import { setMute, isMuted } from './media.js?v=126';
-import { groupScene } from './scene.js?v=126';
-import { closeScene, editing } from './scene.js?v=126';
-import { initExtra } from './ui/extra.js?v=126';
-import { wireCalc } from './calc.js?v=126';
-import { quickSize } from './ui/quick.js?v=126';
-import { hooks as stHooks } from './state.js?v=126';
-import { commitKeys } from './keys.js?v=126';
+} from './edit.js?v=129';
+import { addFontFile, fontsReady } from './text.js?v=129';
+import { makePack, openPack, zip } from './pack.js?v=129';
+import { showStart } from './ui/start.js?v=129';
+import { openDemo } from './demo.js?v=129';
+import { autoSaver, loadDoc, getBlob, newId, listDocs } from './store.js?v=129';
+import { trackOf, rootTracks } from './state.js?v=129';
+import { usedUgp, setUgokuSave, runTool, ugokuReady } from './ugoku.js?v=129';
+import { initSakuhin, markClean, markNew, save as skSave } from './sakuhin.js?v=129';
+import { setKoeHooks } from './ui/koe.js?v=129';
+import { initToolGroups, initListGrip } from './ui/kobo.js?v=129';
+import { setMute, isMuted } from './media.js?v=129';
+import { groupScene } from './scene.js?v=129';
+import { closeScene, editing } from './scene.js?v=129';
+import { initExtra } from './ui/extra.js?v=129';
+import { wireCalc } from './calc.js?v=129';
+import { quickSize } from './ui/quick.js?v=129';
+import { hooks as stHooks } from './state.js?v=129';
+import { commitKeys } from './keys.js?v=129';
 stHooks.beforeSnap = commitKeys;
-import { watchColors } from '../../../haani-color.js?v=126';
+import { watchColors } from '../../../haani-color.js?v=129';
 
 const cv = $('#stageCv');
 useCanvas(cv);
@@ -550,7 +550,8 @@ async function exportPng(opt = {}) {
   const alpha = !!opt.alpha;
   await ugokuReady(); await fontsReady();
   const fps = S.fps;
-  const total = Math.max(1, Math.round(duration() * fps));
+  const R = outRange(opt.range);
+  const total = Math.max(1, Math.round((R.b - R.a) * fps));
   if (total > 3600) {
     if (!confirm(`${total}枚に なります。だいぶ 時間が かかりますが いいですか？`)) return;
   }
@@ -562,7 +563,7 @@ async function exportPng(opt = {}) {
     if (alpha) S.noBg = true;
     for (let i = 0; i < total; i++) {
       if (exStop) { toast('やめた'); return; }
-      const cv = renderFull(i / fps);
+      const cv = renderFull(R.a + i / fps);
       const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
       if (!blob) continue;
       files.push({
@@ -596,7 +597,7 @@ async function doExport1(opt = {}) {
   if (S.edit.length) { while (S.edit.length) closeScene(); toast('シーンを とじて 書き出します'); }
   if (!allClips().length) { toast('まだ なにも 置いていない'); return; }
   if (opt.kind === 'png' || opt.kind === 'pngalpha') {
-    return exportPng({ name: opt.name, alpha: opt.kind === 'pngalpha' });
+    return exportPng({ name: opt.name, alpha: opt.kind === 'pngalpha', range: opt.range });
   }
   const name = (opt.name || 'douga').replace(/[\\/:*?"<>|]/g, '_');
   const bps = opt.bps || 12000000;
@@ -610,7 +611,7 @@ async function doExport1(opt = {}) {
   if (wantMp4 && hasCodecs()) {
     try {
       const r = await exportMp4({
-        fps: S.fps, bitrate: bps,
+        fps: S.fps, bitrate: bps, range: outRange(opt.range),
         onProgress: (p, m) => prog(p, m),
         shouldStop: () => exStop
       });
@@ -637,7 +638,7 @@ async function doExport1(opt = {}) {
   if (!canExport()) { busy(false); toast('この ブラウザでは 書き出せない'); return; }
   busy(true, '通しで 録って います');
   try {
-    const blob = await exportMovie({ name, bps: Math.min(bps, 16000000) });
+    const blob = await exportMovie({ name, bps: Math.min(bps, 16000000), range: outRange(opt.range) });
     if (!blob) busy(false);
   } finally { busy(false); drawAll(); }
 }

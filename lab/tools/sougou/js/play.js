@@ -1,9 +1,9 @@
 /* さいせいと 書き出し。 */
-import { S, clamp, r2, toast, duration, $ } from './state.js?v=126';
-import { MEDIA, audioCtx, recStream, recNode, hookAudio, hookAll, speaker } from './media.js?v=126';
-import { allClips, findClip, trackOf } from './state.js?v=126';
-import { activeClips, flatClips, fadeAlpha, renderStage, canvas, setQuality, quality } from './render.js?v=126';
-import { bus } from './bus.js?v=126';
+import { S, clamp, r2, toast, duration, $ } from './state.js?v=129';
+import { MEDIA, audioCtx, recStream, recNode, hookAudio, hookAll, speaker } from './media.js?v=129';
+import { allClips, findClip, trackOf } from './state.js?v=129';
+import { activeClips, flatClips, fadeAlpha, renderStage, canvas, setQuality, quality } from './render.js?v=129';
+import { bus } from './bus.js?v=129';
 
 let raf = 0, t0 = 0, base = 0;
 
@@ -157,9 +157,10 @@ export function cancelExport() {
   if (REC && REC.state !== 'inactive') REC.stop();
   pause();
 }
-export async function exportMovie({ name = 'douga', bps = 8000000 } = {}) {
+export async function exportMovie({ name = 'douga', bps = 8000000, range = null } = {}) {
   if (!canExport()) { toast('この ブラウザでは 書き出せない'); return; }
-  const dur = duration();
+  const A = range ? range.a : 0, B = range ? range.b : duration();
+  const dur = B;
   pause(); cancelled = false;
   const keepQ = quality();
   setQuality(1);                       // 通しで 録る ときも 原寸
@@ -179,10 +180,12 @@ export async function exportMovie({ name = 'douga', bps = 8000000 } = {}) {
   REC.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
 
   const finished = new Promise(res => {
-    REC.onstop = () => {
+    REC.onstop = async () => {
       REC = null;
       if (cancelled || !chunks.length) { res(null); return; }
-      const blob = new Blob(chunks, { type });
+      let blob = new Blob(chunks, { type });
+      /* 録った WebM には 長さが 書かれて いない（見る アプリで 0秒に なる）。書きこんで おく */
+      if (!type.includes('mp4')) { try { blob = await fixWebmDuration(blob, Math.max(0, (endAt || performance.now()) - startAt)); } catch (e) { } }
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = name + (type.includes('mp4') ? '.mp4' : '.webm');
@@ -196,18 +199,19 @@ export async function exportMovie({ name = 'douga', bps = 8000000 } = {}) {
      録る あいだ だけ 切って、おわったら もどす */
   const keepLoop = S.loop;
   if (keepLoop && keepLoop.on) S.loop = Object.assign({}, keepLoop, { on: false });
-  seek(0);
+  seek(A);
   await new Promise(r => setTimeout(r, 400));
+  let startAt = performance.now(), endAt = 0;
   REC.start(200);
   play();
   await new Promise(res => {
     const iv = setInterval(() => {
-      bus.progress(clamp(S.time / dur, 0, 1));
-      if (cancelled || !S.playing || S.time >= dur - 0.01) {
+      bus.progress(clamp((S.time - A) / Math.max(.01, B - A), 0, 1));
+      if (cancelled || !S.playing || S.time >= B - 0.01) {
         clearInterval(iv);
-        setTimeout(() => { if (REC && REC.state !== 'inactive') REC.stop(); pause(); res(); }, 320);
+        setTimeout(() => { endAt = performance.now(); if (REC && REC.state !== 'inactive') REC.stop(); pause(); res(); }, 80);
       }
-    }, 100);
+    }, 20);
   });
   const blob = await finished;
   S.loop = keepLoop;
@@ -215,4 +219,40 @@ export async function exportMovie({ name = 'douga', bps = 8000000 } = {}) {
   if (cancelled) toast('やめた');
   else if (blob) toast('書き出した（' + r2(blob.size / 1048576) + 'MB）', 3000);
   return blob;
+}
+
+/* ---- WebM に 長さを 書きこむ ----
+   MediaRecorder の WebM は Info に Duration が ない。
+   Info の 中に Duration（ミリ秒・float64）を 足して、Info の 大きさを 書きなおす。 */
+async function fixWebmDuration(blob, ms) {
+  const u = new Uint8Array(await blob.arrayBuffer());
+  const lim = Math.min(u.length - 8, 1 << 16);
+  let p = -1;
+  for (let i = 0; i < lim; i++) if (u[i] === 0x15 && u[i + 1] === 0x49 && u[i + 2] === 0xA9 && u[i + 3] === 0x66) { p = i; break; }
+  if (p < 0) return blob;
+  const vlen = b => { for (let k = 0; k < 8; k++) if (b & (0x80 >> k)) return k + 1; return 0; };
+  const sp = p + 4, sl = vlen(u[sp]);
+  if (!sl) return blob;
+  let size = u[sp] & (0xFF >> sl);
+  for (let k = 1; k < sl; k++) size = size * 256 + u[sp + k];
+  const cs = sp + sl, ce = cs + size;
+  if (ce > u.length) return blob;
+  /* もう ある なら そのまま */
+  for (let q = cs; q < ce;) {
+    const il = vlen(u[q]); if (!il) break;
+    if (il === 2 && u[q] === 0x44 && u[q + 1] === 0x89) return blob;
+    const zl = vlen(u[q + il]); if (!zl) break;
+    let z = u[q + il] & (0xFF >> zl);
+    for (let k = 1; k < zl; k++) z = z * 256 + u[q + il + k];
+    q += il + zl + z;
+  }
+  const dur = new Uint8Array(11);
+  dur.set([0x44, 0x89, 0x88]);
+  new DataView(dur.buffer).setFloat64(3, ms);
+  const ns = size + dur.length;
+  const head = new Uint8Array(8);
+  head[0] = 0x01;
+  let x = ns;
+  for (let k = 7; k >= 1; k--) { head[k] = x & 0xFF; x = Math.floor(x / 256); }
+  return new Blob([u.subarray(0, sp), head, u.subarray(cs, ce), dur, u.subarray(ce)], { type: blob.type });
 }
