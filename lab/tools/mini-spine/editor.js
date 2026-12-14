@@ -1563,6 +1563,8 @@ function buildProps(){
   host.appendChild(num('幅', () => S.proj.canvas.w, v => S.proj.canvas.w = v));
   host.appendChild(num('高さ', () => S.proj.canvas.h, v => S.proj.canvas.h = v));
   host.appendChild(btnRow(mkBtn('画面にフィット (F)', fitView)));
+  host.appendChild(btnRow(mkBtn('絵に あわせて 切る', () => window.__spineFitCanvas && window.__spineFitCanvas())));
+  host.appendChild(el('div','hint','キャンバスを キャラの まわり（動く ぶんも）だけに します。\n動画に 持って いくと キャラが 大きく、くっきり 入ります。'));
 }
 
 function makeIK(b){

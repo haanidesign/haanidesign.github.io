@@ -1,7 +1,7 @@
 /* 素材（動画・画像・音）の とりこみと 音の つなぎ。 */
-import { S, uid, r2, toast, clamp, allClips } from './state.js?v=129';
-import { bus } from './bus.js?v=129';
-import { analyse } from './beat.js?v=129';
+import { S, uid, r2, toast, clamp, allClips } from './state.js?v=130';
+import { bus } from './bus.js?v=130';
+import { analyse } from './beat.js?v=130';
 
 export const MEDIA = new Map();
 
@@ -301,7 +301,7 @@ async function psdIn(file, done) {
     const head = lib.readPsd(buf, { skipLayerImageData: true, skipCompositeImageData: true, skipThumbnail: true });
     const nTop = (head.children || []).filter(ch => !ch.hidden && !ch.clipping).length;
     const nLeaf = countLeaves(head);
-    const { askPsd } = await import('./ui/psdask.js?v=129');
+    const { askPsd } = await import('./ui/psdask.js?v=130');
     const mode = (nTop > 1 || nLeaf > 1) ? await askPsd(file.name, nTop, nLeaf) : 'one';
     if (mode !== 'one') {
       const full = lib.readPsd(buf, { skipCompositeImageData: true, skipThumbnail: true });

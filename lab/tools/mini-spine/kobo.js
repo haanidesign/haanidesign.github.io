@@ -891,11 +891,65 @@ function drawCreateHints(){
 
 /* ================= 書き出し ================= */
 /** 1ループぶんを、こま 1まいずつ 絵に する（揺れ物理も のせる） */
+/* 送る ときの こまの 大きさ。キャンバスの 大きさで 切らず、絵 そのものの こまかさで 焼く。
+   （まえは 長い 辺 1080 まで ちぢめて いたので、動画で 大きく すると ガビガビ だった）
+   ただし 端末の メモリを つかいすぎない ように、こま 1まいの 大きさと ぜんぶの 量で おさえる。 */
+function sendScale(n){
+  const c = S.proj.canvas;
+  let dens = 1;
+  for(const sl of S.proj.slots){
+    if(sl.visible === false) continue;
+    if(!S.proj.images[sl.image]) continue;
+    /* placeOf は 絵の 1画素 → キャンバスの 何画素 か。その 逆が こまかさ */
+    const m = placeOf(sl), kx = Math.hypot(m.a, m.b), ky = Math.hypot(m.c, m.d);
+    if(kx > 1e-4 && ky > 1e-4) dens = Math.max(dens, Math.min(1 / kx, 1 / ky));
+  }
+  const side = 2048 / Math.max(c.w, c.h);                       // こま 1まいの 長い 辺
+  const mem = Math.sqrt(70e6 / Math.max(1, n * c.w * c.h));      // ぜんぶで 70M 画素 まで
+  const floor = Math.min(1, 1080 / Math.max(c.w, c.h));          // まえより 小さく は しない
+  return Math.max(floor, Math.min(dens, side, mem));
+}
+/* 絵が 入って いる ところ（うごき ぜんぶ を あわせた 外わく）。キャンバスの 座標で */
+function charaBounds(){
+  const a = anim(), c = S.proj.canvas;
+  const r = renderFrames(Math.min(8, Math.max(2, 16 / Math.max(.25, a.dur))), 480);
+  const k = r.W / c.w;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for(const cv of r.frames){
+    const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+    for(let y = 0; y < cv.height; y++) for(let x = 0; x < cv.width; x++){
+      if(d[(y * cv.width + x) * 4 + 3] > 6){ if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; }
+    }
+  }
+  if(!(x1 >= x0)) return null;
+  return { x0: x0 / k, y0: y0 / k, x1: (x1 + 1) / k, y1: (y1 + 1) / k };
+}
+/** キャンバスを 絵に あわせて 切る（まわりに すこし 余白）。動きの ぶんも ふくめる */
+function fitCanvasToChara(){
+  if(!S.proj.slots.length){ setStatus('絵が ありません'); return; }
+  const b = charaBounds();
+  if(!b){ setStatus('絵が 見つかりません'); return; }
+  const pad = Math.round(Math.max(b.x1 - b.x0, b.y1 - b.y0) * 0.06);
+  const x0 = Math.floor(b.x0 - pad), y0 = Math.floor(b.y0 - pad);
+  const w = Math.ceil(b.x1 + pad) - x0, h = Math.ceil(b.y1 + pad) - y0;
+  const c = S.proj.canvas;
+  if(Math.abs(w - c.w) < 4 && Math.abs(h - c.h) < 4 && Math.abs(x0) < 4 && Math.abs(y0) < 4){ setStatus('もう 絵に あって います'); return; }
+  edit('キャンバスを 絵に あわせる', () => {
+    for(const bn of S.proj.bones) if(!bn.parent){ bn.x -= x0; bn.y -= y0; }
+    for(const sl of S.proj.slots) for(const v of sl.verts){ v.x -= x0; v.y -= y0; }
+    c.w = Math.max(16, w + (w & 1)); c.h = Math.max(16, h + (h & 1));
+  });
+  if(typeof fitView === 'function') fitView();
+  if(typeof refreshUI === 'function') refreshUI();
+  setStatus('キャンバスを 絵に あわせました（' + c.w + '×' + c.h + '）。動画で 大きく なります');
+}
+window.__spineFitCanvas = fitCanvasToChara;
+
 function renderFrames(fps, maxSide, onStep){
   const a = anim(), c = S.proj.canvas;
-  const sc = Math.min(1, maxSide / Math.max(c.w, c.h));
-  const W = Math.round(c.w * sc), H = Math.round(c.h * sc);
   const n = Math.max(2, Math.round(a.dur * fps));
+  const sc = maxSide === 'send' ? sendScale(n) : Math.min(1, maxSide / Math.max(c.w, c.h));
+  const W = Math.round(c.w * sc), H = Math.round(c.h * sc);
   const dt = a.dur / n;
   const st = {}, useSpring = S.spring || S.proj.bones.some(b => b.spring);
   const pose = t => { const p = computePose(S.proj, a, t); applyIKs(S.proj, p); applySprings(S.proj, p, dt, st, useSpring); return p; };
@@ -986,7 +1040,7 @@ async function liveTick(){
   try{
     await nextPaint();
     if(UNDO.pending) return;                 // その あいだに また さわりはじめた
-    const r = renderFrames(12, 1080);
+    const r = renderFrames(12, 'send');
     await host.__spineLive({ uid, anim: S.proj.current, sig: liveSig(), w: r.W, h: r.H, fps: r.fps, dur: r.dur, canvases: r.frames });
   }catch(e){ console.warn('live', e); }
   finally{ liveBusy = false; }
@@ -998,7 +1052,7 @@ window.__spineExport = async function(){
   busy('こまを つくっています…');
   await nextPaint();
   try{
-    const r = renderFrames(12, 1080);
+    const r = renderFrames(12, 'send');
     const box = spineBox(r);      // しるし（uid）を つけてから しまう
     await saveNow();
     return box;
@@ -1015,7 +1069,7 @@ async function sendToKobo(dest){
   busy('こまを つくっています…');
   await nextPaint();
   try{
-    const r = renderFrames(12, 1080);
+    const r = renderFrames(12, 'send');
     busy((toSougou ? '総合工房' : 'アニメ工房') + 'へ 送っています…');
     await nextPaint();
     /* 総合工房の 中で ひらいて いる ときは、ページを 移らずに そのまま 足す */
@@ -1175,6 +1229,11 @@ async function sendToDouga(){
 function openExport(){
   sheet.show('書き出し', body => {
     body.appendChild(el('div', 'sh-note', 'いまの アニメ「' + S.proj.current + '」（' + anim().dur.toFixed(1) + '秒）を 書き出します。'));
+    const c = S.proj.canvas;
+    const fit = el('div', 'sh-grid');
+    fit.appendChild(mkBtn('✂ キャンバスを 絵に あわせる（いま ' + c.w + '×' + c.h + '）', () => { fitCanvasToChara(); sheet.hide(); openExport(); }));
+    body.appendChild(fit);
+    body.appendChild(el('div', 'sh-note', 'キャラが 小さい ときは 先に これ。動画で キャラが 大きく、くっきり 入ります。'));
     const g = el('div', 'sh-grid wide');
     const big = (icon, ttl, note, fn) => {
       const b = mkBtn('', fn, 'mv wide');
