@@ -6,10 +6,10 @@
    ・入れかえは「もどす」に 積まない（もとは ミニSpine の 方。あちらで もどせば こちらも もどる）
    ・こまは キャンバスの まま すぐ 使い、保存用の PNG は あとで ゆっくり 作る
    ・ミニSpine を ひらいて いる あいだも、右下の 小窓で 総合工房の 画面が 見える */
-import { S } from '../state.js?v=478';
-import { spreadFrames } from '../engine/anim.js?v=478';
-import { uid as mkId } from '../engine/math.js?v=478';
-import { createRenderer } from '../render/renderer.js?v=478';
+import { S } from '../state.js?v=479';
+import { spreadFrames } from '../engine/anim.js?v=479';
+import { uid as mkId } from '../engine/math.js?v=479';
+import { createRenderer } from '../render/renderer.js?v=479';
 
 const linked = (u, a) => S.proj.layers.filter(l => l.spine && l.spine.uid === u && l.spine.anim === a && Array.isArray(l.frames));
 
@@ -29,6 +29,10 @@ export function initSpineLive({ pane, onLive, save }){
     box.canvases.forEach(cv => { cv.complete = true; cv.naturalWidth = cv.width; cv.naturalHeight = cv.height; });
     for(const l of ls){
       const old = l.frames.slice();
+      /* 絵の こまかさが かわったら（キャンバスを 切った など）、画面での キャラの 大きさが かわらない ように 大きさを なおす */
+      const a0 = S.proj.assets[old[0]];
+      const k = l.spine.dens && box.dens ? l.spine.dens / box.dens : (a0 && a0.w && box.w ? a0.w / box.w : 1);
+      if(Math.abs(k - 1) > 1e-4 && isFinite(k) && k > 0){ l.scaleX = +((l.scaleX || 1) * k).toFixed(5); l.scaleY = +((l.scaleY || 1) * k).toFixed(5); }
       const ids = box.canvases.map((cv, i) => {
         let id = old[i];
         /* ほかの レイヤーと 同じ 絵を 指して いたら、こちらだけ 新しく する */
@@ -52,7 +56,7 @@ export function initSpineLive({ pane, onLive, save }){
       spreadFrames(l, dur / n, t0);
       l.loop = Object.assign({ mode: 'loop' }, l.loop || {}, { from: +t0.toFixed(3), to: +(t0 + dur).toFixed(3) });
       l._tkKey = null;
-      l.spine = Object.assign({}, l.spine, { sig: box.sig });
+      l.spine = Object.assign({}, l.spine, { sig: box.sig, dens: box.dens || l.spine.dens || 0 });
     }
     onLive(ls.length);
     /* 保存用の PNG。つぎの 入れかえが 来たら やめる（むだに 作らない） */

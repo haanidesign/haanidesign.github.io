@@ -1,8 +1,8 @@
 /* もじの 組み方（よこ書き・たて書き・ツメ）と、うごき（エフェクト）。
    1文字ずつ 置き場を 出して、1文字ずつ うごかす。 */
-import { S, clamp } from './state.js?v=130';
-import { beatOn, beatSec, beatAt } from './beat.js?v=130';
-import { bus } from './bus.js?v=130';
+import { S, clamp } from './state.js?v=131';
+import { beatOn, beatSec, beatAt } from './beat.js?v=131';
+import { bus } from './bus.js?v=131';
 
 /* ---------- フォント ---------- */
 export const FONTS = [

@@ -1016,7 +1016,7 @@ function spineBox(r){
     at: Date.now(),
     name: (S.proj.name && S.proj.name !== 'untitled' ? S.proj.name : 'ミニSpine') + '・' + S.proj.current,
     w: r.W, h: r.H, fps: r.fps, dur: r.dur, bg: S.proj.canvas.bg,
-    link: { uid: projUid(), anim: S.proj.current, sig: liveSig() },
+    link: { uid: projUid(), anim: S.proj.current, sig: liveSig(), dens: +(r.W / S.proj.canvas.w).toFixed(5) },
     frames: r.frames.map(c => c.toDataURL('image/png'))
   };
 }
@@ -1041,7 +1041,7 @@ async function liveTick(){
     await nextPaint();
     if(UNDO.pending) return;                 // その あいだに また さわりはじめた
     const r = renderFrames(12, 'send');
-    await host.__spineLive({ uid, anim: S.proj.current, sig: liveSig(), w: r.W, h: r.H, fps: r.fps, dur: r.dur, canvases: r.frames });
+    await host.__spineLive({ uid, anim: S.proj.current, sig: liveSig(), dens: +(r.W / S.proj.canvas.w).toFixed(5), w: r.W, h: r.H, fps: r.fps, dur: r.dur, canvases: r.frames });
   }catch(e){ console.warn('live', e); }
   finally{ liveBusy = false; }
 }

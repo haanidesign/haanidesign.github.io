@@ -8,9 +8,9 @@
    どちらも PC の「総合工房」サーバー（はぁにランチャーから 起動）ごしに 動く。
    公開版（GitHub Pages）には その 口が 無いので、開き方の 説明だけ 出す。 */
 
-import { S, onChange } from '../state.js?v=478';
-import { heading, button, btnRow, field, holdSheet } from './sheet.js?v=478';
-import { A as AUD, hasAudio, mixIn, snapAudio, restoreAudio, guessBpm, firstOnset } from '../io/audio.js?v=478';
+import { S, onChange } from '../state.js?v=479';
+import { heading, button, btnRow, field, holdSheet } from './sheet.js?v=479';
+import { A as AUD, hasAudio, mixIn, snapAudio, restoreAudio, guessBpm, firstOnset } from '../io/audio.js?v=479';
 
 const NL = String.fromCharCode(10);
 const API = '/api/kobo';
