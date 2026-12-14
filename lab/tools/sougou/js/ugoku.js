@@ -10,9 +10,9 @@
 
    えがくのは 総合工房の えがき方を そのまま つかう。
    なおす ときは 総合工房を この 画面の 上に ひらき、もどる ときに 読みとる。 */
-import { S, clamp, toast, snap as pushUndo, newClip, freeLane, freeSlot, findClip, undo } from './state.js?v=124';
-import { bus } from './bus.js?v=124';
-import { MEDIA } from './media.js?v=124';
+import { S, clamp, toast, snap as pushUndo, newClip, freeLane, freeSlot, findClip, undo } from './state.js?v=125';
+import { bus } from './bus.js?v=125';
+import { MEDIA } from './media.js?v=125';
 import { createRenderer } from '../../sougou-kobo/js/render/renderer.js?v=477';
 import { S as KS, plain } from '../../sougou-kobo/js/state.js?v=477';
 
@@ -241,25 +241,35 @@ async function closeUgoku() {
   if (!open) return;
   const { box } = open;
   const cid = open.cid;
-  await pullUgoku();
+  const got = await pullUgoku();
   box.remove();
   open = null;
   if (blankIds.has(cid)) {
     blankIds.delete(cid);
+    /* 中が ちゃんと 読めて、本当に からっぽの ときだけ、その ふだ 1まいを 消す。
+       （まえは「もどす」で 消して いたので、読みこみが おそい 端末では
+         ちがう ものが 消えたり、作った 動く絵が 消えたり する ことが あった） */
     const f = findClip(cid), pj = f && projOf(f.c);
-    if (f && pj && !(pj.layers || []).length) { undo(); toast('なにも 入れなかったので ふだは 消しました', 2400); }
+    if (got && f && pj && !(pj.layers || []).length && !pj.ugoku) {
+      f.t.clips = f.t.clips.filter(x => x.id !== cid);
+      if (S.sel === cid) S.sel = null;
+      pushUndo();
+      toast('なにも 入れなかったので ふだは 消しました', 2400);
+    }
   }
   bus.all();
 }
 /** 中の 総合工房の いまの すがたを ふだに 読みとる（ちがう ときだけ、もどす 記録に 入れる） */
 async function pullUgoku() {
-  if (!open) return;
+  if (!open) return false;
   const { fr, cid } = open;
-  try { const w = fr.contentWindow; if (w && w.__embedFlush) await w.__embedFlush(); } catch (e) { }
+  let flushed = false;
+  try { const w = fr.contentWindow; if (w && w.__embedFlush) flushed = !!(await w.__embedFlush()); } catch (e) { }
   const f = findClip(cid);
   if (f) {
     const rec = await loadKobo(f.c.ug.doc).catch(() => null);
     if (rec && rec.proj) {
+      if (!flushed && !(rec.proj.layers || []).length) return false;   // しまえなかった ときは 古い 中身 かも
       const before = JSON.stringify(plain(projOf(f.c)));
       const now = JSON.stringify(rec.proj);
       if (before !== now) {
@@ -272,8 +282,10 @@ async function pullUgoku() {
         pushUndo();
         toast('動く絵を なおしました');
       }
+      return true;
     }
   }
+  return false;
 }
 export const ugokuOpen = () => !!open;
 

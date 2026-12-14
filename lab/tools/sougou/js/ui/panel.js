@@ -3,36 +3,36 @@
 import {
   S, $, $$, clamp, r2, tc, toast, duration, clipEnd, allClips, findClip, selected, selectedAll, setMany, newTrack, newClip,
   snap as pushUndo, syncLinked, uid, linkedOf, unlink
-} from '../state.js?v=124';
-import { MEDIA, paintPoster, paintPeaks, mediaLabel, importFiles, LOG } from '../media.js?v=124';
-import { eyedrop, thumbnail } from './extra.js?v=124';
-import { storeOk } from '../store.js?v=124';
-import { bus } from '../bus.js?v=124';
-import { calcNum } from '../calc.js?v=124';
-import { haishokuPicker } from '../../../skin/haishoku.js?v=124';
-import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=124';
-import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=124';
+} from '../state.js?v=125';
+import { MEDIA, paintPoster, paintPeaks, mediaLabel, importFiles, LOG } from '../media.js?v=125';
+import { eyedrop, thumbnail } from './extra.js?v=125';
+import { storeOk } from '../store.js?v=125';
+import { bus } from '../bus.js?v=125';
+import { calcNum } from '../calc.js?v=125';
+import { haishokuPicker } from '../../../skin/haishoku.js?v=125';
+import { autoCompose, autoApply, cutsOf, LAYOUTS, DECOR, BGS, PALETTES, MOODS, CAM_OPTS, UNIT_OPTS, PAT_LIST, DECO_LIST, STEPS, TRANS_OPTS } from '../auto.js?v=125';
+import { beatOn, beatSec, stepSec, guessBpm, tapTempo, analyse } from '../beat.js?v=125';
 import { ready as jzReady, styles as jzStyles, newJz, durOf as jzDur, clearCache as jzClear, linesOf as jzLines, cutsOf as jzCuts,
   EDIT_GROUPS as JZ_EDIT, partList as jzParts, cutNow as jzCutNow, partPool as jzPool,
   techOf as jzTech, setTech as jzSetTech, setCutCount as jzSetCuts, cutCountOf as jzCutCount, ovOf as jzOv,
-  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=124';
-import { fontPick } from './fontpick.js?v=124';
-import { PAPER_KINDS, PAPER_BLENDS } from '../paper.js?v=124';
-import { PATS, DECOS } from '../pattern.js?v=124';
-import { koeBody, motteBody } from './koe.js?v=124';
-import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf, runTool, ugCycle, ugPeriod } from '../ugoku.js?v=124';
-import { hasKeys, keyAt, anyKeys, toggleKey, keyAll, delKeysHere, clearKeys, nearKey, setEase, keyTimes, EASES as KEASES, KPROPS } from '../keys.js?v=124';
+  paintPreview as jzPaint, previewSize as jzPrevSize } from '../jz.js?v=125';
+import { fontPick } from './fontpick.js?v=125';
+import { PAPER_KINDS, PAPER_BLENDS } from '../paper.js?v=125';
+import { PATS, DECOS } from '../pattern.js?v=125';
+import { koeBody, motteBody } from './koe.js?v=125';
+import { listKobo, addUgokuFrom, addUgokuBlank, editUgoku, projOf, runTool, ugCycle, ugPeriod } from '../ugoku.js?v=125';
+import { hasKeys, keyAt, anyKeys, toggleKey, keyAll, delKeysHere, clearKeys, nearKey, setEase, keyTimes, EASES as KEASES, KPROPS } from '../keys.js?v=125';
 import { FX_IN, FX_OUT, FX_LOOP, EASES, ORDERS, fontList, fontFamily, addFontFile,
-  offOf, setOff, clearOff } from '../text.js?v=124';
+  offOf, setOff, clearOff } from '../text.js?v=125';
 import {
   addFromMedia, addText, addColor, addLyrics, delSel, dupSel, fitToMedia,
   addTrack, moveTrack, delTrack, renameTrack, saveProject, relink
-} from '../edit.js?v=124';
+} from '../edit.js?v=125';
 
 import {
   groupScene, openScene, sceneClips, keysFor, addArg, REP_PROPS, REP_MODES, newRep,
   copyFx, pasteFx, copyReps, pasteReps, hasFx, hasReps, BLENDS
-} from '../scene.js?v=124';
+} from '../scene.js?v=125';
 
 const DOCK_Q = '(min-width:980px) and (orientation:landscape)';
 export const docked = () => window.matchMedia(DOCK_Q).matches;

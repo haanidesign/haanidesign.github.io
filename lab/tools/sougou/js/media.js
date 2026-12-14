@@ -1,7 +1,7 @@
 /* 素材（動画・画像・音）の とりこみと 音の つなぎ。 */
-import { S, uid, r2, toast, clamp, allClips } from './state.js?v=124';
-import { bus } from './bus.js?v=124';
-import { analyse } from './beat.js?v=124';
+import { S, uid, r2, toast, clamp, allClips } from './state.js?v=125';
+import { bus } from './bus.js?v=125';
+import { analyse } from './beat.js?v=125';
 
 export const MEDIA = new Map();
 
@@ -301,7 +301,7 @@ async function psdIn(file, done) {
     const head = lib.readPsd(buf, { skipLayerImageData: true, skipCompositeImageData: true, skipThumbnail: true });
     const nTop = (head.children || []).filter(ch => !ch.hidden && !ch.clipping).length;
     const nLeaf = countLeaves(head);
-    const { askPsd } = await import('./ui/psdask.js?v=124');
+    const { askPsd } = await import('./ui/psdask.js?v=125');
     const mode = (nTop > 1 || nLeaf > 1) ? await askPsd(file.name, nTop, nLeaf) : 'one';
     if (mode !== 'one') {
       const full = lib.readPsd(buf, { skipCompositeImageData: true, skipThumbnail: true });
@@ -422,8 +422,9 @@ export function importFiles(files, after) {
       el.addEventListener('load', () => {
         m.w = el.naturalWidth; m.h = el.naturalHeight; makePoster(m);
         mark(file, 'よめた ' + m.w + '×' + m.h);
-        animIn(m, file);                    // うごく絵（GIF など）なら コマに ほどく
-        done();
+        /* うごく絵（GIF など）なら コマに ほどく。ほどき おわってから 置く
+           （先に 置くと 長さが 1周に ならない） */
+        animIn(m, file).catch(() => { }).finally(done);
       }, { once: true });
       el.addEventListener('error', () => { mark(file, 'よめない'); done(); }, { once: true });
       setTimeout(() => { if (!el.complete) { mark(file, 'じかんぎれ'); done(); } }, 8000);
