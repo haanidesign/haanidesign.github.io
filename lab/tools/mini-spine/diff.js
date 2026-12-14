@@ -32,7 +32,7 @@ const PAINT_AT = { a: null, t: null };
 paintParts = function(g, pose, sp, k, a, t){
   PAINT_AT.a = a || null; PAINT_AT.t = (t === undefined) ? null : t;
   const sets = SETS();
-  const hasFace = typeof faceVis === 'function' && S.proj.faces && S.proj.faces.length;
+  const hasFace = typeof faceVis === 'function' && ((S.proj.faces && S.proj.faces.length) || (typeof FACE_PREVIEW !== 'undefined' && FACE_PREVIEW));
   if(!sets.length && !hasFace) return _paintParts0(g, pose, sp, k);
   const keepVis = new Map();
   sets.forEach(st => {

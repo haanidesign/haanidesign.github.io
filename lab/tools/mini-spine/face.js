@@ -118,14 +118,19 @@ function makeFace(f){
     FACE_PREVIEW_PARTS = parts;
     try{ render(); }catch(_){}
   };
-  const done = () => { FACE_PREVIEW = null; FACE_PREVIEW_PARTS = null; S.mode = wasMode; try{ render(); }catch(_){} };
+  /* お試しの 見た目を もとに もどす。「とじる」・外を おす・Esc でも かならず よぶ（のこると ほかの 表情を えらんでも 出なく なる） */
+  let ended = false;
+  const done = () => { if(ended) return; ended = true; FACE_PREVIEW = null; FACE_PREVIEW_PARTS = null; S.mode = wasMode; try{ refreshUI(); }catch(_){} try{ render(); }catch(_){} };
   const step2 = () => sheet.show('② 何の 表情？', body => {
+    sheet.onHide(done);
     body.appendChild(el('div', 'sh-note', 'えらんだ レイヤー ' + pick.size + 'まい。名前を えらんでね。'));
     const g = el('div', 'sh-grid');
     const save = name => {
       name = (name || '').trim(); if(!name) return;
+      /* 同じ 名前の 表情が もう あれば、それを 上がき（id は そのまま なので 入れた キーも 生きる） */
+      const same = f || FACES().find(x => x.name === name);
       edit('表情: ' + name, () => {
-        if(f){ f.name = name; f.show = [...pick]; }
+        if(same){ same.name = name; same.show = [...pick]; }
         else FACES().push({ id: uid('face'), name, show: [...pick] });
       });
       done(); sheet.hide(); refreshUI();
@@ -143,6 +148,7 @@ function makeFace(f){
     body.appendChild(btnRow(mkBtn('この 名前で とっておく', () => save(nm.value), 'btn btn-y'), mkBtn('◀ もどる', step1, 'btn')));
   });
   const step1 = () => sheet.show(f ? '✎ ' + f.name + '：レイヤーを えらぶ' : '① この 表情で 見せる レイヤー', body => {
+    sheet.onHide(done);
     body.appendChild(el('div', 'sh-note', 'この 表情の ときに 見せる 目・口・眉 などに チェック。画面は すぐ その 見た目に なります。'));
     const list = el('div', 'att-list');
     const bigList = el('div', 'att-list'); bigList.style.display = 'none';

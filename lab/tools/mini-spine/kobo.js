@@ -19,15 +19,22 @@ const sheet = (() => {
   box.append(bar, body);
   document.body.append(back, box);
   back.addEventListener('pointerdown', () => hide());
+  /* とじた ときに 片づける ことが あれば（表情の お試し など）。show の たびに 消え、build の 中で つけなおす */
+  let onHide = null;
   function show(title, build){
+    onHide = null;
     ttl.textContent = title;
     body.innerHTML = '';
     build(body);
     document.body.classList.add('sheet-open');
   }
-  function hide(){ document.body.classList.remove('sheet-open'); }
+  function hide(){
+    document.body.classList.remove('sheet-open');
+    const f = onHide; onHide = null;
+    if(f){ try{ f(); }catch(e){ console.warn(e); } }
+  }
   addEventListener('keydown', e => { if(e.key === 'Escape') hide(); });
-  return { show, hide };
+  return { show, hide, onHide: fn => { onHide = fn; } };
 })();
 
 /* ================= ボーンさがし =================
