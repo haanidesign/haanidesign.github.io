@@ -4,12 +4,12 @@
    ・かんたん／くわしく の 切りかえ
    ・スポイト（画面の 色を タップで ひろう）
    ・サムネを 出す（1280×720 の JPG） */
-import { S, $, clamp, r2, toast, duration, clipEnd, allClips, findClip } from '../state.js?v=125';
-import { bus } from '../bus.js?v=125';
-import { beatOn, beatAt } from '../beat.js?v=125';
-import { renderFull, renderStage, view } from '../render.js?v=125';
-import { pause } from '../play.js?v=125';
-import * as TL from './timeline.js?v=125';
+import { S, $, clamp, r2, toast, duration, clipEnd, allClips, findClip } from '../state.js?v=126';
+import { bus } from '../bus.js?v=126';
+import { beatOn, beatAt } from '../beat.js?v=126';
+import { renderFull, renderStage, view } from '../render.js?v=126';
+import { pause } from '../play.js?v=126';
+import * as TL from './timeline.js?v=126';
 
 let from = null;          // さいせいを はじめた ところ
 const PMIN = 3, PMAX = 1200;

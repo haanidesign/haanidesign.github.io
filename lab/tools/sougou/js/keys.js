@@ -8,8 +8,8 @@
    ・c.x が 入れた 値から 変わって いたら「さわった」ので、その 時間に キーを 打つ（commitKeys）。
      もどす の 記録（snap）の 前と、時間が 変わる 前に 見る
    ・ほかの 時間を えがく とき（書き出し・うごきの あと）は、その 時間の 値を 一時的に 入れて えがく（applyKeys） */
-import { S } from './state.js?v=125';
-import { bus } from './bus.js?v=125';
+import { S } from './state.js?v=126';
+import { bus } from './bus.js?v=126';
 
 export const KPROPS = ['x', 'y', 'z', 'scale', 'sx', 'sy', 'rot', 'rx', 'ry', 'skx', 'sky', 'opacity'];
 export const KDEF = { x: 0, y: 0, z: 0, scale: 1, sx: 1, sy: 1, rot: 0, rx: 0, ry: 0, skx: 0, sky: 0, opacity: 1 };

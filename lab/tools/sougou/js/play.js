@@ -1,9 +1,9 @@
 /* さいせいと 書き出し。 */
-import { S, clamp, r2, toast, duration, $ } from './state.js?v=125';
-import { MEDIA, audioCtx, recStream, recNode, hookAudio, hookAll, speaker } from './media.js?v=125';
-import { allClips, findClip, trackOf } from './state.js?v=125';
-import { activeClips, flatClips, fadeAlpha, renderStage, canvas, setQuality, quality } from './render.js?v=125';
-import { bus } from './bus.js?v=125';
+import { S, clamp, r2, toast, duration, $ } from './state.js?v=126';
+import { MEDIA, audioCtx, recStream, recNode, hookAudio, hookAll, speaker } from './media.js?v=126';
+import { allClips, findClip, trackOf } from './state.js?v=126';
+import { activeClips, flatClips, fadeAlpha, renderStage, canvas, setQuality, quality } from './render.js?v=126';
+import { bus } from './bus.js?v=126';
 
 let raf = 0, t0 = 0, base = 0;
 
@@ -192,6 +192,10 @@ export async function exportMovie({ name = 'douga', bps = 8000000 } = {}) {
     };
   });
 
+  /* 「くりかえし」が 入って いると、録って いる あいだ ずっと まわって おわらない。
+     録る あいだ だけ 切って、おわったら もどす */
+  const keepLoop = S.loop;
+  if (keepLoop && keepLoop.on) S.loop = Object.assign({}, keepLoop, { on: false });
   seek(0);
   await new Promise(r => setTimeout(r, 400));
   REC.start(200);
@@ -206,6 +210,7 @@ export async function exportMovie({ name = 'douga', bps = 8000000 } = {}) {
     }, 100);
   });
   const blob = await finished;
+  S.loop = keepLoop;
   setQuality(keepQ);
   if (cancelled) toast('やめた');
   else if (blob) toast('書き出した（' + r2(blob.size / 1048576) + 'MB）', 3000);
