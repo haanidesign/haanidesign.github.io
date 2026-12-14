@@ -6,10 +6,10 @@
    ひらき おわったら doneHandoff() で 置き場と ?from= を 消す
    （とちゅうで 読みなおしに なっても、もう いちど 受けとれる ように）。 */
 
-import { newProject } from '../state.js?v=444';
-import { newLayer } from '../engine/layer.js?v=444';
-import { spreadFrames } from '../engine/anim.js?v=444';
-import { uid } from '../engine/math.js?v=444';
+import { newProject } from '../state.js?v=479';
+import { newLayer } from '../engine/layer.js?v=479';
+import { spreadFrames } from '../engine/anim.js?v=479';
+import { uid } from '../engine/math.js?v=479';
 
 const DB = 'haani-handoff';
 
@@ -55,11 +55,20 @@ export function appendHandoff(pj, box, start){
       pj.assets[id] = { id, name: (it.name || 'コマ') + (i + 1), src, w: it.w || box.w, h: it.h || box.h };
       return id;
     });
-    const l = newLayer(single ? 'ミニSpine' : (it.name || 'ミニSpine' + (n + 1)), ids);
+    const l = newLayer(single ? ('🦴 ' + (box.name || 'ミニSpine')) : (it.name || 'ミニSpine' + (n + 1)), ids);
     l.x = cx; l.y = cy;
+    /* 絵が 作品の 枠より 大きい ときは、まるごと 入る 大きさに する（上下が 切れない）。
+       絵は こまかい まま 持って おき、置く 大きさ だけ 小さく する */
+    const fw = it.w || box.w, fh = it.h || box.h;
+    if(pj.w && pj.h && fw > 0 && fh > 0){
+      const k = Math.min(1, pj.w / fw, pj.h / fh);
+      if(k < 1){ l.scaleX = l.scaleY = +k.toFixed(5); }
+    }
     spreadFrames(l, dur / it.frames.length, t);
     l.loop = { from: +t.toFixed(3), to: +(t + dur).toFixed(3), mode: 'loop' };
     if(!single) l.span = { from: +t.toFixed(3), to: +(t + len).toFixed(3) };
+    /* 🔗 ミニSpine と つながったまま（総合工房の 中で 足した とき） */
+    if(box.link && items.length === 1) l.spine = { uid: box.link.uid, anim: box.link.anim, sig: box.link.sig, dens: box.link.dens || 0 };
     pj.layers.unshift(l);
     end = Math.max(end, t + len);   // どれも 同じ ところから はじまる（つぎも t の まま）
   });

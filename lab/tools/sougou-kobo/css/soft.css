@@ -400,3 +400,13 @@ hr,.sep{ border-color:var(--line); }
   background:var(--paper); border:1px solid var(--line); border-radius:9px;
 }
 .trow.hidden .thead .eye, .thead .eye.off{ background:var(--fill); }
+
+/* ---------- 指で さわる 端末（タブレット）----------
+   上の バーと 時間じくの 🔍 は 指には 小さかった。指の ときだけ 36px 以上に する */
+@media (pointer:coarse){
+  #top button, #top .name, #top .size{ min-height:40px !important; min-width:40px; }
+  #top .ver{ min-height:36px !important; min-width:36px; }
+  #ruler{ height:42px; }
+  #ruler .rhead button{ min-height:36px; }
+  #sheet button, #newdoc button{ min-height:40px !important; }
+}

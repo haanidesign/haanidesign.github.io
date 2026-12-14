@@ -19,15 +19,22 @@ const sheet = (() => {
   box.append(bar, body);
   document.body.append(back, box);
   back.addEventListener('pointerdown', () => hide());
+  /* とじた ときに 片づける ことが あれば（表情の お試し など）。show の たびに 消え、build の 中で つけなおす */
+  let onHide = null;
   function show(title, build){
+    onHide = null;
     ttl.textContent = title;
     body.innerHTML = '';
     build(body);
     document.body.classList.add('sheet-open');
   }
-  function hide(){ document.body.classList.remove('sheet-open'); }
+  function hide(){
+    document.body.classList.remove('sheet-open');
+    const f = onHide; onHide = null;
+    if(f){ try{ f(); }catch(e){ console.warn(e); } }
+  }
   addEventListener('keydown', e => { if(e.key === 'Escape') hide(); });
-  return { show, hide };
+  return { show, hide, onHide: fn => { onHide = fn; } };
 })();
 
 /* ================= ボーンさがし =================
@@ -697,15 +704,15 @@ function buildPartRig(targetId, P){
    1本の 長い 骨より、短い 骨を いくつも つないだ ほうが しなやかに 曲がる。
    先へ 行くほど やわらかく する。 */
 const SOFT = {
-  'かため':     { s0:.35, s1:.20, damp:.80, grav:.03, lim0:6,  lim1:15 },
-  'ふつう':     { s0:.22, s1:.10, damp:.86, grav:.06, lim0:8,  lim1:22 },
-  'やわらかい': { s0:.16, s1:.06, damp:.88, grav:.08, lim0:10, lim1:28 },
-  'ふわふわ':   { s0:.10, s1:.035, damp:.92, grav:.04, lim0:12, lim1:35 }
+  'かため':     { s0:.35, s1:.20, damp:.80, grav:.03, lim0:6,  lim1:15, w:.3 },
+  'ふつう':     { s0:.22, s1:.10, damp:.86, grav:.06, lim0:8,  lim1:22, w:.5 },
+  'やわらかい': { s0:.16, s1:.06, damp:.88, grav:.08, lim0:10, lim1:28, w:.55 },
+  'ふわふわ':   { s0:.10, s1:.035, damp:.92, grav:.04, lim0:12, lim1:35, w:.35 }
 };
 function softAt(kind, i, n){
   const k = SOFT[kind] || SOFT['やわらかい'], t = n > 1 ? i / (n - 1) : 0;
   /* 根もとは 頭に ほぼ くっついて いる（少しだけ 振れる）。先へ 行くほど 大きく 振れて いい */
-  return { spring:true, stiff: +(k.s0 + (k.s1 - k.s0) * t).toFixed(3), damp:k.damp, grav:k.grav, inertia:1,
+  return { spring:true, stiff: +(k.s0 + (k.s1 - k.s0) * t).toFixed(3), damp:k.damp, grav:k.grav, inertia:1, weight:k.w ?? .5,
            limit: Math.round(k.lim0 + (k.lim1 - k.lim0) * t) };
 }
 /** a→e を n本の 揺れる 骨で つなぐ。id の ならびを かえす */
@@ -740,6 +747,14 @@ function setSoftness(b, kind){
   edit('揺れ: ' + kind, () => ch.forEach((x, i) => Object.assign(x, softAt(kind, i, ch.length))));
   S.springState = {}; S.spring = true;
   setStatus('「' + kind + '」に しました（' + ch.length + '本）');
+  refreshUI();
+}
+
+function setWeight(b, v, nm){
+  const ch = springChain(b);
+  edit('揺れの 重さ: ' + nm, () => ch.forEach(x => { x.weight = v; }));
+  S.springState = {}; S.spring = true;
+  setStatus('重さを「' + nm + '」に しました（' + ch.length + '本）');
   refreshUI();
 }
 
@@ -810,6 +825,13 @@ buildProps = function(){
   const r2 = el('div', 'soft-row');
   [3, 4, 6].forEach(n => r2.appendChild(mkBtn(n + '本に', () => splitChain(b, n), 'btn btn-sm' + (ch.length === n ? ' on' : ''))));
   box.appendChild(r2);
+  /* 重さ: 重いほど ゆっくり 大きく 振れて、ぷるぷる せずに おさまる */
+  const wNow = b.weight ?? .5;
+  box.appendChild(el('div', 'hint', '重さ（重いほど ゆっくり ゆれて、ぷるぷる しない）'));
+  const r3 = el('div', 'soft-row');
+  [['かるい', .2], ['ふつう', .5], ['おもい', .85]].forEach(([nm, v]) => r3.appendChild(mkBtn(nm, () => setWeight(b, v, nm),
+    'btn btn-sm' + (Math.abs(wNow - v) < .08 ? ' on' : ''))));
+  box.appendChild(r3);
   if(anchor) anchor.after(box); else host.appendChild(box);
 };
 
@@ -876,11 +898,65 @@ function drawCreateHints(){
 
 /* ================= 書き出し ================= */
 /** 1ループぶんを、こま 1まいずつ 絵に する（揺れ物理も のせる） */
+/* 送る ときの こまの 大きさ。キャンバスの 大きさで 切らず、絵 そのものの こまかさで 焼く。
+   （まえは 長い 辺 1080 まで ちぢめて いたので、動画で 大きく すると ガビガビ だった）
+   ただし 端末の メモリを つかいすぎない ように、こま 1まいの 大きさと ぜんぶの 量で おさえる。 */
+function sendScale(n){
+  const c = S.proj.canvas;
+  let dens = 1;
+  for(const sl of S.proj.slots){
+    if(sl.visible === false) continue;
+    if(!S.proj.images[sl.image]) continue;
+    /* placeOf は 絵の 1画素 → キャンバスの 何画素 か。その 逆が こまかさ */
+    const m = placeOf(sl), kx = Math.hypot(m.a, m.b), ky = Math.hypot(m.c, m.d);
+    if(kx > 1e-4 && ky > 1e-4) dens = Math.max(dens, Math.min(1 / kx, 1 / ky));
+  }
+  const side = 2048 / Math.max(c.w, c.h);                       // こま 1まいの 長い 辺
+  const mem = Math.sqrt(70e6 / Math.max(1, n * c.w * c.h));      // ぜんぶで 70M 画素 まで
+  const floor = Math.min(1, 1080 / Math.max(c.w, c.h));          // まえより 小さく は しない
+  return Math.max(floor, Math.min(dens, side, mem));
+}
+/* 絵が 入って いる ところ（うごき ぜんぶ を あわせた 外わく）。キャンバスの 座標で */
+function charaBounds(){
+  const a = anim(), c = S.proj.canvas;
+  const r = renderFrames(Math.min(8, Math.max(2, 16 / Math.max(.25, a.dur))), 480);
+  const k = r.W / c.w;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for(const cv of r.frames){
+    const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+    for(let y = 0; y < cv.height; y++) for(let x = 0; x < cv.width; x++){
+      if(d[(y * cv.width + x) * 4 + 3] > 6){ if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; }
+    }
+  }
+  if(!(x1 >= x0)) return null;
+  return { x0: x0 / k, y0: y0 / k, x1: (x1 + 1) / k, y1: (y1 + 1) / k };
+}
+/** キャンバスを 絵に あわせて 切る（まわりに すこし 余白）。動きの ぶんも ふくめる */
+function fitCanvasToChara(){
+  if(!S.proj.slots.length){ setStatus('絵が ありません'); return; }
+  const b = charaBounds();
+  if(!b){ setStatus('絵が 見つかりません'); return; }
+  const pad = Math.round(Math.max(b.x1 - b.x0, b.y1 - b.y0) * 0.06);
+  const x0 = Math.floor(b.x0 - pad), y0 = Math.floor(b.y0 - pad);
+  const w = Math.ceil(b.x1 + pad) - x0, h = Math.ceil(b.y1 + pad) - y0;
+  const c = S.proj.canvas;
+  if(Math.abs(w - c.w) < 4 && Math.abs(h - c.h) < 4 && Math.abs(x0) < 4 && Math.abs(y0) < 4){ setStatus('もう 絵に あって います'); return; }
+  edit('キャンバスを 絵に あわせる', () => {
+    for(const bn of S.proj.bones) if(!bn.parent){ bn.x -= x0; bn.y -= y0; }
+    for(const sl of S.proj.slots) for(const v of sl.verts){ v.x -= x0; v.y -= y0; }
+    c.w = Math.max(16, w + (w & 1)); c.h = Math.max(16, h + (h & 1));
+  });
+  if(typeof fitView === 'function') fitView();
+  if(typeof refreshUI === 'function') refreshUI();
+  setStatus('キャンバスを 絵に あわせました（' + c.w + '×' + c.h + '）。動画で 大きく なります');
+}
+window.__spineFitCanvas = fitCanvasToChara;
+
 function renderFrames(fps, maxSide, onStep){
   const a = anim(), c = S.proj.canvas;
-  const sc = Math.min(1, maxSide / Math.max(c.w, c.h));
-  const W = Math.round(c.w * sc), H = Math.round(c.h * sc);
   const n = Math.max(2, Math.round(a.dur * fps));
+  const sc = maxSide === 'send' ? sendScale(n) : Math.min(1, maxSide / Math.max(c.w, c.h));
+  const W = Math.round(c.w * sc), H = Math.round(c.h * sc);
   const dt = a.dur / n;
   const st = {}, useSpring = S.spring || S.proj.bones.some(b => b.spring);
   const pose = t => { const p = computePose(S.proj, a, t); applyIKs(S.proj, p); applySprings(S.proj, p, dt, st, useSpring); return p; };
@@ -922,6 +998,74 @@ function busy(msg){
 }
 const nextPaint = () => new Promise(r => setTimeout(r, 40));   // 字を 出してから 重い 作業に 入る
 
+/* 総合工房の 中（iframe）で ひらかれて いるか。同じ サイトの ときだけ */
+function embedHost(){
+  try{ return window.parent !== window && typeof window.parent.__sougouTake === 'function' ? window.parent : null; }
+  catch(e){ return null; }
+}
+/* この 作品の しるし。総合工房の レイヤーが どの ミニSpine と つながって いるか を 見わける */
+function projUid(){
+  if(!S.proj.uid) S.proj.uid = 'ms_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  return S.proj.uid;
+}
+/* 動きの 指もん。骨・絵の 置きかた・動き が かわると かわる（絵の 中身は 名前だけ 見る） */
+function liveSig(){
+  const imgs = S.proj.images;
+  const j = JSON.stringify(S.proj, (k, v) =>
+    (k === 'bind' || k === '_xy' || k === 'current' || k === 'name' || k === 'uid' || k === 'saveId') ? undefined
+    : (k === 'images' && v === imgs ? Object.keys(v) : v));
+  let h = 5381;
+  for(let i = 0; i < j.length; i++) h = ((h << 5) + h + j.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36) + '.' + j.length + '.' + (blinkOn ? 1 : 0) + (S.spring ? 1 : 0);
+}
+function spineBox(r){
+  return {
+    at: Date.now(),
+    name: (S.proj.name && S.proj.name !== 'untitled' ? S.proj.name : 'ミニSpine') + '・' + S.proj.current,
+    w: r.W, h: r.H, fps: r.fps, dur: r.dur, bg: S.proj.canvas.bg,
+    link: { uid: projUid(), anim: S.proj.current, sig: liveSig(), dens: +(r.W / S.proj.canvas.w).toFixed(5) },
+    frames: r.frames.map(c => c.toDataURL('image/png'))
+  };
+}
+
+/* 🔗 つながったまま。総合工房の 中で ひらいて いる ときだけ。
+   骨や 動きを なおすと（指を はなした ところで）、総合工房に 足した
+   同じ 動きの レイヤーを その場で 描きなおす。絵は キャンバスの まま わたす
+   （PNG に する のは 総合工房が あとで ゆっくり やる）。 */
+let liveBusy = false;
+async function liveTick(){
+  const host = embedHost();
+  if(!host || liveBusy || typeof host.__spineLinked !== 'function') return;
+  if(document.visibilityState !== 'visible' || UNDO.pending || !S.proj.slots.length) return;
+  if(S.drag) return;
+  const uid = S.proj.uid; if(!uid) return;
+  const sigs = host.__spineLinked(uid, S.proj.current);
+  if(!sigs || !sigs.length) return;
+  const sig = liveSig();
+  if(sigs.every(x => x === sig)) return;
+  liveBusy = true;
+  try{
+    await nextPaint();
+    if(UNDO.pending) return;                 // その あいだに また さわりはじめた
+    const r = renderFrames(12, 'send');
+    await host.__spineLive({ uid, anim: S.proj.current, sig: liveSig(), dens: +(r.W / S.proj.canvas.w).toFixed(5), w: r.W, h: r.H, fps: r.fps, dur: r.dur, canvases: r.frames });
+  }catch(e){ console.warn('live', e); }
+  finally{ liveBusy = false; }
+}
+if(embedHost()) setInterval(liveTick, 450);
+/* 総合工房の 上の「総合工房に 足す」から よばれる */
+window.__spineExport = async function(){
+  if(!S.proj.slots.length) throw new Error('絵が ありません');
+  busy('こまを つくっています…');
+  await nextPaint();
+  try{
+    const r = renderFrames(12, 'send');
+    const box = spineBox(r);      // しるし（uid）を つけてから しまう
+    await saveNow();
+    return box;
+  }finally{ busy(''); }
+};
+
 /** 送り先: 'kobo'＝アニメ工房、'sougou'＝総合工房（どちらも 同じ 置き場 haani-handoff を 読む） */
 let SEND_KIND = 'kobo';
 async function sendToKobo(dest){
@@ -932,9 +1076,18 @@ async function sendToKobo(dest){
   busy('こまを つくっています…');
   await nextPaint();
   try{
-    const r = renderFrames(12, 1080);
+    const r = renderFrames(12, 'send');
     busy((toSougou ? '総合工房' : 'アニメ工房') + 'へ 送っています…');
     await nextPaint();
+    /* 総合工房の 中で ひらいて いる ときは、ページを 移らずに そのまま 足す */
+    const host = embedHost();
+    if(toSougou && host){
+      const box = spineBox(r);
+      await saveNow();
+      await host.__sougouTake(box);
+      busy('');
+      return;
+    }
     await handoffPut('mini-spine', {
       at: Date.now(),
       name: (S.proj.name && S.proj.name !== 'untitled' ? S.proj.name : 'ミニSpine') + '・' + S.proj.current,
@@ -1083,6 +1236,11 @@ async function sendToDouga(){
 function openExport(){
   sheet.show('書き出し', body => {
     body.appendChild(el('div', 'sh-note', 'いまの アニメ「' + S.proj.current + '」（' + anim().dur.toFixed(1) + '秒）を 書き出します。'));
+    const c = S.proj.canvas;
+    const fit = el('div', 'sh-grid');
+    fit.appendChild(mkBtn('✂ キャンバスを 絵に あわせる（いま ' + c.w + '×' + c.h + '）', () => { fitCanvasToChara(); sheet.hide(); openExport(); }));
+    body.appendChild(fit);
+    body.appendChild(el('div', 'sh-note', 'キャラが 小さい ときは 先に これ。動画で キャラが 大きく、くっきり 入ります。'));
     const g = el('div', 'sh-grid wide');
     const big = (icon, ttl, note, fn) => {
       const b = mkBtn('', fn, 'mv wide');

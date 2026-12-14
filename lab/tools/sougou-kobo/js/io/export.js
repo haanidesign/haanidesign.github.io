@@ -7,10 +7,10 @@
    保存は、共有シートが使えるならそこへ渡す（iPhoneはここから「ビデオを保存」で
    カメラロールに入る）。使えなければ ふつうのダウンロード。 */
 
-import { createRenderer } from '../render/renderer.js?v=444';
-import { A as AUD, audioEnabled, withBlips } from './audio.js?v=444';
-import { isTalk, blipTimes } from '../engine/talk.js?v=444';
-import { encodeGif } from './gif.js?v=444';
+import { createRenderer } from '../render/renderer.js?v=479';
+import { A as AUD, audioEnabled, withBlips } from './audio.js?v=479';
+import { isTalk, blipTimes } from '../engine/talk.js?v=479';
+import { encodeGif } from './gif.js?v=479';
 
 /** H.264 は縦横が偶数でないと通らない */
 const even = (n) => Math.max(2, Math.round(n / 2) * 2);
@@ -56,7 +56,8 @@ export async function exportVideo(project, opts = {}){
   const paint = (t, o) => R.draw(project, null, t, { x: 0, y: 0, z: 1 }, o);
   const view = { x: 0, y: 0, z: 1 };
 
-  const bitrate = opts.bitrate || Math.min(16_000_000, Math.round(width * height * fps * 0.12));
+  /* 線画は 線の まわりが にじみやすい ので 多めに（1080×1920・30コマで 約12Mbps） */
+  const bitrate = opts.bitrate || Math.min(16_000_000, Math.round(width * height * fps * 0.2));
   const cfg = await pickCodec(width, height, fps, bitrate);
 
   if(cfg && typeof Mp4Muxer !== 'undefined'){
@@ -439,7 +440,7 @@ function firmUp(im){
 /* ---------- すける アニメPNG（動画工房へ 送る 用） ----------
    色も すけぐあいも そのまま。1コマずつ 焼く ので 実時間は かからない。 */
 export async function exportApng(project, opt = {}){
-  const { makeApng } = await import('./apng.js?v=444');
+  const { makeApng } = await import('./apng.js?v=479');
   const fps = Math.max(4, Math.min(30, opt.fps || 15));
   const long = Math.max(project.w, project.h);
   const scale = Math.min(1, (opt.maxSide || 1080) / long);

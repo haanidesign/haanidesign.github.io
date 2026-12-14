@@ -2,7 +2,7 @@
    Undo はスナップショット方式（ミニSpineで動いている仕組みと同じ）。
    画像そのものは assets の外（imgs）に置いて、スナップショットに含めない。 */
 
-import { uid } from './engine/math.js?v=444';
+import { uid } from './engine/math.js?v=479';
 
 /** SNS でよく使う書き出しサイズ */
 export const SIZE_PRESETS = [
@@ -138,6 +138,7 @@ export function commitEdit(){
   UNDO.stack.push({ label: p.label, before: p.before, after, doc: S.docId });
   if(UNDO.stack.length > UNDO.limit) UNDO.stack.shift();
   UNDO.idx = UNDO.stack.length - 1;
+  bumpChange();
   onChange();
 }
 
@@ -182,6 +183,7 @@ export function undo(){
   const e = UNDO.stack[UNDO.idx--];
   if(e.doc && S.docId && e.doc !== S.docId){ resetUndo(); return null; }
   restore(e.before);
+  bumpChange();
   onChange();
   return e.label;
 }
@@ -191,6 +193,7 @@ export function redo(){
   const e = UNDO.stack[++UNDO.idx];
   if(e.doc && S.docId && e.doc !== S.docId){ resetUndo(); return null; }
   restore(e.after);
+  bumpChange();
   onChange();
   return e.label;
 }
@@ -215,6 +218,14 @@ export const undoLabel = () => canUndo() ? UNDO.stack[UNDO.idx].label : '';
 /* 手元での確認用 */
 export const undoDepth = () => ({ idx: UNDO.idx, size: UNDO.stack.length,
   labels: UNDO.stack.map(e => e.label) });
+
+/* 中身が 変わった 回数。保存した ときの 数と ちがえば「未保存（●）」。
+   再生位置や ズームでは 増えない（元に戻すに 積まれる 変更と、音の 入れかえ だけ） */
+let changes = 0;
+const changeHooks = [];
+export const changeCount = () => changes;
+export function bumpChange(){ changes++; changeHooks.forEach(f => f(changes)); }
+export function onBump(fn){ changeHooks.push(fn); }
 
 /* 変更の通知（UIの再描画用） */
 const listeners = [];

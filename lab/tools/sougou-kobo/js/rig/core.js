@@ -243,48 +243,62 @@ function solve2Bone(pose, kids, pId, cId, tx, ty, bendPositive, mix){
 }
 
 /* ---------------- spring physics ---------------- */
+/* 揺れる 骨。先っぽを 重さの ある 玉 と みなして、ばねで もとの 向きへ 引く。
+   ・1コマを 1/240秒 ほどの 小さな 歩みに 分けて 進める（コマの 長さが ばらついても ぶるぶる しない）
+   ・速さは「1秒あたり」で 持つ（前は 1コマあたり だったので、コマが 乱れると 震えて いた）
+   ・重さ（b.weight 0〜1）… 重いほど ゆっくり 大きく 振れて、なめらかに おさまる */
 function applySprings(proj, pose, dt, state, enabled){
   if(!enabled){ for(const k in state) delete state[k]; return; }
   dt = clamp(dt, 1/240, 1/20);
   const kids = childMap(proj);
+  const n = Math.max(1, Math.ceil(dt * 240 - 1e-6)), h = dt / n;
   for(const b of topoBones(proj)){
     if(!b.spring) continue;
     const p = pose[b.id]; if(!p) continue;
     const ox = p.world.tx, oy = p.world.ty;
     const tip = M.apply(p.world, b.len, 0);
-    let s = state[b.id];
-    if(!s){ state[b.id] = { x:tip.x, y:tip.y, px:tip.x, py:tip.y }; continue; }
-    /* 1コマの 長さで 効き方が 変わらない ように、60コマ/秒 を 基準に なおす
-       （120Hz の タブレットだと 倍 かたく・倍 止まりにくく なっていた） */
-    const f = dt * 60;
-    const damp  = Math.pow(clamp(b.damp  ?? 0.72, 0, 0.995), f);
-    const stiff = 1 - Math.pow(1 - clamp(b.stiff ?? 0.35, 0.001, 1), f);
-    const grav  = (b.grav ?? 0) * 1200;
-    const inert = b.inertia ?? 1;
-    const vx = (s.x - s.px) * damp * inert;
-    const vy = (s.y - s.py) * damp * inert;
-    s.px = s.x; s.py = s.y;
-    s.x += vx;
-    s.y += vy + grav*dt*dt;
-    s.x += (tip.x - s.x) * stiff;
-    s.y += (tip.y - s.y) * stiff;
-    let dx = s.x-ox, dy = s.y-oy, d = Math.hypot(dx,dy) || 1;
     const L = b.len * (M.scaleOf(p.world) || 1);
-    s.x = ox + dx/d*L; s.y = oy + dy/d*L;
+    let s = state[b.id];
+    // はじめて・古い 形・大きく とんだ（ループの つなぎ目 など）ときは その場に おく
+    if(!s || s.vx === undefined || Math.hypot(ox - s.ox, oy - s.oy) > Math.max(L, 20) * 3){
+      state[b.id] = { x:tip.x, y:tip.y, vx:0, vy:0, ox, oy, tx:tip.x, ty:tip.y };
+      continue;
+    }
+    const w = clamp(b.weight ?? 0.5, 0, 1), mass = 1 + w * 3;
+    const k = clamp(b.stiff ?? 0.35, 0.001, 1) * 3600 / mass;               // ばねの 強さ
+    const om = Math.sqrt(k);
+    const c = -Math.log(clamp(b.damp ?? 0.72, 0.05, 0.995)) * 60 + om * w * 0.5; // おさまり（重いほど ねばる）
+    const grav = (b.grav ?? 0) * 1200;
+    const inert = clamp(b.inertia ?? 1, 0.2, 1.6);   // 根もとに 引っぱられた いきおいを どれだけ のこすか
+    const fr = Math.exp(-c * h);
+    for(let i = 1; i <= n; i++){
+      const u = i / n;
+      const rx = s.ox + (ox - s.ox) * u, ry = s.oy + (oy - s.oy) * u;        // 根もと（このコマの 中で なめらかに）
+      const gx = s.tx + (tip.x - s.tx) * u, gy = s.ty + (tip.y - s.ty) * u;  // もどりたい 先
+      const x0 = s.x, y0 = s.y;
+      s.vx = (s.vx + (gx - s.x) * k * h) * fr;
+      s.vy = (s.vy + ((gy - s.y) * k + grav) * h) * fr;
+      s.x += s.vx * h; s.y += s.vy * h;
+      // 骨の 長さは かえない（根もとに 引っぱられた ぶんは 速さに のこる＝あとから ついて くる）
+      const dx = s.x - rx, dy = s.y - ry, d = Math.hypot(dx, dy) || 1;
+      s.x = rx + dx / d * L; s.y = ry + dy / d * L;
+      s.vx += ((s.x - x0) / h - s.vx) * inert; s.vy += ((s.y - y0) / h - s.vy) * inert;
+    }
+    s.ox = ox; s.oy = oy; s.tx = tip.x; s.ty = tip.y;
     let delta = Math.atan2(s.y-oy, s.x-ox)*180/Math.PI - M.rotOf(p.world);
     while(delta > 180) delta -= 360; while(delta < -180) delta += 360;
     /* 振れすぎ ない ように、やわらかく 頭打ち に する（limit 度 まで）。
        これが ないと 速く 動かした とき 髪が 根もとから 扉の ように 開く */
     const lim = b.limit ?? 30;
     if(lim > 0 && lim < 180){
-      const c = lim * Math.tanh(delta / lim);
-      if(Math.abs(c - delta) > 1e-3){
-        delta = c;
+      const cl = lim * Math.tanh(delta / lim);
+      if(Math.abs(cl - delta) > 1e-3){
+        delta = cl;
         const a = (M.rotOf(p.world) + delta) * Math.PI / 180;
-        const nx = ox + Math.cos(a)*L, ny = oy + Math.sin(a)*L;
-        // 前の 位置も 同じだけ ずらす（ずらした ぶんを 速さに しない。しないと 120Hz で あばれる）
-        s.px += nx - s.x; s.py += ny - s.y;
-        s.x = nx; s.y = ny;
+        s.x = ox + Math.cos(a)*L; s.y = oy + Math.sin(a)*L;
+        // 壁に あたった ぶんの 速さは けす（はね返りで ぶるぶる しない）
+        const tx = -Math.sin(a), ty = Math.cos(a), vt = s.vx * tx + s.vy * ty;
+        if(vt * delta > 0){ s.vx -= tx * vt * 0.7; s.vy -= ty * vt * 0.7; }
       }
     }
     if(Math.abs(delta) > 1e-4) rotateSubtree(pose, kids, b.id, delta, ox, oy);

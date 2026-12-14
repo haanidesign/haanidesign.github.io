@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#E1DD60">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>総合工房</title>
+<link rel="manifest" href="manifest.webmanifest?v=131">
+<link rel="icon" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css?v=131">
+<link rel="stylesheet" href="css/layout.css?v=131">
+<link rel="stylesheet" href="css/parts.css?v=131">
+<!-- 共通の 見た目で つかう 字 -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+<!-- はぁにラボ 共通の 見た目（さいごに 読む） -->
+<link rel="stylesheet" href="../skin/soft.css?v=11">
+<link rel="stylesheet" href="css/soft.css?v=131">
+<!-- 前の 総合工房と おなじ 画面の 感じ（いちばん さいごに 読む） -->
+<link rel="stylesheet" href="css/kobo.css?v=131">
+<script type="module" src="../skin/icons.js?v=8"></script>
+<script src="../../tana.js"></script>
+</head>
+<body>
+
+<div id="app">
+
+  <div id="top">
+    <button class="name" id="home" title="さくひん えらびに もどる">総合工房</button>
+    <button class="size dot" id="docName" title="さくひんの 名前">むだい</button>
+    <button class="ver dot" id="ver" title="この版の ばんごう。おすと さいしんに します">v?</button>
+    <button class="size dot" id="docSize" title="動画の 大きさ・コマ数・ながさ">—</button>
+    <button class="size dot" id="basicBtn" title="かんたん／くわしく">くわしく</button>
+    <button class="size dot" id="qBtn" title="作業中の 画質。おすと かるく なります（書き出しは いつも きれい）">画質</button>
+    <span class="spacer"></span>
+    <button id="full" class="btn-sm" title="全画面に する" aria-label="全画面">⛶</button>
+    <button id="mute" class="btn-sm" title="作業中の 音を 切る（書き出しには ちゃんと 入ります）" aria-label="音を 切る">🔊</button>
+    <button id="undo" class="btn-sm" title="もどす（2本指で たたいても もどせます）" aria-label="もどす" disabled>↶</button>
+    <button id="redo" class="btn-sm" title="やりなおし（3本指で たたく）" aria-label="やりなおし" disabled>↷</button>
+    <button id="spineBtn" class="btn-sm jump" title="↗ ミニSpine の 画面に 切りかわる（骨で 動かす）。作った 動きは そのまま ふだに なります" aria-label="ミニSpine">🦴</button>
+    <button id="guideBtn" class="btn-sm" title="ガイド（三分割・ショート動画の 字が かくれる ところ）。書き出しには 出ません" aria-label="ガイド">📐</button>
+    <button id="help" class="btn-sm" title="つかいかた" aria-label="つかいかた">？</button>
+    <button id="fit" class="btn-sm" title="画面に あわせる" aria-label="画面にあわせる">⤢</button>
+    <button id="setting" class="btn-sm" title="作品の 設定（大きさ・コマ数・長さ）" aria-label="設定">⚙</button>
+    <button id="export" class="btn-sm btn-g" title="動画に して 書き出す">▶ 書き出す</button>
+  </div>
+
+  <div id="stage">
+    <canvas id="stageCv" width="1280" height="720"></canvas>
+    <div id="drop"><span>ここに 動画・画像・音を おとす</span></div>
+    <button id="shot" title="いまの 絵を PNG で 出す" aria-label="いまの 絵を 出す">📷</button>
+    <div id="modebar" class="overbar" hidden>
+      <span class="dot" id="modeInfo"></span>
+      <button id="modeClose" class="btn-sm btn-g">おわり</button>
+    </div>
+    <div id="scenebar" class="overbar" hidden>
+      <span class="dot" id="sceneInfo"></span>
+      <button id="sceneClose" class="btn-sm btn-g">← もどる</button>
+    </div>
+    <div id="hints"></div>
+  </div>
+
+  <div id="list">
+    <div id="listGrip" title="上下に なぞって 高さを 変える"></div>
+    <div id="playbar">
+      <button id="toStart" class="btn-sm" title="さいしょへ" aria-label="さいしょへ">⏮</button>
+      <button id="prevF" class="btn-sm" title="1コマ もどる" aria-label="1コマもどる">◂|</button>
+      <button id="play" class="btn-sm btn-y" title="さいせい" aria-label="さいせい">▶</button>
+      <button id="stop" class="btn-sm" title="止めて、さいせいを はじめた ところへ もどる" aria-label="止める">■</button>
+      <button id="nextF" class="btn-sm" title="1コマ すすむ" aria-label="1コマすすむ">|▸</button>
+      <button id="toEnd" class="btn-sm" title="おわりへ" aria-label="おわりへ">⏭</button>
+      <button class="tnum dot" id="tnum" title="おして 秒と 小節を きりかえ"><span id="tnow">0.0</span>/<span id="tdur">0.0</span></button>
+      <span id="fno" class="fno dot" title="いまの コマ">0f</span>
+      <span id="beatDots" class="bdots" title="拍（小節:拍）" hidden></span>
+      <button id="loop" class="btn-sm" title="えらんだ ところを くりかえす" hidden>🔁</button>
+      <span class="spacer"></span>
+      <button id="cut" class="btn-sm" title="いまの ところで 切る">✂ きる</button>
+      <button id="dan" class="btn-sm" title="段を ふやす・ならべかえる">☰ ならび</button>
+      <button id="snap" class="btn-sm on" title="ふだの はしに くっつく">🧲</button>
+      <button id="fold" class="btn-sm" title="タイムラインを たたむ" aria-label="たたむ">▾</button>
+    </div>
+
+    <div id="pinbar">
+      <button id="opPick" class="btn-sm" title="なぞって いくつも えらぶ">☑ えらぶ</button>
+      <button id="opGroup" class="btn-sm" title="えらんだ ふだを シーン 1まいに まとめる">📁 まとめる</button>
+      <button id="opForm" class="btn-sm" title="大きさ・回転・すける・出す 時間・フェード">⬛ 調整</button>
+      <button id="dup" class="btn-sm" title="ふだを ふやす">⧉ ふやす</button>
+      <button id="opLoop" class="btn-sm" title="えらんだ ところを くりかえして 見る">🔁 くりかえし</button>
+      <button id="opMove" class="btn-sm" title="出る・ゆれる・消える（総合工房の 動き）">🏃 動き</button>
+      <button id="opNarabe" class="btn-sm" title="えらんだ ふだを 一列・格子・円に ならべる／時間を 順に ずらす">📏 ならべる</button>
+      <button id="opBin" class="btn-sm" title="読みこんだ 素材の 一覧">📦 素材</button>
+      <button id="del" class="btn-sm" title="ふだを けす">🗑 削除</button>
+    </div>
+
+    <div id="tlbody">
+      <div id="heads">
+        <div class="rhead">
+          <button id="tlOut" title="時間じくを ちぢめる" aria-label="ちぢめる">🔍－</button>
+          <button id="tlIn" title="時間じくを ひろげる" aria-label="ひろげる">🔍＋</button>
+        </div>
+        <div id="headsBody"></div>
+      </div>
+      <div id="scroll">
+        <div id="ruler"><canvas id="rulerCv" height="30"></canvas></div>
+        <div id="lanes">
+          <canvas id="beatCv"></canvas>
+          <div id="loopband"></div>
+          <div id="playhead"></div>
+          <div id="snapline"></div>
+          <div id="clipbar"></div>
+        </div>
+      </div>
+    </div>
+    <div id="tlfoot">
+      <button id="zmOut" class="btn-sm" title="時間じくを ちぢめる" aria-label="ちぢめる">－</button>
+      <input id="tlZoom" type="range" title="時間じくの のびちぢみ（よこに なぞる）" aria-label="ズーム">
+      <button id="zmIn" class="btn-sm" title="時間じくを ひろげる" aria-label="ひろげる">＋</button>
+      <button id="zmFit" class="btn-sm" title="ぜんぶ 見える ように する" aria-label="ぜんたい">⇔</button>
+      <canvas id="miniCv" title="全体図。さわると その ところへ とぶ"></canvas>
+      <span id="status" class="dot"></span>
+      <button id="keysBtn" class="btn-sm" title="キーの 一覧" aria-label="キーの 一覧">⌨</button>
+    </div>
+  </div>
+
+  <div id="tools">
+    <!-- 上の 3つは この 画面で おわる 道具。
+         さいごの「↗ 総合工房へ」は 総合工房の 画面に 切りかわる 道具（えらんだ 絵を 動く絵に して ひらく） -->
+    <div class="toolhead">足す</div>
+    <button class="tool" id="tAdd" title="動画・画像・音を 入れる"><i>🖼</i>絵・動画・音</button>
+    <button class="tool" id="tText" title="動画工房の 文字（1文字ずつ 動く・歌詞）"><i>🅰</i>文字</button>
+    <button class="tool" id="tLyric" title="歌詞を ならべる"><i>🎵</i>うた</button>
+    <button class="tool" id="tBg" title="背景を 作る（色・がら・かざり）"><i>🎨</i>背景</button>
+    <button class="tool" id="tKoe" title="録音・PC の 読み上げで 声を 作る"><i>🎙</i>声・録音</button>
+    <button class="tool" id="tMotte" title="PC の ほかの 道具（文字APNG工房・うた工房・SE）から 持ってくる"><i>📥</i>もってくる</button>
+    <div class="toolhead">えらんだ ものを</div>
+    <button class="tool" id="tMove" title="くりかえしの 動き・文字の 動き（この 画面で）"><i>🏃</i>動き</button>
+    <button class="tool" id="tForm" title="大きさ・回転・すける・出す 時間・フェード"><i>⬛</i>調整</button>
+    <button class="tool" id="tCut"><i>✂</i>きる</button>
+    <button class="tool" id="tPick"><i>☑</i>えらぶ</button>
+    <div class="toolhead">動画 ぜんたい</div>
+    <button class="tool" id="tMaster" title="画面ぜんたいの 色あい・グリッチ・ゆれ"><i>🎞</i>しあげ</button>
+    <button class="tool" id="tBeat" title="曲の はやさ（BPM）・拍"><i>⏱</i>はやさ</button>
+    <button class="tool" id="tBin" title="読みこんだ 素材の 一覧"><i>📦</i>素材</button>
+    <button class="tool" id="tTrack" title="段を ふやす・ならべかえる"><i>⇳</i>だん</button>
+    <button class="tool" id="tFile" title="書き出し・ファイル"><i>📂</i>さくひん</button>
+    <div class="toolhead jumphead" title="ここの 道具は 総合工房の 画面に 切りかわります。おわったら「◀ 動画に もどる」">↗ 総合工房へ</div>
+    <button class="tool jump" id="tEffect" data-sk="dkEffect" data-new="1" title="光・衝撃・漫符・天気・集中線"><i>✨</i>エフェクト</button>
+    <button class="tool jump" id="tPaint" data-sk="paint" data-new="1" title="絵の 上に ペンで 描く"><i>✏</i>手描き</button>
+    <button class="tool jump" id="tUgoku" title="総合工房の 作品を ふだ 1まいと して 置く"><i>🏃</i>動く絵</button>
+    <button class="tool jump" id="tChara" data-sk="add" data-new="1" title="キャラの PSD を 動き つきで・差分の PSD を つなぐ"><i>🧍</i>キャラPSD</button>
+    <button class="tool jump" id="tSerifu" data-sk="text" data-new="1" data-page="2" title="ふきだしの セリフ"><i>💬</i>セリフ</button>
+    <button class="tool jump" id="tShigusa" data-sk="move" title="出る・ゆれる・消える・キャラの しぐさ（総合工房で）"><i>💃</i>しぐさ</button>
+    <button class="tool jump" id="tFace" data-sk="face" title="まばたき・口パク"><i>😊</i>表情</button>
+    <button class="tool jump" id="tPivot" data-sk="pivot" title="ピンを 打って 絵を まげる"><i>📍</i>パペット</button>
+    <button class="tool jump" id="tHone" data-sk="hone" title="骨を 組んで 動かす（ミニSpine）"><i>🦴</i>骨</button>
+    <button class="tool jump" id="tCam" data-sk="cam" title="ズーム・パン・奥行き・手ブレ（えらんだ 絵の 中）"><i>🎥</i>カメラ</button>
+  </div>
+
+  <div id="props">
+    <div id="propHead"><span class="title" id="propTtl">せってい</span><span class="spacer" style="flex:1"></span></div>
+    <div id="propBody"></div>
+  </div>
+</div>
+
+<div id="sheetBack"></div>
+<div id="sheet" role="dialog" aria-label="せってい"></div>
+
+<div id="busy"><div class="card">
+  <b id="busyMsg">書き出しています</b>
+  <div class="bar"><span id="busyFill"></span></div>
+  <span id="busyPct" class="dot">0%</span>
+  <button id="busyCancel" class="btn-sm" title="Esc でも やめられます">やめる（Esc）</button>
+</div></div>
+
+<div id="start"></div>
+
+<!-- うまく 立ち上がらなかった ときの 知らせ。
+     中の ファイルが 新しいのと 古いので 混ざると ここに 出る。
+     「読みこみ直す」で ためこんだ ものを 捨てて 取り直す。 -->
+<div id="deadman"><div>
+  <b>うまく 読みこめませんでした</b>
+  <p id="deadwhy"></p>
+  <button id="deadfix" type="button">🔄 読みこみ直す</button>
+  <button id="deadhide" type="button">とじる</button>
+</div></div>
+<script>
+(function () {
+  var ok = false, shown = false;
+  window.__ready = function () {
+    ok = true;
+    var d = document.getElementById('deadman');
+    if (d) d.style.display = 'none';
+  };
+  function show(why) {
+    if (ok || shown) return;
+    shown = true;
+    var t = String(why || '').trim();
+    if (!t || t === 'Script error.') {
+      t = '中の ファイルが 前の ままに なって いる ようです。下の ボタンで 取り直すと 直ります。';
+    }
+    var d = document.getElementById('deadman');
+    var w = document.getElementById('deadwhy');
+    if (w) w.textContent = t.slice(0, 300);
+    if (d) d.style.display = 'flex';
+  }
+  window.addEventListener('error', function (e) {
+    var m = e && e.message;
+    if (!m && e && e.target && e.target.tagName === 'SCRIPT') {
+      m = '中の ファイルが 読めませんでした（' + String(e.target.src || '').split('/').pop() + '）';
+    }
+    show(m);
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    show(e && e.reason && (e.reason.message || e.reason));
+  });
+  setTimeout(function () { show('じかんが かかりすぎました'); }, 8000);
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var fix = document.getElementById('deadfix');
+    var hide = document.getElementById('deadhide');
+    if (hide) hide.onclick = function () { document.getElementById('deadman').style.display = 'none'; };
+    if (fix) fix.onclick = function () {
+      fix.textContent = 'かたづけ中…';
+      var jobs = [];
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+          return Promise.all(rs.map(function (r) { return r.unregister(); }));
+        }));
+      }
+      if (window.caches && caches.keys) {
+        jobs.push(caches.keys().then(function (ks) {
+          return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+        }));
+      }
+      Promise.all(jobs).catch(function () {}).then(function () {
+        location.replace(location.pathname + '?r=' + Date.now());
+      });
+    };
+  });
+})();
+</script>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<input type="file" id="file" multiple hidden>
+<!-- Android の ファイル選びは accept の 拡張子を 見ない ことが ある ので しぼりこまない -->
+<input type="file" id="fileProj" hidden>
+<input type="file" id="fileSwap" hidden>
+<input type="file" id="filePack" hidden>
+<input type="file" id="fileFont" hidden>
+
+<script src="lib/mp4-muxer.js?v=131"></script>
+<script src="lib/jizura-engine.js?v=131"></script>
+<script type="module" src="js/main.js?v=131"></script>
+</body>
+</html>

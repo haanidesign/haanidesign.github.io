@@ -7,14 +7,20 @@
      ・どの 時こくでも 同じ 絵が 出る（書き出しで ずれない）
    その かわり 長い 動画は 重く なる ので、長さと 大きさに 上限を つける。 */
 
-import { S, addAsset } from '../state.js?v=444';
-import { newLayer } from '../engine/layer.js?v=444';
-import { loadImage } from './image.js?v=444';
-import { setPin } from '../engine/anim.js?v=444';
+import { S, addAsset } from '../state.js?v=479';
+import { newLayer } from '../engine/layer.js?v=479';
+import { loadImage } from './image.js?v=479';
+import { setPin } from '../engine/anim.js?v=479';
 
 export const VIDEO_MAX_SEC = 20;   // これより 長い ぶんは 切る
-const MAX_SIDE = 720;              // 絵の 長いほう
-const MAX_SIDE_SHORT = 1080;       // 6秒までの 短い 動画は 大きい まま（すける 動きの 素材 など。小さく すると ぼける）
+/* 絵の 長いほう。まえは 720 で、1280×844 の 動画が 720×475 に なり、
+   縦長の 画面に ひろげると 2倍以上 のばされて ぼけて いた。
+   いまは 元の 大きさの まま（それより 大きくは しない） */
+const MAX_SIDE = 1280;
+const MAX_SIDE_SHORT = 1920;       // 6秒までの 短い 動画は もっと 大きく まで
+/* 全コマの 画素の 合計の 上限。タブレットで 重く なりすぎない ように、
+   長くて 大きい 動画だけ この 中に おさまる まで 小さく する */
+const PIXEL_BUDGET = 220e6;
 
 export const isVideoFile = (f) =>
   /^video\//.test(f.type || '') || /\.(mp4|mov|m4v|webm)$/i.test(f.name || '');
@@ -50,7 +56,10 @@ export async function addVideoFile(file, opt = {}){
   if(!(sec > 0)){ URL.revokeObjectURL(url); throw new Error('動画の 長さが わかりませんでした'); }
 
   const fps = Math.max(4, Math.min(30, opt.fps || 12));
-  const k = Math.min(1, (sec <= 6 ? MAX_SIDE_SHORT : MAX_SIDE) / Math.max(v.videoWidth, v.videoHeight));
+  let k = Math.min(1, (sec <= 6 ? MAX_SIDE_SHORT : MAX_SIDE) / Math.max(v.videoWidth, v.videoHeight));
+  const nAll = Math.max(1, Math.floor(sec * fps));
+  const px = nAll * v.videoWidth * v.videoHeight * k * k;
+  if(px > PIXEL_BUDGET) k *= Math.sqrt(PIXEL_BUDGET / px);
   const w = Math.max(2, Math.round(v.videoWidth * k));
   const h = Math.max(2, Math.round(v.videoHeight * k));
   const cv = document.createElement('canvas');
@@ -72,7 +81,7 @@ export async function addVideoFile(file, opt = {}){
     g.drawImage(v, 0, 0, w, h);
     if(clear === null) clear = hasAlpha(g, w, h);
     // すける ところが あれば すけた まま しまう（JPEG だと 黒く なる）
-    const src = clear ? cv.toDataURL('image/webp', 0.9) : cv.toDataURL('image/jpeg', 0.82);
+    const src = clear ? cv.toDataURL('image/webp', 0.92) : cv.toDataURL('image/jpeg', 0.92);
     ids.push(addAsset(base + '_' + (i + 1), src, w, h, await loadImage(src)));
     if(opt.onProgress) opt.onProgress(i + 1, n);
   }

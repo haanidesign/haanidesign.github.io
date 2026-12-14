@@ -1,31 +1,34 @@
 /* 起動と組み立て。 */
 
-import { initFavTools } from './ui/favtools.js?v=444';
-import { loadSavedFonts } from './moji/text.js?v=444';
-import { addAnimImageFile, mayAnimate } from './io/animimg.js?v=444';
-import './ui/uiscale.js?v=444';
-import { setJzRedraw } from './moji/jizura.js?v=444';
-import { setJzToast } from './moji/jzshim.js?v=444';
-import { duplicateLayers } from './engine/layer.js?v=444';
-import { createHoneUI } from './rig/honeui.js?v=444';
-import { isHone, newHoneLayer, setMouthSource } from './rig/hone.js?v=444';
-import { computeAll as computeAllH } from './engine/layer.js?v=444';
-import { createOverview } from './ui/overview.js?v=444';
-import { buildNarabeSheet } from './ui/narabe.js?v=444';
-import { GUIDES } from './ui/stagehelp.js?v=444';
-import { setMojiRedraw } from './moji/shim.js?v=444';
-import { BONE_KATA, kataStep } from './engine/bonekata.js?v=444';
-import { M } from './engine/math.js?v=444';
+import { initFavTools } from './ui/favtools.js?v=479';
+import { initToolGroups } from './ui/toolgroups.js?v=479';
+import { loadSavedFonts } from './moji/text.js?v=479';
+import { addAnimImageFile, mayAnimate } from './io/animimg.js?v=479';
+import './ui/uiscale.js?v=479';
+import { setJzRedraw } from './moji/jizura.js?v=479';
+import { setJzToast } from './moji/jzshim.js?v=479';
+import { duplicateLayers } from './engine/layer.js?v=479';
+import { createHoneUI } from './rig/honeui.js?v=479';
+import { isHone, newHoneLayer, setMouthSource } from './rig/hone.js?v=479';
+import { computeAll as computeAllH } from './engine/layer.js?v=479';
+import { createOverview } from './ui/overview.js?v=479';
+import { buildNarabeSheet } from './ui/narabe.js?v=479';
+import { initSpineLive } from './ui/spinelive.js?v=479';
+import { initSpineSave } from './ui/spinesave.js?v=479';
+import { GUIDES } from './ui/stagehelp.js?v=479';
+import { setMojiRedraw } from './moji/shim.js?v=479';
+import { BONE_KATA, kataStep } from './engine/bonekata.js?v=479';
+import { M } from './engine/math.js?v=479';
 import { S, newProject, onChange, onRestore, undo, redo, edit, resetUndo,
          beginEdit, commitEdit,
-         canUndo, canRedo, undoLabel, undoDepth, selected, frameAsset } from './state.js?v=444';
+         canUndo, canRedo, undoLabel, undoDepth, selected, frameAsset } from './state.js?v=479';
 import { groupInto, ungroup, isFolder, membersOf, newAudioLayer, setParent,
-         copyLayers, pasteLayers, removeLayers, computeAll } from './engine/layer.js?v=444';
-import { createStage, finishKata, setKataNotify, QUAL, quality, setQuality, qualName, nextQuality } from './ui/stage.js?v=444';
-import { createRenderer } from './render/renderer.js?v=444';
-import { createTimeline } from './ui/timeline.js?v=444';
-import { fmtTime, setPin } from './engine/anim.js?v=444';
-import { toMasks, newMask, maskAnimated, resamplePoly, setMaskKeys } from './engine/mask.js?v=444';
+         copyLayers, pasteLayers, removeLayers, computeAll } from './engine/layer.js?v=479';
+import { createStage, finishKata, setKataNotify, QUAL, quality, setQuality, qualName, nextQuality } from './ui/stage.js?v=479';
+import { createRenderer } from './render/renderer.js?v=479';
+import { createTimeline } from './ui/timeline.js?v=479';
+import { fmtTime, setPin } from './engine/anim.js?v=479';
+import { toMasks, newMask, maskAnimated, resamplePoly, setMaskKeys } from './engine/mask.js?v=479';
 import { createSheet, setDockHook, canDock, setFileOpener, buildLayerSheet, buildMotionSheet, buildTextSheet,
          buildEnterSheet, buildTraceSheet, buildBeatSheet, buildCamSheet,
          buildFinishSheet,
@@ -36,29 +39,34 @@ import { createSheet, setDockHook, canDock, setFileOpener, buildLayerSheet, buil
          setNotifier, buildPathSheet, buildPaintSheet, setPainter,
          setEaseAsker, colorPick, buildFlipSheet, buildSwaySheet, buildCharaSheet, buildShigusaSheet, buildPartsSheet, buildUtaSheet, buildMojiSheet, buildHayasaSheet, buildShiageSheet, buildTsunagiSheet, buildHoneMotionSheet, buildHoneFaceSheet, buildSozaiSheet, buildDanSheet, buildFudaSheet, buildSabunSheet, setSpanner,
          setTrainer, setPathReopener, setCamOpener, setLayerOpener, setMasker, setAudioSync,
-         setWarper } from './ui/sheet.js?v=444';
+         setWarper } from './ui/sheet.js?v=479';
 
-import { showNewDoc } from './ui/newdoc.js?v=444';
-import { addImageFiles, addFramesToLayer, replaceLayerImages, loadImage } from './io/image.js?v=444';
-import { fitToCanvas, isBg } from './io/bg.js?v=444';
-import * as Audio from './io/audio.js?v=444';
-import { isTalk, blipTimes } from './engine/talk.js?v=444';
+import { showNewDoc } from './ui/newdoc.js?v=479';
+import { addImageFiles, addFramesToLayer, replaceLayerImages, loadImage } from './io/image.js?v=479';
+import { fitToCanvas, isBg } from './io/bg.js?v=479';
+import * as Audio from './io/audio.js?v=479';
+import { isTalk, blipTimes } from './engine/talk.js?v=479';
 import { autoSaver, listDocs, loadDoc, deleteDoc, copyDoc, migrateOld,
-         newId, whenText, MAX_DOCS } from './io/store.js?v=444';
-import { importPsd } from './io/psd.js?v=444';
-import { buildEffectSheet } from './io/effect.js?v=444';
-import { readHandoff, handoffProject, appendHandoff, doneHandoff, sendToDouga } from './io/handoff.js?v=444';
-import { autoRig, rigReport, rigRootOf } from './io/rig.js?v=444';
-import { makeSabun } from './io/sabun.js?v=444';
-import { addVideoFile, isVideoFile, VIDEO_MAX_SEC } from './io/video.js?v=444';
-import { splitTextChars } from './io/text.js?v=444';
-import { exportAE } from './io/ae.js?v=444';
+         newId, whenText, MAX_DOCS, saveDoc } from './io/store.js?v=479';
+import { importPsd } from './io/psd.js?v=479';
+import { buildEffectSheet } from './io/effect.js?v=479';
+import { readHandoff, handoffProject, appendHandoff, doneHandoff, sendToDouga } from './io/handoff.js?v=479';
+import { autoRig, rigReport, rigRootOf } from './io/rig.js?v=479';
+import { makeSabun } from './io/sabun.js?v=479';
+import { addVideoFile, isVideoFile, VIDEO_MAX_SEC } from './io/video.js?v=479';
+import { splitTextChars } from './io/text.js?v=479';
+import { exportAE } from './io/ae.js?v=479';
 import { exportVideo, exportGif, exportAlphaWebm, exportApng, saveVideo, canShareFile,
-         canUseWebCodecs } from './io/export.js?v=444';
-import { pathKeys, pathLength } from './engine/path.js?v=444';
-import { paintDirty } from './engine/paint.js?v=444';
+         canUseWebCodecs } from './io/export.js?v=479';
+import { pathKeys, pathLength } from './engine/path.js?v=479';
+import { paintDirty } from './engine/paint.js?v=479';
 import { newCage, resetCage, cageFlat, cageKeys, cageHasKeys,
-         clearCageKeys, clearLock, hasLock } from './engine/warp.js?v=444';
+         clearCageKeys, clearLock, hasLock } from './engine/warp.js?v=479';
+import { initSakuhin, markClean as skClean, markNew as skNew } from './ui/sakuhin.js?v=479';
+import { plain as plainProj, bumpChange } from './state.js?v=479';
+import { setTsunagiOpeners, audioRows, buildBgSheet as buildBgSheet2, buildLinesSheet, buildSerifuSheet,
+         heading as tHead, button as tBtn, btnRow as tRow } from './ui/sheet.js?v=479';
+import { buildKoeSheet, buildMotteSheet, setTsunagiHooks, resetTsunagi } from './ui/tsunagi.js?v=479';
 
 const $ = (s) => document.querySelector(s);
 
@@ -132,6 +140,7 @@ function refresh(){
 }
 onChange(refresh);
 setMojiRedraw(() => { dirty = true; });
+initToolGroups();                 // なかまを たたむ（★ より 先に：★ の 写しは たたまない）
 initFavTools((m) => toast(m));   // ★ お気に入りの 道具
 loadSavedFonts();   // 読みこんで ある フォントを もどす
 
@@ -173,16 +182,66 @@ setJzRedraw(() => { dirty = true; });
 /* テロップ・文字のみちの フォントが とどいたら 描きなおす */
 if(document.fonts) document.fonts.addEventListener('loadingdone', () => { dirty = true; });
 setJzToast((m) => toast(m));
-$('#dkSozai').addEventListener('click', () => sheet.open('📦 素材', (box) => buildSozaiSheet(box, () => { sheet.close(); $('#add').click(); })));
-$('#dkDan').addEventListener('click', () => sheet.open('🎚 だん', (box) => buildDanSheet(box)));
+/* 🖼 絵・動画 … 絵を 入れる ことは ぜんぶ ここ。
+   読みこむ（PSD・画像・動画）／背景／この 作品の 素材／PC の ほかの 道具から。
+   まえは 追加・素材・うごき追加・差分つなぎ・背景・もってくる と 6つに わかれて いた */
+const pickFiles = (rig, sabun) => { rigNext = !!rig; sabunNext = !!sabun; fileInput.click(); };
+function yomuRows(box){
+  const NL = String.fromCharCode(10);
+  const note = (s) => { const e = document.createElement('div'); e.className = 'empty'; e.style.textAlign = 'left'; e.textContent = s; return e; };
+  box.appendChild(tHead('📂 ファイルを 読みこむ'));
+  box.appendChild(note('PSD・PNG・JPEG・動画（MP4 など）・動く GIF／APNG・音。' + NL + '画面に ドロップしても 入ります。'));
+  box.appendChild(tRow(tBtn('📂 ファイルを えらぶ', () => { sheet.close(); pickFiles(false, false); }, 'btn-g')));
+  box.appendChild(tHead('🏃 キャラの PSD を 動き つきで'));
+  box.appendChild(note('レイヤー名（頭・髪・目・うで など）を 見て、' + NL + 'ゆれ・おやこ・じくを まとめて つけます。' + NL + 'あとから「動き」→「キャラのうごき」で 直せます。'));
+  box.appendChild(tRow(tBtn('🏃 キャラの PSD を えらぶ', () => { sheet.close(); pickFiles(true, false); })));
+  box.appendChild(tHead('🔁 差分の PSD を つなぐ'));
+  box.appendChild(note('いちばん上の グループを 1まいずつ 差分として、' + NL + '順に 切りかえて 出します。'));
+  box.appendChild(tRow(tBtn('🔁 差分の PSD を えらぶ', () => { sheet.close(); pickFiles(false, true); })));
+}
+const openE = (key) => sheet.openPages('🖼 絵・動画', [
+  { key: 'yomu',   label: '読みこむ', build: (box) => yomuRows(box) },
+  { key: 'haikei', label: '背景',     build: (box) => buildBgSheet2(box, () => sheet.close()) },
+  { key: 'sozai',  label: '素材',     build: (box) => buildSozaiSheet(box, () => { sheet.close(); pickFiles(false, false); }) },
+  { key: 'motte',  label: 'ほかの 道具', build: (box) => buildMotteSheet(box) }
+], key || 'yomu');
+const openSozai = (key) => openE(key === 'motte' ? 'motte' : 'sozai');
+/* 🗣 こえ・📥 もってくる（PC の 読み上げサーバー・ほかの 道具と つなぐ） */
+/* 🔊 音 … 読みこみ・録音・声を 作る・はやさ を 1つに */
+const openOto = (key) => sheet.openPages('🔊 音', [
+  { key: 'oto', label: '音',       build: (box) => audioRows(box, () => sheet.close()) },
+  { key: 'koe', label: '声を 作る', build: (box) => buildKoeSheet(box) },
+  { key: 'bpm', label: 'はやさ',    build: (box) => buildHayasaSheet(box) }
+], key || 'oto');
+$('#dkOto').addEventListener('click', () => openOto());
+const openKoe = () => openOto('koe');
+const openMotte = () => openSozai('motte');
+$('#dkKoe').addEventListener('click', openKoe);
+$('#dkMotte').addEventListener('click', openMotte);
+setTsunagiOpeners(openKoe, openMotte);
+setTsunagiHooks({
+  toast: (m) => toast(m),
+  busy: (on, m) => busy(on, m),
+  syncAudio: () => syncAudioLayer(),
+  addFiles: (files) => { rigNext = false; sabunNext = false; return handleFiles(files); },
+  refresh: () => { refresh(); sheet.refresh(); }
+});
+$('#dkDan').addEventListener('click', () => sheet.open('☰ ならび', (box) => buildDanSheet(box)));
 $('#dkFuda').addEventListener('click', () => sheet.open('🎫 ふだ', (box) => buildFudaSheet(box)));
 $('#dkUta').addEventListener('click', () => sheet.open('🎵 うた', (box) => buildUtaSheet(box)));
 $('#dkMoji').addEventListener('click', () => sheet.open('🔤 もじ', (box) => buildMojiSheet(box)));
 $('#dkHayasa').addEventListener('click', () => sheet.open('🥁 はやさ', (box) => buildHayasaSheet(box)));
-$('#dkShiage').addEventListener('click', () => sheet.open('🎞 しあげ', (box) => buildShiageSheet(box)));
-$('#dkEffect').addEventListener('click', () => sheet.open('✨ エフェクト', (box) => buildEffectSheet(box, {
-  toast, refresh: () => { refresh(); sheet.close(); }, busy: (m) => m ? busy(true, m) : busy(false)
-})));
+/* 🎞 しあげ … 画面ぜんたいの 仕上げ と 場面の つなぎ を 1つに */
+$('#dkShiage').addEventListener('click', () => sheet.openPages('🎞 しあげ', [
+  { key: 'shiage',  label: '画面の 仕上げ', build: (box) => buildShiageSheet(box, () => sheet.close()) },
+  { key: 'tsunagi', label: '場面の つなぎ', build: (box) => buildTsunagiSheet(box) }
+], 'shiage'));
+/* ✨ エフェクト … レイヤーを 1まい 足す 飾り（光・衝撃・漫符・天気）と 集中線・流線 */
+$('#dkEffect').addEventListener('click', () => sheet.openPages('✨ エフェクト', [
+  { key: 'fx',    label: '光・衝撃 など', build: (box) => buildEffectSheet(box, {
+      toast, refresh: () => { refresh(); sheet.close(); }, busy: (m) => m ? busy(true, m) : busy(false) }) },
+  { key: 'lines', label: '集中線・流線', build: (box) => buildLinesSheet(box, () => sheet.close()) }
+], 'fx'));
 $('#dkTsunagi').addEventListener('click', () => sheet.open('🔀 つなぎ', (box) => buildTsunagiSheet(box)));
 /* ✂ きる … いまの 時こくで 2つに。前は ここまで、うしろは ここから 出る（キーは どちらにも のこる） */
 $('#dkKiru').addEventListener('click', () => {
@@ -583,15 +642,20 @@ stageHost.addEventListener('drop', (e) => {
 
 /* ================= ボタン ================= */
 /* ついか ＝ 絵をよみこむ。文字は となりの「もじ」ボタン。 */
-$('#add').addEventListener('click', () => { rigNext = false; sabunNext = false; fileInput.click(); });
+$('#add').addEventListener('click', () => openE());
 $('#addRig').addEventListener('click', () => { rigNext = true; sabunNext = false; fileInput.click(); });
 $('#addSabun').addEventListener('click', () => { rigNext = false; sabunNext = true; fileInput.click(); });
 
 /* もじ ＝ 文字を つくる／なおす。ここは 文字のことだけ。
    「決定」を おすまで 画面には 出ない。 */
-$('#text').addEventListener('click', () => {
-  sheet.open('もじ', (box) => buildTextSheet(box, () => sheet.close()));
-});
+/* 🅰 文字 … ふつうの 文字・動く 文字（テロップ・みち・積み上げ）・セリフ・歌詞 を 1つに。
+   まえは「テキスト」「もじ」「うた」と 3つ あって、どれに 何が あるか 分かりにくかった */
+$('#text').addEventListener('click', () => sheet.openPages('🅰 文字', [
+  { key: 'futsu',  label: 'ふつう',   build: (box) => buildTextSheet(box, () => sheet.close()) },
+  { key: 'ugoku',  label: '動く 文字', build: (box) => buildMojiSheet(box) },
+  { key: 'serifu', label: 'セリフ',   build: (box) => buildSerifuSheet(box) },
+  { key: 'uta',    label: '歌詞',     build: (box) => buildUtaSheet(box) }
+], (() => { const l = selected(); return !l ? 'futsu' : l.kind === 'moji' ? 'ugoku' : l.kind === 'talk' ? 'serifu' : 'futsu'; })()));
 
 /* ---- クリップ ＝ えらんだレイヤーの形で ぬく ---- */
 $('#clip').addEventListener('click', () => {
@@ -1268,7 +1332,7 @@ const ANIM_TABS = [
 function openAnim(startKey){
   const l = selected();
   if(!l) return toast('レイヤーをえらんでね');
-  sheet.openPages('モーション — ' + l.name,
+  sheet.openPages('動き — ' + l.name,
     ANIM_TABS.map(([key, label]) => ({
       key, label,
       build: (box) => buildEnterSheet(box, () => openMove(), key)
@@ -1281,7 +1345,7 @@ function openMove(key){
   if(!l) return toast('レイヤーをえらんでね');
 
   if(!key){
-    return sheet.open('モーション — ' + l.name,
+    return sheet.open('動き — ' + l.name,
       (box) => buildMotionSheet(box, (k) => openMove(k)));
   }
   if(key === 'anim' || key === 'form') return openAnim('in');
@@ -1372,6 +1436,35 @@ $('#ver').addEventListener('click', async () => {
   location.href = location.pathname + '?fresh=' + Date.now();
 });
 
+/* 新しい 版が 出たら 知らせる。
+   ページを 開いた まま だと、直した あとも 古い 作りの まま 動き つづける
+   （じっさい 直す 前の 作りで 動画を 入れて、画質が 荒い ままに なった）。
+   1分ごと と、画面に もどって きた ときに index.html の main.js?v= を 見て、
+   いまより 新しければ 版の ボタンを 黄色く して「新しい 版 ↻」に する。おすと 入れかわる。 */
+(() => {
+  const now = (() => { const m = /[?&]v=(\d+)/.exec(import.meta.url); return m ? +m[1] : 0; })();
+  if(!now) return;
+  let told = false;
+  async function check(){
+    if(told) return;
+    try{
+      const r = await fetch(location.pathname + '?chk=' + Date.now(), { cache: 'no-store' });
+      const m = /js\/main\.js\?v=(\d+)/.exec(await r.text());   // index.html の 中の 版ばんごう
+      if(m && +m[1] > now){
+        told = true;
+        const b = $('#ver');
+        b.textContent = '新しい 版 ↻';
+        b.classList.add('newver');
+        b.title = 'v' + m[1] + ' が 出て います。おすと 保存して 入れかえます';
+        toast('総合工房の 新しい 版が 出ました。上の「新しい 版 ↻」を おしてね');
+      }
+    }catch(_){}
+  }
+  setInterval(check, 60000);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) check(); });
+  setTimeout(check, 5000);
+})();
+
 /* 「アニメ工房」を おすと 作品 えらびへ もどる。
    じどう保存ずみなので、そのまま つづきから ひらける。 */
 $('#home').addEventListener('click', async () => {
@@ -1394,6 +1487,7 @@ $('#setting').addEventListener('click', openDocSheet);
    音は 1つしか 持たない ので 行も 1つ。いちばん 下に 置く
    （絵には 出ないので ならび順は 見た目に ひびかない）。 */
 function syncAudioLayer(){
+  bumpChange();                 // 音の 入れかえも「未保存（●）」に する
   const has = Audio.hasAudio();
   const rows = S.proj.layers.filter(l => l.kind === 'audio');
   if(has && !rows.length){
@@ -1528,6 +1622,130 @@ $('#group').addEventListener('click', () => {
   toast(ids.length + 'まいを フォルダに入れました');
   refresh();
 });
+/* 🦴 ミニSpine を この 画面の 中で 切りかえて つかう。
+   まえは ページごと 行き来して いて（作品を ほぞん → 読みなおし）おそかった。
+   ここでは 1回 ひらいたら 消さずに かくして おくので、2回目からは すぐ もどれる。
+   動きは 端末の 置き場を とおさず、そのまま いまの 作品に 足す。 */
+const spinePane = $('#spinePane'), spineFrame = $('#spineFrame');
+/* #app は position:fixed で 重なりの 箱を つくる ので、その 中だと 右の 設定（#sheet）の 下に なる。body の 直下へ */
+document.body.appendChild(spinePane);
+function showSpine(on){
+  if(on && !spineFrame.src) spineFrame.src = '../mini-spine/index.html?embed=sougou';
+  spinePane.hidden = !on;
+  $('#spineBtn').classList.toggle('on', on);
+  if(!on){ dirty = true; refresh(); return; }
+  /* 🔗 つながった レイヤーを えらんで いたら、その キャラ（ミニSpine の 作品）と 動きを ひらく */
+  const l = S.proj.layers.find(x => x.id === S.sel);
+  if(l && l.spine) openSpineChara(l.spine);
+  else spineSave.then(sv => sv && sv.firstOpen());
+}
+/* 🦴 キャラの 保存（PC。コマ動画と おなじ 画面）。PC の サーバーが ない ときは null */
+const spineSave = initSpineSave({ pane: spinePane, frame: spineFrame, toast, busy: (on, m) => busy(on, m), spineWin: () => spineWin() });
+/* ミニSpine の 読みこみ（作品の 一覧の 用意）が おわるまで まつ */
+async function spineWin(){
+  for(let i = 0; i < 60; i++){
+    const w = spineFrame.contentWindow;
+    try{ if(w && typeof w.__spineOpenUid === 'function' && w.document.readyState === 'complete') return w; }catch(e){}
+    await new Promise(r => setTimeout(r, 150));
+  }
+  return null;
+}
+async function openSpineChara(link){
+  const w = await spineWin();
+  if(!w) return;
+  await new Promise(r => setTimeout(r, 300));   // ミニSpine の さいしょの 画面が 出おわるのを まつ
+  try{
+    const i0 = w.__spineInfo();
+    if(i0.uid === link.uid && i0.anim === link.anim && !i0.start) return;
+    /* PC に 保存した キャラから さがす。なければ 端末の 中の 作品から */
+    const sv = await spineSave;
+    if(sv && await sv.openByUid(link.uid, link.anim)){ toast('🦴 この レイヤーの キャラ「' + w.__spineInfo().name + '」を ひらきました'); return; }
+    if(await w.__spineOpenUid(link.uid, link.anim)) toast('🦴 この レイヤーの キャラ「' + w.__spineInfo().name + '」を ひらきました');
+    else toast('この レイヤーの キャラが ミニSpine に 見つかりません（けした かも）');
+  }catch(e){}
+}
+/* 上の「キャラ ▾」… いま ひらいて いる キャラの 名前。おすと ミニSpine の 作品の 一覧（ほかの キャラ・新しい キャラ） */
+$('#spChara').addEventListener('click', async () => {
+  const w = await spineWin();
+  if(w) w.__spineWorks();
+});
+setInterval(() => {
+  if(spinePane.hidden) return;
+  let n = 'キャラ';
+  try{ const w = spineFrame.contentWindow; if(w && w.__spineInfo){ const i = w.__spineInfo(); if(i.ready) n = i.name; } }catch(e){}
+  const el = spinePane.querySelector('.sp-cn');
+  if(el && el.textContent !== n) el.textContent = n;     // PC 保存の バーに かわったら もう ない
+}, 600);
+async function takeSpine(box){
+  if(!box || !(box.frames && box.frames.length || box.items && box.items.length)){ toast('足せる 動きが ありません'); return false; }
+  const redo = !!window.__spineRedo;
+  const at = redo ? 0 : +(S.time || 0).toFixed(3);
+  let len = 0;
+  edit(redo ? 'ミニSpine の 動きを 作り直す' : 'ミニSpine の 動きを 足す', () => {
+    let old = null;
+    if(redo){
+      /* 前の 動き（キャラと つながった レイヤー）を はずし、その 絵も 片づける */
+      const gone = S.proj.layers.filter(l => l.spine);
+      old = gone[0] || null;
+      /* 前の 絵の 画面での 大きさ（絵の こまかさが かわっても 見た目の 大きさは そのまま） */
+      if(old){ const a = S.proj.assets[old.frames && old.frames[0]]; old.__shownW = a && a.w ? a.w * (old.scaleX || 1) : 0; old.__dens = old.spine && old.spine.dens || 0; }
+      S.proj.layers = S.proj.layers.filter(l => !l.spine);
+      const keep = JSON.stringify(S.proj.layers), was = JSON.stringify(gone);
+      for(const id of Object.keys(S.proj.assets)) if(was.includes(id) && !keep.includes(id)) delete S.proj.assets[id];
+    }
+    len = appendHandoff(S.proj, box, at);
+    /* 置いた 場所・大きさは 前の まま */
+    const nl = S.proj.layers[0];
+    if(old && nl) for(const k of ['x', 'y', 'sx', 'sy', 'scale', 'rot', 'opacity', 'blend', 'name', 'flipX', 'flipY']) if(old[k] !== undefined) nl[k] = old[k];
+    if(old && nl && old.__shownW){
+      const a = S.proj.assets[nl.frames && nl.frames[0]];
+      const nd = nl.spine && nl.spine.dens;
+      /* こまかさ（キャンバス 1 あたりの 絵の 大きさ）が わかれば それで そろえる（キャンバスを 切っても キャラの 大きさは そのまま） */
+      const k = old.__dens && nd ? (old.scaleX || 1) * old.__dens / nd : (a && a.w ? old.__shownW / a.w : 0);
+      if(k > 0){ const r = (old.scaleY || 1) / (old.scaleX || 1); nl.scaleX = +k.toFixed(5); nl.scaleY = +(k * r).toFixed(5); }
+    }
+    if(len) S.proj.duration = +Math.max(S.proj.duration || 0, at + len).toFixed(3);
+  });
+  if(!len){ toast('足せませんでした'); return false; }
+  for(const a of Object.values(S.proj.assets)){
+    if(!S.imgs[a.id] && a.src){ try{ S.imgs[a.id] = await loadImage(a.src); }catch(_){} }
+  }
+  S.sel = S.proj.layers[0] && S.proj.layers[0].id;
+  showSpine(false);
+  saver.now();
+  toast(redo ? '🦴 ミニSpine の 動きを 作り直しました' : '🦴 ミニSpine の 動きを ' + at.toFixed(2) + '秒 から 足しました');
+  /* 動画の 上の 🦴 から 来た ときは、足したら そのまま 動画の 画面に もどる */
+  if(window.__embedSpineDone) window.__embedSpineDone();
+  return true;
+}
+/* ミニSpine の「総合工房へ 送る」からも ここに 来る（ページを 移らない） */
+window.__sougouTake = takeSpine;
+/* 🔗 ミニSpine で なおすと、つながった レイヤーを その場で 描きなおす */
+let liveToastAt = 0;
+initSpineLive({
+  pane: spinePane,
+  onLive: (n) => {
+    dirty = true; refresh();
+    if(Date.now() - liveToastAt > 6000){ liveToastAt = Date.now(); toast('🔗 総合工房の ' + n + 'まいも かわりました'); }
+  },
+  save: () => saver.now()
+});
+$('#spineBtn').addEventListener('click', () => showSpine(spinePane.hidden));
+$('#spBack').addEventListener('click', () => showSpine(false));
+$('#spFit').addEventListener('click', async () => {
+  const w = await spineWin();
+  if(w && typeof w.__spineFitCanvas === 'function') w.__spineFitCanvas();
+  else toast('ミニSpine を 読みこみ中です。すこし まってね');
+});
+$('#spTake').addEventListener('click', async () => {
+  const w = spineFrame.contentWindow;
+  if(!w || typeof w.__spineExport !== 'function'){ toast('ミニSpine を 読みこみ中です。すこし まってね'); return; }
+  const b = $('#spTake'); b.disabled = true;
+  try{ await takeSpine(await w.__spineExport()); }
+  catch(err){ toast('足せませんでした: ' + (err && err.message || err)); }
+  finally{ b.disabled = false; }
+});
+
 /* 📏 ならべる（☑ の 絵を 一列・格子・円に／時間を 順に） */
 $('#narabe').addEventListener('click', () => sheet.open('📏 ならべる', (box) => buildNarabeSheet(box, toast)));
 
@@ -1568,7 +1786,17 @@ $('#guideBtn').addEventListener('click', (e) => {
 });
 
 /* かたち・うごき・かお は それぞれ 直に ひらく */
-$('#form').addEventListener('click', () => openSheet('form'));
+/* ⬛ 調整 … えらんだ ものの 大きさ・回転・すける・コマ と、出す 時間・フェード。
+   どれも「えらんだ 1まい」の こと なので 1つに。
+   ならびは タイムラインの「☰ ならび」、背景は「絵・動画」へ */
+$('#form').addEventListener('click', () => {
+  const l = selected();
+  if(!l) return toast('調整する ものを えらんでね（下の 名前を タップ）');
+  sheet.openPages('⬛ 調整 — ' + l.name, [
+    { key: 'kata',  label: 'かたち',    build: (box) => buildLayerSheet(box, () => sheet.close()) },
+    { key: 'jikan', label: '出す 時間', build: (box) => buildFudaSheet(box) }
+  ], 'kata');
+});
 $('#move').addEventListener('click', () => openSheet('move'));
 $('#face').addEventListener('click', () => openSheet('face'));
 
@@ -1964,7 +2192,7 @@ function startNew(resume){
   showNewDoc($('#newdoc'), (w, h, seconds) => {
     S.proj = newProject(w, h, seconds);
     S.docId = newId();                  // あたらしい 作品の ばんごう
-    resetUndo();                        // 前の 作品へ もどらない ように
+    resetUndo(); resetTsunagi();                        // 前の 作品へ もどらない ように
     /* 音は 作品ごと。まえの こえを 持ちこさない。
        音は プロジェクトの 外（Audio.A）に 持って いる ので、
        ここで 消さないと まえの こえが そのまま 鳴り、
@@ -1977,7 +2205,8 @@ function startNew(resume){
     refresh();
     guardBack();
     saver.now();                        // ばんごうを すぐ おさえておく
-    toast('「ついか」から絵をよみこもう');
+    skClean();                          // まっさらな 新しい 作品（まだ 何も ないので ● は 出さない）
+    toast('左の「絵・動画」から 絵を 読みこもう');
   }, resume);
 }
 
@@ -1989,7 +2218,7 @@ async function openDoc(id){
     if(!rec || !rec.proj) throw new Error('ひらけませんでした');
     S.proj = rec.proj;
     S.docId = rec.id;
-    resetUndo();                        // 前の 作品へ もどらない ように
+    resetUndo(); resetTsunagi();                        // 前の 作品へ もどらない ように
     if(rec.audio && rec.audio.bytes){
       try{ await Audio.loadAudio(rec.audio.bytes, rec.audio.name); }catch(_){}
       syncAudioLayer();
@@ -2009,6 +2238,8 @@ async function openDoc(id){
     refresh();
     guardBack();
     toast('「' + (S.proj.name || 'むだい') + '」を ひらきました');
+    /* PC に 保存ずみの 作品なら ● なし。まだ 一度も 保存して いなければ ● */
+    if(S.proj.saveId) skClean(); else skNew();
   }catch(err){
     toast(err.message || 'ひらけませんでした');
     boot();
@@ -2017,6 +2248,48 @@ async function openDoc(id){
   }
 }
 
+/* PC に 保存した 作品を ひらく（作品一覧から）。
+   端末の じどう保存は「s_ + PC の ばんごう」の 枠に しまう（同じ 作品を 何度 開いても 1つ） */
+async function openFromServer(proj, audio, docId){
+  busy(true, '作品を ひらいています…');
+  try{
+    S.proj = proj;
+    S.docId = docId;
+    resetUndo(); resetTsunagi();        // 前の 作品へ もどらない ように
+    Audio.stop();
+    if(audio && audio.bytes){
+      try{ await Audio.loadAudio(audio.bytes, audio.name); }catch(_){ Audio.clearAudio(); }
+    } else Audio.clearAudio();
+    S.imgs = {};
+    for(const a of Object.values(proj.assets || {})){
+      try{ if(a.src) S.imgs[a.id] = await loadImage(a.src); }catch(_){}
+    }
+    syncAudioLayer();
+    S.sel = null;
+    S.time = 0;
+    S.ready = true;
+    $('#newdoc').style.display = 'none';
+    sheet.close();
+    stage.resize();
+    stage.fit();
+    refresh();
+    guardBack();
+    saver.now();
+    toast('「' + (proj.name || 'むだい') + '」を ひらきました');
+  }finally{
+    busy(false);
+  }
+}
+initSakuhin({
+  toast, busy: (on, m) => busy(on, m),
+  plain: plainProj,
+  getAudio: () => (Audio.A.bytes ? { name: Audio.A.name, bytes: Audio.A.bytes } : null),
+  thumb: () => makeThumb(),
+  afterSave: () => saver.now(),
+  openProject: openFromServer,
+  startNew: () => { S.playing = false; stopSound(); sheet.close(); S.ready = false; startNew(); }
+});
+
 /* ファイルから 読みこんだ 作品を ひらく。
    もとの 作品は そのまま のこして、あたらしい 1つ として 入れる。 */
 async function openFromFile(pj){
@@ -2024,7 +2297,7 @@ async function openFromFile(pj){
   try{
     S.proj = pj;
     S.docId = newId();                  // べつの 作品 として 入れる
-    resetUndo();
+    resetUndo(); resetTsunagi();
     Audio.stop();
     Audio.clearAudio();
     S.imgs = {};
@@ -2050,7 +2323,71 @@ async function openFromFile(pj){
 }
 setFileOpener(openFromFile);
 
+/* 動画工房の「動く絵」から ひらかれた とき（?embed=作品の ばんごう）。
+   その 作品だけを ひらき、上の 名前の ボタンは「動画に もどる」に なる。
+   もどる ときは 親が __embedFlush() で いまの すがたを しまわせてから 読みとる。 */
+const EMBED = new URLSearchParams(location.search).get('embed');
+if(EMBED){
+  document.body.classList.add('embed');
+  window.__embedFlush = async () => {
+    if(S.ready && S.docId) await saveDoc(S.docId, S.proj, {});
+    return true;
+  };
+  const hb = $('#home');
+  hb.textContent = '✓ できた・もどる';
+  hb.title = 'ここは 動く絵（ふだ 1まい）の 中。おすと もとの 画面に もどって、なおした ものが ふだに 入ります';
+  const done = () => { try{ parent.postMessage({ ugoku: 'done' }, location.origin); }catch(_){} };
+  /* 上の 🦴 から 来た ときは ミニSpine だけ 見せる。足す／もどる で そのまま もとの 画面へ */
+  if(new URLSearchParams(location.search).get('tool') === 'spineBtn'){
+    window.__embedSpineDone = () => setTimeout(done, 300);
+    /* &redo=1 … 置いた 動きを 作り直す。足すと 前の 動きと 入れかわる */
+    window.__spineRedo = new URLSearchParams(location.search).get('redo') === '1';
+    $('#spTake').textContent = window.__spineRedo ? '✓ 作り直して もどる' : '＋ 動画に 足す';
+    $('#spBack').textContent = '← もどる';
+    $('#spBack').addEventListener('click', e => { e.stopImmediatePropagation(); done(); }, true);
+  }
+  hb.addEventListener('click', e => {
+    e.stopImmediatePropagation(); e.preventDefault();
+    try{ parent.postMessage({ ugoku: 'done' }, location.origin); }catch(_){}
+  }, true);
+  /* Ctrl+S は 動画の 方の 保存に まわす */
+  document.addEventListener('keydown', e => {
+    if(!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 's') return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    try{ parent.postMessage({ ugoku: 'save', as: e.shiftKey }, location.origin); }catch(_){}
+  }, true);
+}
+
 async function boot(){
+  if(EMBED){
+    try{
+      if(await loadDoc(EMBED)){
+        await openDoc(EMBED);
+        /* &tool=move など … 動画の 方で おした 道具を その まま ひらく。
+           絵が 1まい なら それを えらんで おく（すぐ さわれる ように） */
+        const q = new URLSearchParams(location.search);
+        const tool = q.get('tool');
+        const ls = S.proj.layers || [];
+        /* 🦴 で 作り直す ときは キャラと つながった レイヤーを えらぶ（その キャラが ひらく） */
+        const sp = tool === 'spineBtn' && ls.find(l => l.spine);
+        if(sp) { S.sel = sp.id; refresh(); }
+        else if(ls.length) { S.sel = ls[0].id; refresh(); }
+        if(tool && /^[A-Za-z]+$/.test(tool)){
+          const b = document.getElementById(tool);
+          if(b) setTimeout(() => {
+            b.click();
+            /* &page=2 … ひらいた シートの 何まいめを 見せるか（0 から） */
+            const pg = +q.get('page');
+            if(pg > 0) setTimeout(() => {
+              const tb = document.querySelectorAll('#sheet .sheettabs button')[pg];
+              if(tb) tb.click();
+            }, 40);
+          }, 60);
+        }
+        return;
+      }
+    }catch(_){}
+  }
   /* ミニSpine から 送られて きた ときは、それを ひらく */
   try{
     const box = await readHandoff();

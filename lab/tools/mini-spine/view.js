@@ -133,7 +133,20 @@ $('#btnFlip').onclick = openFlip;
 function dropPart(sl){
   const id = sl.id;
   S.proj.slots = S.proj.slots.filter(s => s !== sl);
-  (S.proj.sets || []).forEach(st => { st.slots = st.slots.filter(x => x !== id); if(st.def === id) st.def = st.slots[0]; });
+  (S.proj.sets || []).forEach(st => {
+    const ms = st.members || {};
+    for(const k in ms) ms[k] = ms[k].filter(x => x !== id);
+    // 代表を 消したら、いっしょに 出して いた 絵の 1まい目を 代表に する
+    if(st.slots.includes(id) && ms[id] && ms[id].length){
+      const nl = ms[id][0], i = st.slots.indexOf(id);
+      st.slots[i] = nl; if(ms[id].length > 1) ms[nl] = ms[id].slice(1);
+      if(st.labels){ st.labels[nl] = st.labels[id]; delete st.labels[id]; }
+      if(st.def === id) st.def = nl;
+      for(const nm in S.proj.anims){ const a = S.proj.anims[nm]; const ks = a.sets && a.sets[st.id]; if(ks) ks.forEach(k => { if(k[1] === id) k[1] = nl; }); }
+    }
+    delete ms[id];
+    st.slots = st.slots.filter(x => x !== id); if(st.def === id) st.def = st.slots[0];
+  });
   S.proj.sets = (S.proj.sets || []).filter(st => st.slots.length >= 2);
   (S.proj.faces || []).forEach(f => { if(f.show) f.show = f.show.filter(x => x !== id); });
   S.proj.pins = (S.proj.pins || []).filter(p => p.slot !== id && p.tslot !== id && !(p.tri && p.tri.s === id));

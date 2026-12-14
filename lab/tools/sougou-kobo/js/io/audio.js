@@ -87,6 +87,53 @@ export async function loadAudio(fileOrBytes, name){
   return A;
 }
 
+/* ---- 音を「まぜて 入れる」----
+   音は 1つしか 持たない。読み上げの 声や 効果音を 足す ときは、
+   いまの 音に その 時こくから まぜて、1本の 音に 作り直す。
+   なにも 無ければ、その 時こくまで 無音を おいて から 鳴らす。 */
+
+/** いまの 音を まるごと おぼえる（まぜる 前に もどす 用） */
+export function snapAudio(){
+  return { name: A.name, bytes: A.bytes, buf: A.buf, env: A.env, peak: A.peak,
+           raw: A.raw, rawBytes: A.rawBytes, semi: A.semi, keepLen: A.keepLen };
+}
+export function restoreAudio(s){
+  if(!s) return;
+  stop();
+  Object.assign(A, s, { slot: KEY_SLOT });
+}
+
+/** bytes（wav・mp3 など）を、音の 中の at 秒から まぜる。{ from, dur } を かえす */
+export async function mixIn(bytes, at, name, vol){
+  const c = audioCtx();
+  let add;
+  try{ add = await c.decodeAudioData(bytes.slice(0)); }
+  catch(err){ throw new Error('この音は 読めませんでした'); }
+  stop();
+  const base = A.buf;
+  const sr = add.sampleRate;
+  const start = Math.max(0, Math.round((at || 0) * sr));
+  const ch = Math.max(base ? base.numberOfChannels : 1, add.numberOfChannels);
+  const len = Math.max(base ? base.length : 0, start + add.length);
+  const out = c.createBuffer(ch, len, sr);
+  const g = vol == null ? 1 : vol;
+  for(let k = 0; k < ch; k++){
+    const o = out.getChannelData(k);
+    if(base) o.set(base.getChannelData(Math.min(k, base.numberOfChannels - 1)));
+    const a = add.getChannelData(Math.min(k, add.numberOfChannels - 1));
+    for(let i = 0; i < a.length; i++) o[start + i] += a[i] * g;
+  }
+  A.name = A.name || name || 'こえ';
+  A.buf = out;
+  A.bytes = bufToWav(out);
+  A.env = envelope(out, KEY_SLOT);
+  A.slot = KEY_SLOT;
+  A.peak = A.env.length ? Math.max(...A.env) : 0;
+  /* まぜた ものを 新しい「もとの 音」に する（高さは まっさらに） */
+  A.raw = out; A.rawBytes = A.bytes; A.semi = 0; A.keepLen = true;
+  return { from: start / sr, dur: add.duration };
+}
+
 export function clearAudio(){
   A.name = null; A.bytes = null; A.buf = null; A.env = null; A.peak = 0;
   A.raw = null; A.rawBytes = null; A.semi = 0; A.keepLen = true;

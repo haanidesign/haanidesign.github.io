@@ -7,6 +7,7 @@
 'use strict';
 
 const WORKS_MAX = 30;
+const EMBED = new URLSearchParams(location.search).get('embed') === 'sougou';
 S.docId = null;
 const newDocId = () => 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const workName = () => (S.proj.name && S.proj.name !== 'untitled') ? S.proj.name : 'むだい';
@@ -29,7 +30,7 @@ saveNow = function(){
   clearTimeout(saveTimer);
   if(!S.proj.slots.length) return Promise.resolve();
   if(!S.docId) S.docId = newDocId();
-  const rec = { id: S.docId, at: Date.now(), name: workName(), thumb: makeThumb(), json: snapshotWithImages() };
+  const rec = { id: S.docId, at: Date.now(), name: workName(), thumb: makeThumb(), uid: S.proj.uid || null, json: snapshotWithImages() };
   return saveDb('readwrite', st => { st.put(rec, 'w:' + rec.id); st.put(rec.id, 'cur'); }).catch(() => {});
 };
 
@@ -44,7 +45,7 @@ function listWorks(){
       q.onsuccess = () => {
         const c = q.result;
         if(!c){ db.close(); out.sort((a, b) => b.at - a.at); return ok(out); }
-        if(typeof c.key === 'string' && c.key.startsWith('w:')){ const v = c.value; out.push({ id:v.id, at:v.at, name:v.name, thumb:v.thumb }); }
+        if(typeof c.key === 'string' && c.key.startsWith('w:')){ const v = c.value; out.push({ id:v.id, at:v.at, name:v.name, thumb:v.thumb, uid:v.uid || null }); }
         c.continue();
       };
       q.onerror = () => { db.close(); ng(q.error); };
@@ -121,12 +122,27 @@ async function openWorks(){
         const rec = await getWork(w.id); if(!rec) return;
         const id = newDocId(), name = (rec.name || 'むだい') + ' の コピー';
         let json = rec.json;
-        try{ const o = JSON.parse(json); o.name = name; json = JSON.stringify(o); }catch(_){}
-        await saveDb('readwrite', st => st.put(Object.assign({}, rec, { id, at: Date.now(), name, json }), 'w:' + id));
+        /* しるし（uid）は うつさない。うつすと 総合工房で 2つの キャラが 同じ ものと まちがわれる */
+        try{ const o = JSON.parse(json); o.name = name; delete o.uid; json = JSON.stringify(o); }catch(_){}
+        await saveDb('readwrite', st => st.put(Object.assign({}, rec, { id, at: Date.now(), name, uid: null, json }), 'w:' + id));
         openWorks();
         setStatus('「' + name + '」を 作りました');
       };
-      item.append(ob, cp, db);
+      const rn = el('button', 'docdel', '✏'); rn.title = '名前を かえる';
+      rn.onclick = async () => {
+        const nm = prompt('キャラ（作品）の 名前', w.name || '');
+        if(nm == null || !nm.trim()) return;
+        const name = nm.trim().slice(0, 24);
+        if(w.id === S.docId){ S.proj.name = name; await saveNow(); }
+        else{
+          const rec = await getWork(w.id); if(!rec) return;
+          let json = rec.json;
+          try{ const o = JSON.parse(json); o.name = name; json = JSON.stringify(o); }catch(_){}
+          await saveDb('readwrite', st => st.put(Object.assign({}, rec, { name, json }), 'w:' + w.id));
+        }
+        openWorks();
+      };
+      item.append(ob, rn, cp, db);
       docs.appendChild(item);
     });
     card.appendChild(docs);
@@ -158,7 +174,8 @@ async function openWorks(){
       await saveDb('readwrite', st => st.delete('last'));
     }
     const list = await listWorks();
-    if(list.length) openWorks();
+    /* 総合工房の 中では 出さない（総合工房の 上の バーの「作品一覧」で えらぶ） */
+    if(list.length && !EMBED) openWorks();
   }catch(_){}
 })();
 
@@ -173,8 +190,16 @@ async function openWorks(){
 
 /* ---------- 読みこみ中は 画面の まんなかに 大きく 出す ----------
    大きい PSD は 数秒 かかる。その あいだ 何も 出ないと「表示されない」と まちがえる */
+/* 名前が まだ なければ、入れた ファイルの 名前を キャラの 名前に する
+   （総合工房で キャラを 何人も 入れた ときに 見わけが つく） */
+function nameFromFile(f){
+  if(!f || !f.name || (S.proj.name && S.proj.name !== 'untitled')) return;
+  const n = f.name.replace(/\.[a-z0-9]+$/i, '').trim().slice(0, 24);
+  if(n) S.proj.name = n;
+}
 const _importPsdW = importPsd;
 importPsd = async function(file){
+  nameFromFile(file);
   const mb = file && file.size ? (file.size / 1048576).toFixed(1) + 'MB' : '';
   busy('PSD を 読みこみ中…' + (mb ? '（' + mb + '）' : '') + '\n大きい ファイルは すこし かかります');
   await nextPaint(); await nextPaint();
@@ -184,6 +209,7 @@ importPsd = async function(file){
 const _addImageFilesW = addImageFiles;
 addImageFiles = function(list){
   if(!list || !list.length) return;
+  if(list.length === 1 && !S.proj.slots.length) nameFromFile(list[0]);
   busy('画像を 読みこみ中…');
   const r = _addImageFilesW(list);
   // 画像は 1まいずつ よみこまれる。おわったら（パーツが ふえたら）けす
@@ -192,3 +218,65 @@ addImageFiles = function(list){
   setTimeout(wait, 120);
   return r;
 };
+
+/* ---------- 総合工房の 中から よぶ ----------
+   ・__spineOpenUid(uid, anim) … 総合工房で えらんだ レイヤーの キャラ（作品）を ひらく
+   ・__spineInfo()             … いま ひらいて いる キャラの 名前など */
+window.__spineOpenUid = async function(uid, anim){
+  if(!uid) return false;
+  let id = S.proj.uid === uid ? S.docId : null;
+  if(!id){
+    let list = [];
+    try{ list = await listWorks(); }catch(_){}
+    let w = list.find(x => x.uid === uid);
+    if(!w){
+      /* まえの 版で しまった 作品は 一覧に uid が ない。中身を 見て さがす */
+      for(const x of list){
+        const rec = await getWork(x.id);
+        try{ if(rec && rec.json && JSON.parse(rec.json).uid === uid){ w = x; break; } }catch(_){}
+      }
+    }
+    if(!w) return false;
+    id = w.id;
+  }
+  hideStart();
+  if(id !== S.docId) await openWork(id);
+  if(anim && S.proj.anims[anim] && S.proj.current !== anim){
+    S.proj.current = anim; S.time = 0; S.selKeys = [];
+    refreshUI();
+  }
+  return true;
+};
+window.__spineInfo = () => ({
+  name: workName(), uid: S.proj.uid || null, anim: S.proj.current,
+  ready: !!S.proj.slots.length, start: startEl.style.display === 'flex'
+});
+window.__spineWorks = () => openWorks();
+
+/* ---------- 総合工房の 上の バーで 保存する とき（コマ動画と おなじ 方式。PC に 保存） ----------
+   __spineDoc()   … いまの キャラを 保存用に（絵は data URL の まま。総合工房が PC に 預ける）
+   __spineLoad()  … PC から 開いた キャラを 入れる（まえの ものは 端末の 中に しまって おく）
+   __spineNew()   … まっさらな キャラ
+   __spineSig()   … 変わったか 見る ための 指もん（名前も ふくむ） */
+window.__spineDoc = () => {
+  projUid();
+  return { json: snapshotWithImages(), name: workName(), thumb: makeThumb(), uid: S.proj.uid,
+           anims: Object.keys(S.proj.anims), ready: !!S.proj.slots.length };
+};
+window.__spineSig = () => liveSig() + '|' + workName();
+window.__spineSetName = (name, saveId) => { S.proj.name = name; if(saveId) S.proj.saveId = saveId; saveSoon(); };
+window.__spineLoad = async (json, name, saveId) => {
+  if(S.proj.slots.length) await saveNow();
+  S.docId = newDocId();
+  loadProject(json);
+  S.proj.name = name; S.proj.saveId = saveId;
+  hideStart();
+  /* 絵が 読みおわるまで まつ（そのあと 指もんを とる） */
+  for(let i = 0; i < 100; i++){
+    if(Object.values(S.imgs).every(im => im.complete)) break;
+    await new Promise(r => setTimeout(r, 50));
+  }
+  await saveNow();
+  return true;
+};
+window.__spineNew = async () => { hideStart(); await newDoc(); };

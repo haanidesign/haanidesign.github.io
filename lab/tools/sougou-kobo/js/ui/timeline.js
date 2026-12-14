@@ -1,17 +1,17 @@
 /* タイムライン。レイヤーが上から並び、右にキーフレームが置かれる。
    時間軸は全体（0〜長さ）を横幅にぴったり収める。指1本でどこでも触れる。 */
 
-import { isTalk, talkStart, talkEnd, talkOut } from '../engine/talk.js?v=444';
-import { S, onChange, edit, beginEdit, commitEdit, frameAsset } from '../state.js?v=444';
+import { isTalk, talkStart, talkEnd, talkOut } from '../engine/talk.js?v=479';
+import { S, onChange, edit, beginEdit, commitEdit, frameAsset } from '../state.js?v=479';
 import { isFolder, treeRows, membersOf, removeLayers, willRemove, isDescendant,
-         nearestFolder, setParent, duplicateLayers } from '../engine/layer.js?v=444';
+         nearestFolder, setParent, duplicateLayers } from '../engine/layer.js?v=479';
 import { CHANNELS, STEP_CHANNELS, ALL_CHANNELS, pinTimes, hasPins, setPin, removePin, movePin, movePinRipple,
          scaleRange,
          setCurveAt, isHoldAt, easeAt, easeShapeAt, channelValue, framePinTimes, valuesAt,
-         pinChX, pinChY, channelsOf, fmtTime } from '../engine/anim.js?v=444';
-import { isPano, PANO_CHANNELS } from '../engine/pano.js?v=444';
-import { isCam, is3D, camOf, CAM_CHANNELS } from '../engine/camera.js?v=444';
-import { A as AUD, hasAudio, speechSpans } from '../io/audio.js?v=444';
+         pinChX, pinChY, channelsOf, fmtTime } from '../engine/anim.js?v=479';
+import { isPano, PANO_CHANNELS } from '../engine/pano.js?v=479';
+import { isCam, is3D, camOf, CAM_CHANNELS } from '../engine/camera.js?v=479';
+import { A as AUD, hasAudio, speechSpans } from '../io/audio.js?v=479';
 
 const HIT = 14;   // キーフレームをつかめる範囲（px）
 
@@ -249,6 +249,7 @@ export function createTimeline(root, opts = {}){
     fixLeftLoops();
     // 再生バー
     root.querySelector('#tnow').textContent = S.time.toFixed(1);
+    showBeatPos();
     /* 指で 行を おさえて いる あいだは 行を 作りなおさない。
        作りなおすと タブレットでは 指の うごきが そこで 切れて しまう */
     if(S._tlHold){ updatePlayhead(); return; }
@@ -294,12 +295,17 @@ export function createTimeline(root, opts = {}){
     if(!S.proj.layers.length){
       const e = document.createElement('div');
       e.className = 'empty';
-      e.textContent = '下の「ついか」から\nPSD・PNG・JPEG をよみこもう';
+      e.textContent = '左の「絵・動画」から\nPSD・PNG・JPEG をよみこもう';
       rows.appendChild(e);
       return;
     }
 
-    treeRows(S.proj).forEach(r => rows.appendChild(buildRow(r.layer, r.depth)));
+    /* 🔊 音の 行は いちばん 上に 出して、下へ スクロール しても 見える ように する
+       （参考: 曲の 波形が いつも 上に あると、どこで 何を 出すか 合わせやすい） */
+    const tr = treeRows(S.proj);
+    const au = tr.filter(r => r.layer.kind === 'audio'), rest = tr.filter(r => r.layer.kind !== 'audio');
+    [...au, ...rest].forEach(r => rows.appendChild(buildRow(r.layer, r.depth)));
+    rows.appendChild(buildFill());
     rows.appendChild(buildPlayhead());
     buildClipBar();
 
@@ -381,13 +387,33 @@ export function createTimeline(root, opts = {}){
           const x = t2x(t);
           if(x < -4 || x > w + 4) continue;
           const m = document.createElement('div');
-          m.className = 'btick' + (((i % 4) + 4) % 4 === 0 ? ' bar' : '');
+          const head = ((i % 4) + 4) % 4 === 0;
+          m.className = 'btick' + (head ? ' bar' : '');
           m.style.left = x + 'px';
           ruler.appendChild(m);
+
         }
       }
     }
 
+    /* 小節の 番号（1 から）。拍の 線が こまかすぎて 出ない ときも、間引いて 出す */
+    let hasBar = false;
+    if(bt){
+      const barLen = 4 * 60 / bt.bpm, off = bt.offset || 0;
+      const barPx = barLen * pxPerSec;
+      const every = barPx > 34 ? 1 : barPx > 17 ? 2 : barPx > 8 ? 4 : barPx > 4 ? 8 : 16;
+      for(let k = 0; off + k * barLen <= dur + 1e-6; k += every){
+        const x = t2x(off + k * barLen);
+        if(x < -20 || x > w + 4) continue;
+        const n = document.createElement('span');
+        n.className = 'rbar';
+        n.textContent = String(k + 1);
+        n.style.left = x + 'px';
+        ruler.appendChild(n);
+        hasBar = true;
+      }
+    }
+    ruler.classList.toggle('hasbar', hasBar);
     for(let t = 0; t <= dur + 1e-6; t += tickGap){
       const x = t2x(t);
       if(x < -4 || x > w + 4) continue;
@@ -446,7 +472,7 @@ export function createTimeline(root, opts = {}){
     const folder = isFolder(l);
     const row = document.createElement('div');
     row.className = 'trow' + (l.id === S.sel ? ' sel' : '') + (l.visible ? '' : ' off')
-      + (folder ? ' folder' : '') + (l.locked ? ' locked' : '');
+      + (folder ? ' folder' : '') + (l.locked ? ' locked' : '') + (l.kind === 'audio' ? ' audiorow' : '');
     row.dataset.id = l.id;
 
     /* --- 左：レイヤー --- */
@@ -558,7 +584,7 @@ export function createTimeline(root, opts = {}){
       const ic = document.createElement('span');
       ic.className = 'thumb camic';
       ic.textContent = '💬';
-      ic.title = 'セリフ枠。えらんで 左の「かたち」で 文を 直せます';
+      ic.title = 'セリフ枠。えらんで 左の「調整」で 文を 直せます';
       head.appendChild(ic);
     } else if(l.kind === 'cam'){
       /* カメラ … 絵は 持たないので、しるしを 出す。
@@ -698,6 +724,7 @@ export function createTimeline(root, opts = {}){
         g.fillRect(x, (cvh - h) / 2, 1, h);
       }
       track.appendChild(wv);
+      attachWaveDrag(wv, track);
     }
 
     /* ループの帯。
@@ -878,6 +905,21 @@ export function createTimeline(root, opts = {}){
     return row;
   }
 
+  /* いまの 位置を ♪小節:拍 と コマ番号で（参考: 曲に 合わせて 作る ときに 数えやすい） */
+  function showBeatPos(){
+    const el = root.querySelector('#tbeat');
+    if(!el) return;
+    const fps = S.proj.fps || 30;
+    const f = 'f' + Math.round(S.time * fps);
+    const b = beatOf();
+    if(!b){ el.textContent = f; return; }
+    const bl = 60 / b.bpm;
+    const k = (S.time - (b.offset || 0)) / bl;
+    if(k < 0){ el.textContent = '♪0 ' + f; return; }
+    const bar = Math.floor(k / 4) + 1, beat = Math.floor(k % 4) + 1;
+    el.textContent = '♪' + bar + ':' + beat + ' ' + f;
+  }
+
   function buildPlayhead(){
     const ph = document.createElement('div');
     ph.className = 'playhead';
@@ -894,6 +936,7 @@ export function createTimeline(root, opts = {}){
         lastTime = S.time; build(); return;
       }
     }
+    if(!ph) showBeatPos();
     ph = ph || root.querySelector('#playhead');
     if(!ph) return;
     const track = rows.querySelector('.track');
@@ -902,7 +945,67 @@ export function createTimeline(root, opts = {}){
     // レイヤーが多くてスクロールするときも、いちばん下の行まで届かせる
     ph.style.height = Math.max(rows.scrollHeight, rows.clientHeight) + 'px';
     // レイヤー名の欄の幅は中身で変わるので、実際のトラック位置から出す
-    ph.style.left = (track.offsetLeft + t2x(S.time)) + 'px';
+    /* 見て いる はんいの 外に 出た ときは かくす（名前の 欄の 上に 線が 出ない よう） */
+    const px = t2x(S.time);
+    if(px < -1 || px > trackWidth() + 1){ ph.style.display = 'none'; return; }
+    ph.style.left = (track.offsetLeft + px) + 'px';
+  }
+
+  /* 波形を 引っぱって 音を 置く 場所を ずらす（参考: 音声を 好きな 所に 置ける）。
+     さわって すぐ 横に 動かすと 時間が 動く（いつもどおり）。
+     長おし（0.4秒）で つかんで から 横に 動かすと 音が ずれる */
+  function attachWaveDrag(wv, track){
+    wv.style.touchAction = 'pan-y';
+    wv.addEventListener('pointerdown', (e) => {
+      const rect = track.getBoundingClientRect();
+      const x0 = e.clientX;
+      S.proj.audio = S.proj.audio || { volume: 1, offset: 0 };
+      const off0 = S.proj.audio.offset || 0;
+      let grab = false, scrub = false, moved = false;
+      S._tlHold = true;
+      const lp = setTimeout(() => {
+        if(scrub) return;
+        grab = true;
+        beginEdit('音の 位置を ずらす');
+        wv.classList.add('grab');
+        toast('音を つかみました。よこに 動かすと ずれます');
+        if(navigator.vibrate) navigator.vibrate(15);
+      }, 400);
+      const move = (ev) => {
+        if(!grab){
+          if(!scrub && Math.abs(ev.clientX - x0) < 12) return;
+          scrub = true; clearTimeout(lp);
+          S.time = snap(x2t(ev.clientX - rect.left)); S.playing = false;
+          onChange();
+          return;
+        }
+        moved = true;
+        const dt = snap(x2t(ev.clientX - rect.left)) - snap(x2t(x0 - rect.left));
+        const off = Math.max(0, +(off0 + dt).toFixed(3));
+        S.proj.audio.offset = off;
+        wv.style.transform = 'translateX(' + (t2x(off) - t2x(off0)).toFixed(1) + 'px)';
+        const tl = root.querySelector('#tnow');
+        if(tl) tl.textContent = '音 ' + off.toFixed(2) + '秒〜';
+      };
+      const up = () => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', up);
+        clearTimeout(lp);
+        S._tlHold = false;
+        wv.classList.remove('grab');
+        if(grab){
+          commitEdit();
+          if(moved) toast('音を ' + (S.proj.audio.offset || 0).toFixed(2) + '秒 から 鳴らします');
+        } else if(!scrub){
+          S.time = snap(x2t(x0 - rect.left)); S.playing = false;
+        }
+        onChange();
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+    });
   }
 
   /* ---------- キーフレームの操作バー ---------- */
@@ -1403,6 +1506,11 @@ export function createTimeline(root, opts = {}){
     const hl = document.createElement('div'); hl.className = 'lbar-h L';
     const hr = document.createElement('div'); hr.className = 'lbar-h R';
     const lab = document.createElement('div'); lab.className = 'lbar-lab';
+    /* 帯に 名前（参考: 帯に 名前が ある と、行を さがさなくても 何か 分かる） */
+    lab.textContent = l.name || '';
+    const kindCls = (l.kind === 'text' || l.kind === 'moji' || l.kind === 'talk' || l.telop || l.michi || l.jz) ? 'k-moji'
+      : (l.video ? 'k-video' : (l.fx || l.effect || l.ugoku || l.lines) ? 'k-fx' : (l.bg || l.room || l.pano) ? 'k-bg' : '');
+    if(kindCls) bar.classList.add(kindCls);
     bar.append(hl, hr, lab);
     bar.addEventListener('contextmenu', (e) => e.preventDefault());
     bar.addEventListener('pointerdown', (e) => {
@@ -1679,13 +1787,59 @@ export function createTimeline(root, opts = {}){
     const xa = tl + Math.max(0, t2x(a)), xz = tl + Math.min(tw, t2x(z));
     const top = row.offsetTop;
     const mid = top + (row.offsetHeight - bh) / 2;
-    if(tl + tw - xz >= bw + 10){ bar.style.left = (xz + 6) + 'px'; bar.style.top = mid + 'px'; }
-    else if(xa - tl >= bw + 10){ bar.style.left = (xa - bw - 6) + 'px'; bar.style.top = mid + 'px'; }
+    /* ふだの はしの つまみを 指で つかめる よう、すこし はなして 置く（くっつけると ボタンを 押して しまう） */
+    const gap = 34;
+    if(tl + tw - xz >= bw + gap + 4){ bar.style.left = (xz + gap) + 'px'; bar.style.top = mid + 'px'; }
+    else if(xa - tl >= bw + gap + 4){ bar.style.left = (xa - bw - gap) + 'px'; bar.style.top = mid + 'px'; }
     else {
       /* あきが 無い（ふだが 横いっぱい）ときは、自分の ふだの 中（左の つまみの すぐ 右）に */
       bar.style.left = Math.max(tl + 8, Math.min(tl + tw - bw - 8, xa + 24)) + 'px';
       bar.style.top = mid + 'px';
     }
+  }
+
+  /* ---------- 行の 下の あいた 所 ----------
+     レイヤーが 少ない ときの 下の 白い 所も、なぞると よこ（時間）・たて（行）に 動く。
+     さわって はなすと その 時こくへ。行は さわらないので レイヤーは 動かない。 */
+  function buildFill(){
+    const f = document.createElement('div');
+    f.className = 'tlfill';
+    f.addEventListener('contextmenu', (e) => e.preventDefault());
+    f.addEventListener('pointerdown', (e) => {
+      if(pts.size > 1) return;
+      try{ f.setPointerCapture(e.pointerId); }catch(_){}
+      const tr0 = rows.querySelector('.track') || ruler;
+      const left = tr0.getBoundingClientRect().left;
+      const x0 = e.clientX, y0 = e.clientY, sx0 = scrollX(), sy0 = rows.scrollTop, pid = e.pointerId;
+      let pan = null;
+      S.playing = false;
+      S._tlHold = true;
+      const mv = (ev) => {
+        if(ev.pointerId !== pid) return;
+        if(pinch){ pan = pan || 'z'; return; }
+        const dx = ev.clientX - x0, dy = ev.clientY - y0;
+        if(!pan){
+          if(Math.hypot(dx, dy) < 8) return;
+          pan = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+          S._tlHold = false;              // 動かす ときは 行も いっしょに 作りなおす（再生バーだけ ずれない）
+        }
+        if(pan === 'x'){ if(setScroll(sx0 - dx)) onChange(); }
+        else if(pan === 'y') rows.scrollTop = sy0 - dy;
+      };
+      const up = (ev) => {
+        if(ev.pointerId !== pid) return;
+        window.removeEventListener('pointermove', mv);
+        window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', up);
+        S._tlHold = false;
+        if(!pan && ev.type === 'pointerup' && x0 >= left) S.time = snap(x2t(x0 - left));
+        onChange();
+      };
+      window.addEventListener('pointermove', mv);
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+    });
+    return f;
   }
 
   /* ---------- 並びかえ ---------- */
@@ -2075,8 +2229,15 @@ export function createTimeline(root, opts = {}){
       toast('ループを やめました');
     } else if(S.selPins.layer === l.id && S.selPins.times.length === 2){
       const [from, to] = S.selPins.times;
-      edit(mode === 'pingpong' ? '往復ループ' : 'ループ', () => { l.loop = { from, to, mode }; });
-      toast(mode === 'pingpong' ? '行ってもどってを ループます' : 'ここを ループます');
+      /* 出す 時間（ふだ）が ループの おわりで 切れて いると、ループしても 画面に 出ない。
+         そのときは ふだを 動画の さいごまで のばす */
+      const cut = l.span && l.span.to != null && l.span.to <= to + 0.1;
+      edit(mode === 'pingpong' ? '往復ループ' : 'ループ', () => {
+        l.loop = { from, to, mode };
+        if(cut) l.span = (l.span.from || 0) > 1e-6 ? { from: l.span.from, to: null } : null;
+      });
+      toast((mode === 'pingpong' ? '行ってもどってを ループます' : 'ここを ループます')
+        + (cut ? '（動画の さいごまで 出します）' : ''));
     } else if(l.loop){
       edit('ループを かえる', () => { l.loop.mode = mode; });
     } else {

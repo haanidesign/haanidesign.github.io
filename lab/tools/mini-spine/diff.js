@@ -7,7 +7,12 @@
 'use strict';
 
 const SETS = () => (S.proj.sets = S.proj.sets || []);
-const setOf = id => SETS().find(st => st.slots.includes(id)) || null;
+/* 組の 中の 1つの 絵が 何まいかで できて いる ことも ある（PSD の フォルダの 中の フォルダ）。
+   st.members = { 代表の slotId: [いっしょに 出す slotId, …] }、st.labels = { 代表の slotId: 名前 } */
+const membersOf = (st, id) => (st.members && st.members[id]) || [];
+const setOf = id => SETS().find(st => st.slots.includes(id) || st.slots.some(l => membersOf(st, l).includes(id))) || null;
+/** その 絵が 組の どの 絵（代表）に ふくまれるか */
+const leaderOf = (st, id) => st.slots.includes(id) ? id : (st.slots.find(l => membersOf(st, l).includes(id)) || id);
 
 /** その 時こくに 見せる 絵 */
 function activeOpt(st, a, t){
@@ -27,12 +32,14 @@ const PAINT_AT = { a: null, t: null };
 paintParts = function(g, pose, sp, k, a, t){
   PAINT_AT.a = a || null; PAINT_AT.t = (t === undefined) ? null : t;
   const sets = SETS();
-  const hasFace = typeof faceVis === 'function' && S.proj.faces && S.proj.faces.length;
+  const hasFace = typeof faceVis === 'function' && ((S.proj.faces && S.proj.faces.length) || (typeof FACE_PREVIEW !== 'undefined' && FACE_PREVIEW));
   if(!sets.length && !hasFace) return _paintParts0(g, pose, sp, k);
   const keepVis = new Map();
   sets.forEach(st => {
     const on = activeOpt(st, a, t);
-    st.slots.forEach(id => { const sl = slotById(id); if(!sl) return; keepVis.set(sl, sl.visible); sl.visible = id === on; });
+    st.slots.forEach(id => {
+      [id, ...membersOf(st, id)].forEach(x => { const sl = slotById(x); if(!sl) return; keepVis.set(sl, sl.visible); sl.visible = id === on; });
+    });
   });
   if(hasFace) faceVis(a, t, keepVis);   // 表情（face.js）は 差分の あとで 上がき
   try{ _paintParts0(g, pose, sp, k); }
@@ -106,7 +113,7 @@ function fixSets(){
   const sets = SETS(); let n = 0;
   for(let i = sets.length - 1; i >= 0; i--){
     const st = sets[i], def = slotById(st.def) || slotById(st.slots[0]);
-    if(!def) continue;
+    if(!def || st.byDir) continue;          // フォルダから 作った 組は 大きさが ちがって いても よい（口の あ と 閉じ など）
     const ok = st.slots.every(id => { const o = slotById(id); return !o || o === def || sameSpot(def, o); });
     if(ok) continue;
     st.slots.forEach(id => { const o = slotById(id); if(o) o.visible = true; });
@@ -122,12 +129,81 @@ loadProject = function(text){
   const n = fixSets();
   if(n) setTimeout(() => setStatus('まとめすぎて いた 差分を ' + n + 'つ ほどきました（ぜんぶ 見える ように しました）'), 700);
 };
+/* ---------- PSD の 口・目 などの フォルダを 差分に する ----------
+   フォルダの 名前が 口・目・眉・表情・差分 などなら、すぐ 中の ものを 1つずつ 差分の 絵に する。
+     ・すぐ 中の レイヤー 1まい … 1つの 絵
+     ・すぐ 中の フォルダ       … 中の 絵 ぜんぶで 1つの 絵（白目＋黒目 など）
+   白目・黒目・まつげ・歯 などの「部品」は 差分に しない（いつも 出す）。
+   ばしょが ちがう もの（右目と 左目 など）は べつの 組に する。 */
+const FACE_DIR_RX = /口|目|眉|まぶた|表情|差分|mouth|eye|brow|lid|expression|diff/i;
+const PART_RX = /白目|黒目|瞳|ハイライト|まつ毛|まつげ|睫|二重|歯|舌|口内|かげ|影|主線|線画|eyelash|lash|pupil|iris|white|highlight|teeth|tongue|shadow|line/i;
+function folderSets(only){
+  const pool = S.proj.slots.filter(sl => sl.verts.length && sl.gpath && sl.gpath.length && (!only || only.has(sl.id)));
+  const dirs = new Map();
+  pool.forEach(sl => sl.gpath.forEach((_, i) => { const p = sl.gpath.slice(0, i + 1); dirs.set(p.join('/'), p); }));
+  const order = [...dirs.values()].filter(p => FACE_DIR_RX.test(p[p.length - 1])).sort((a, b) => b.length - a.length);
+  let n = 0;
+  for(const P of order){
+    const key = P.join('/');
+    const inDir = pool.filter(sl => sl.gpath.slice(0, P.length).join('/') === key);
+    if(inDir.some(sl => setOf(sl.id))) continue;          // 中で もう 組に した ものが ある（より 深い フォルダ）
+    // 絵ごとに まとめる
+    const opts = new Map();
+    inDir.forEach(sl => {
+      let k, label;
+      if(sl.gpath.length > P.length){ k = 'F' + sl.gpath[P.length]; label = sl.gpath[P.length]; }
+      else if(sl.clipTo && inDir.some(o => o.id === sl.clipTo)){ k = 'C' + sl.clipTo; label = null; }   // クリッピングは 下の 絵と いっしょ
+      else { k = 'C' + sl.id; label = sl.name; }
+      const o = opts.get(k) || { slots: [], label: null };
+      o.slots.push(sl); if(label) o.label = label;
+      opts.set(k, o);
+    });
+    const list = [...opts.values()].filter(o => o.slots.length && !PART_RX.test(o.label || o.slots[0].name));
+    if(list.length < 2) continue;
+    list.forEach(o => {
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      o.slots.forEach(sl => { const b = slotBox(sl); x0 = Math.min(x0, b.x0); y0 = Math.min(y0, b.y0); x1 = Math.max(x1, b.x1); y1 = Math.max(y1, b.y1); });
+      o.box = { x0, y0, x1, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, s: Math.max(x1 - x0, y1 - y0) };
+    });
+    const inside = (b, x, y) => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1;
+    const near = (A, B) => inside(A, B.cx, B.cy) || inside(B, A.cx, A.cy)
+      || Math.hypot(A.cx - B.cx, A.cy - B.cy) <= .5 * Math.max(A.s, B.s);
+    let rest = list.slice(), part = 0;
+    while(rest.length >= 2){
+      const seed = rest[0];
+      const grp = rest.filter(o => o === seed || near(seed.box, o.box));
+      rest = rest.filter(o => !grp.includes(o));
+      if(grp.length < 2) continue;
+      const st = { id: uid('set'), name: P[P.length - 1] + (part++ ? ' ' + part : ''), slots: [], members: {}, labels: {}, byDir: true };
+      grp.forEach(o => {
+        const lead = o.slots[0];
+        st.slots.push(lead.id);
+        if(o.slots.length > 1) st.members[lead.id] = o.slots.slice(1).map(x => x.id);
+        st.labels[lead.id] = o.label || lead.name;
+        o.slots.forEach(sl => { sl.visible = true; });
+      });
+      const def = grp.find(o => !o.slots.some(sl => sl.psdHidden)) || grp[0];
+      st.def = def.slots[0].id;
+      SETS().push(st);
+      n++;
+    }
+  }
+  return n;
+}
 const _importPsd2 = importPsd;
 importPsd = async function(file){
+  const before = new Set(S.proj.slots.map(sl => sl.id));
   await _importPsd2(file);
-  if(!S.psdReplace) return;
+  if(!S.psdReplace){
+    // 足した ときも、足した 絵の 口・目 フォルダは 差分に する
+    const fresh = new Set(S.proj.slots.filter(sl => !before.has(sl.id)).map(sl => sl.id));
+    if(!fresh.size) return;
+    beginEdit('差分を まとめる'); const n = folderSets(fresh); commitEdit();
+    if(n){ setTimeout(() => setStatus(n + 'つの 差分（口・目 など）を まとめました'), 400); refreshUI(); }
+    return;
+  }
   S.proj.sets = [];
-  beginEdit('差分を まとめる'); const n = autoSets(); commitEdit();
+  beginEdit('差分を まとめる'); const n = folderSets() + autoSets(); commitEdit();
   if(n) setTimeout(() => setStatus(n + 'つの 差分（表情）を まとめました。パーツを えらぶと 右の パネルで 切りかえられます'), 400);
   refreshUI();
 };
@@ -207,6 +283,7 @@ buildProps = function(){
   const anim0 = S.mode === 'anim';
   const a = anim();
   const cur = anim0 ? activeOpt(st, a, S.time) : st.def;
+  const lab = id => (st.labels && st.labels[id]) || (slotById(id) || {}).name || '?';
   box.appendChild(el('div', 'title', '差分: ' + st.name));
   box.appendChild(el('div', 'hint', anim0
     ? 'おすと いまの 時間（' + S.time.toFixed(2) + '秒）から その 絵に 切りかわる'
@@ -214,8 +291,8 @@ buildProps = function(){
   const g = el('div', 'diff-opts');
   st.slots.forEach(id => {
     const o = slotById(id); if(!o) return;
-    const b = mkBtn(o.name, () => {
-      edit('差分: ' + o.name, () => { if(anim0) setKeyDiff(st, id); else st.def = id; });
+    const b = mkBtn(lab(id), () => {
+      edit('差分: ' + lab(id), () => { if(anim0) setKeyDiff(st, id); else st.def = id; });
       S.sel.slot = id; refreshUI();
     }, 'btn btn-sm' + (id === cur ? ' on' : ''));
     g.appendChild(b);
@@ -227,7 +304,7 @@ buildProps = function(){
     ks.forEach((k, i) => {
       const o = slotById(k[1]);
       const row = el('div', 'diff-key');
-      row.append(el('span', null, k[0].toFixed(2) + '秒 → ' + (o ? o.name : '?')),
+      row.append(el('span', null, k[0].toFixed(2) + '秒 → ' + (o ? lab(k[1]) : '?')),
         mkBtn('×', () => { edit('差分の キーを 消す', () => ks.splice(i, 1)); refreshUI(); }, 'btn mini'));
       kl.appendChild(row);
     });

@@ -1,0 +1,352 @@
+/* ================= 前の 総合工房と おなじ 画面の 感じ =================
+   持ち主が「前の 総合工房の 画面の 操作感が いい」と 言ったので、
+   中身（動画工房の ふだ・文字）は そのままに、見た目と ならびを 前の 総合工房に そろえる。
+     上バー ………… 黄色。まるい 白ボタン（⛶ 🔊 ↶ ↷ 🦴 ？ ⤢ ⚙）と 黒い「書き出す」
+     ひだり ………… 道具。見出し（足す／えらんだ ものを／動画 ぜんたい）を おすと たためる
+     まん中 ………… 絵
+     みぎ …………… せってい（上から 下まで 出しっぱなし）
+     した …………… タイムライン。上の ふちの つまみで 高さを 変える。
+                     1段目 再生、2段目 ふだの 操作（ピル）、その 下に 段
+   このファイルを 読むのを やめれば もとの 動画工房の 見た目に もどる。 */
+
+:root{
+  --paper:#FFFEF7; --cream:#FBFAEC; --fill:#F3F1E2; --fill2:#EAE7D2; --line:#E8E5D0;
+  --ink:#1E1C14; --ink2:#5C5843; --gray:#6E6857;
+  --main:#E1DD60; --main-deep:#B8B43F; --main-soft:#F2F0BE;
+  --work:#F4F2E4; --work2:#FBFAEC;
+}
+/* 段の 名前欄は ひろめ（前の 総合工房と おなじ。せまいと 名前が 2文字しか 見えない） */
+@media (min-width:1000px) and (min-height:561px){ :root{ --thead-w:220px; } }
+
+/* ---------- 上バー ---------- */
+#top{ background:var(--main); border-bottom:1px solid rgba(16,17,20,.12); padding:.5rem .9rem; min-height:56px; }
+#top button{ border-radius:999px; background:rgba(255,255,255,.72); border-color:transparent; box-shadow:none; }
+#top button:hover{ background:#fff; }
+#top .name{ background:transparent; font-size:.96rem; font-weight:700; }
+#top .size, #top #qBtn{
+  background:rgba(255,255,255,.6); color:var(--ink); border:0; box-shadow:none;
+  font-weight:700; padding:.15rem .75rem;
+}
+#top #qBtn.low{ background:#fff !important; color:var(--ink) !important; }
+#top .ver{ background:transparent; }
+#top #export{ background:var(--ink); color:#fff; border-radius:10px; padding:0 1.05rem; font-weight:600; }
+#top #export:hover{ background:#000; }
+#top #mute.on{ background:#fff !important; color:var(--ink) !important; }
+#top #spineBtn{ min-width:40px; }
+/* せまい ときは 大きさの 表示と 名前が ちぢむ（ボタンは ちぢめない） */
+#top > *{ flex-shrink:0; }
+#top #docSize, #top #docName, #top .name{ flex:0 1 auto; min-width:2.5rem; overflow:hidden; text-overflow:ellipsis; }
+#top .spacer{ flex:1 1 0; min-width:0; }
+
+/* ---------- 道具（ひだり） ---------- */
+.tool{
+  background:var(--paper); border:1px solid var(--line); border-radius:14px;
+  color:var(--ink2); font-weight:600; font-size:.7rem; box-shadow:none;
+}
+.tool:hover{ background:#fff; color:var(--ink); }
+.tool.on{ background:var(--main) !important; color:var(--ink) !important; border-color:var(--ink) !important; }
+#tools .toolall{ display:none; }
+
+@media (min-width:760px) and (orientation:landscape){
+  #app{ grid-template-columns:164px 1fr; }
+  #app #tools{
+    display:flex; flex-direction:row; flex-wrap:wrap;
+    align-content:flex-start; justify-content:flex-start;
+    gap:.3rem; padding:.45rem .4rem calc(.45rem + var(--safe-b));
+    overflow-x:hidden; overflow-y:auto; scrollbar-width:thin;
+    background:var(--cream); border-right:1px solid var(--line); border-top:0;
+  }
+  #app #tools .tool{ flex:0 0 auto; width:calc(50% - .15rem); height:64px; min-height:0; max-height:none; padding:.2rem 0; }
+  #app #tools .toolhead{
+    flex:0 0 100%; width:100%; box-sizing:border-box; writing-mode:horizontal-tb;
+    display:flex; align-items:center; gap:.35rem; min-height:38px;
+    margin:0; padding:.1rem .7rem; cursor:pointer; user-select:none;
+    font-size:.82rem; font-weight:800; color:var(--ink); letter-spacing:.04em;
+    border:0; border-top:1.5px solid var(--ink); border-radius:0;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #app #tools .toolhead:first-child{ border-top:0; }
+  #app #tools .toolhead::before{ content:'▸'; font-size:.8rem; width:.9rem; flex:0 0 auto; }
+  #app #tools .toolhead.open::before{ content:'▾'; }
+  #app #tools .toolhead.open{ background:var(--main); border-radius:999px; border-top-color:transparent; }
+  #app #tools .toolhead:not(.open):hover{ background:var(--main-soft); }
+  #app #tools .toolhead.has-on::after{ content:''; width:.55rem; height:.55rem; border-radius:50%; background:var(--ink); margin-left:auto; }
+  #app #tools .tool.shut{ display:none; }
+  #app #tools .toolall{
+    display:block; flex:0 0 100%; width:100%; min-height:38px; margin-top:.2rem;
+    font-size:.74rem; font-weight:700; color:var(--ink2);
+    background:transparent; border:0; border-top:1.5px solid var(--ink); border-radius:0; box-shadow:none;
+  }
+}
+
+/* ---------- せってい（みぎ。上バーの 下から 一番 下まで）----------
+   上バーまで のばすと 保存の ボタンと 道具が 入りきらない ので、上バーは 横いっぱいに する */
+@media (min-width:980px) and (orientation:landscape){
+  #app{
+    grid-template-columns:164px 1fr 340px;
+    grid-template-rows:auto 1fr auto;
+    grid-template-areas:
+      "top   top   top"
+      "tools stage props"
+      "list  list  props";
+  }
+  #props{ background:var(--paper); border-left:1px solid var(--line); }
+  #propHead{ background:var(--paper); border-bottom:0; padding:.7rem .8rem .3rem; }
+  #propHead .title{
+    background:var(--ink); color:#fff; border-radius:999px;
+    padding:.18rem .85rem; font-size:.72rem; font-weight:700;
+  }
+  #propBody{ padding:.4rem .8rem 1rem; }
+}
+
+/* ---------- タイムライン ---------- */
+#list{
+  position:relative;
+  background:var(--paper);
+  border-top:1.5px solid var(--ink);
+  border-radius:16px 16px 0 0;
+  height:clamp(230px, 40vh, 420px);
+}
+#list.folded{ height:auto !important; }
+#listGrip{
+  position:absolute; left:50%; top:0; transform:translateX(-50%);
+  width:110px; height:18px; z-index:20;
+  display:flex; align-items:center; justify-content:center;
+  touch-action:none; cursor:ns-resize;
+}
+#listGrip::before{ content:''; width:48px; height:5px; border-radius:3px; background:var(--ink); opacity:.35; }
+#list.folded #listGrip, #list.folded #pinbar{ display:none; }
+
+#playbar{
+  background:var(--paper); border-bottom:1px solid var(--line);
+  border-radius:16px 16px 0 0; padding:.75rem .5rem .35rem; gap:.3rem;
+}
+#playbar button{ background:var(--fill); border:1px solid var(--line); border-radius:10px; min-height:42px; box-shadow:none; }
+#playbar #play{ background:var(--main); border-color:var(--main); }
+#playbar #snap.on{ background:var(--main) !important; border-color:var(--ink) !important; color:var(--ink) !important; }
+#playbar #snap.on .ico{ color:var(--ink) !important; }
+#playbar .tnum{ background:transparent; border:0; color:var(--gray); font-weight:700; }
+
+#pinbar{
+  flex:0 0 auto; display:flex; align-items:center; gap:.35rem;
+  padding:.35rem .5rem; background:var(--paper); border-bottom:1px solid var(--line);
+  overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin;
+}
+#pinbar button{
+  flex:0 0 auto; min-height:40px; padding:0 .75rem;
+  background:var(--fill); border:1px solid var(--line); border-radius:12px; box-shadow:none;
+  font-size:.76rem; font-weight:700; white-space:nowrap;
+}
+#pinbar button.on{ background:var(--main); border-color:var(--ink); }
+#pinbar button:disabled{ background:var(--paper); color:#ABA691; }
+
+/* 目もり */
+#heads, #lanes, #tlbody{ background:var(--paper); }
+#heads .rhead, #ruler{ background:var(--paper); }
+#heads .rhead button{ background:var(--fill); border:1px solid var(--line); box-shadow:none; border-radius:10px; min-height:28px; }
+
+/* 段の あたま（白い カード）と 帯。下に すきまを あけて 1段ずつ わかる ように */
+.thead, .lane{ box-sizing:border-box; border-bottom:5px solid var(--paper) !important; }
+.thead{
+  background:var(--paper); border:1px solid var(--line); border-radius:10px;
+  box-shadow:none; margin:0 .3rem 0 .4rem;
+}
+.thead:hover{ background:var(--fill); }
+.thead.sel{
+  background:#FBFAEC; border-color:#DED8A4;
+  box-shadow:inset 3px 0 0 var(--main);
+}
+.thead .nm{ font-size:.78rem; font-weight:600; color:var(--ink); }
+.thead.sel .nm{ font-weight:700; }
+.thead .tb{
+  min-width:32px; min-height:34px; padding:0; background:var(--paper);
+  border:1px solid var(--line); border-radius:9px; box-shadow:none;
+}
+.thead .tb.off{ background:var(--fill); }
+.lane{ background:var(--work2); border-radius:10px; }
+.lane.sel{ background:#EFEDDC; }
+
+/* ふだ ＝ 前の 総合工房の「レイヤーの 帯」 */
+.clip{
+  background:#F2F0BE; border:2px solid var(--ink); border-radius:8px;
+  box-shadow:none !important; transform:none !important;
+}
+.clip.video, .clip.image, .clip.ugoku{ background:#F2F0BE; }
+.clip.text, .clip.jz{ background:#F7D3E0; }
+.clip.scene{ background:#D6E9F5; }
+.clip.audio{ background:#CDEBD9; }
+.clip.sel{
+  background-color:var(--main);
+  background-image:repeating-linear-gradient(45deg, rgba(30,28,20,.12) 0 5px, transparent 5px 10px);
+  border-color:var(--ink);
+}
+.clip .nm{
+  background:transparent; border-bottom:0;
+  font-size:.74rem; font-weight:800; color:var(--ink);
+  padding:.1rem 20px 0;
+}
+.clip .grip{ width:16px; background:var(--ink); border:0 !important; }
+.clip .grip::before{
+  width:4px; height:40%; background:transparent; border-radius:0; opacity:1;
+  border-left:1.5px solid #FFFEF7; border-right:1.5px solid #FFFEF7;
+}
+.clip.sel .grip{ background:var(--ink); }
+.clip .body canvas{ opacity:.85; }
+
+/* えらんだ ふだの 上に うかぶ ボタン（黒い ピルに 白い まる） */
+#clipbar{
+  background:var(--ink); border:0; border-radius:999px;
+  padding:3px; gap:4px; box-shadow:none;
+}
+#clipbar .cb{
+  min-width:40px; min-height:34px; padding:0 .45rem;
+  border:0; border-radius:999px; box-shadow:none !important; transform:none !important;
+  background:#FFFEF7; color:var(--ink); font-size:.9rem;
+}
+#clipbar .cb:hover{ background:var(--main); }
+#clipbar .cb.off{ opacity:.35; }
+#clipbar .cn{ color:#FFFEF7; }
+
+/* ---------- 指で さわる 端末 ---------- */
+@media (pointer:coarse){
+  #top button, #top .name, #top .size{ min-height:40px !important; min-width:40px; }
+  #clipbar .cb{ min-height:36px; min-width:44px; }
+  #heads .rhead button{ min-height:36px; }
+}
+
+/* すいつき線（前の 総合工房と おなじ。ピンクの 線と「はし・いま・拍」） */
+#snapline{ width:0; background:transparent; border-left:2px solid #E8508A; }
+#snapline[data-why="beat"]{ border-left-color:var(--ink); }
+#snapline::after{
+  position:absolute; top:2px; left:3px; font-size:.7rem; font-weight:800; white-space:nowrap;
+  background:var(--ink); color:var(--main); border-radius:999px; padding:0 6px;
+}
+#snapline[data-why="beat"]::after{ content:'拍'; }
+#snapline[data-why="now"]::after{ content:'いま'; }
+#snapline[data-why="edge"]::after{ content:'はし'; }
+
+/* 📐 ガイドの 小窓 */
+.gdmenu{ position:fixed; z-index:80; background:#FFFEF7; border-radius:18px; padding:8px;
+  border-top:1.5px solid var(--ink); display:flex; flex-direction:column; gap:2px; min-width:220px; }
+.gdmenu-h{ font-size:.8rem; color:#5A5546; padding:4px 10px 6px; }
+.gdmenu-it{ text-align:left; min-height:40px; padding:0 14px; border-radius:999px; border:0;
+  background:transparent; font:inherit; font-size:1rem; color:var(--ink); cursor:pointer; }
+.gdmenu-it:hover{ background:#F1EFE2; }
+.gdmenu-it.on{ background:var(--main); font-weight:700; }
+#top #guideBtn.on{ background:#fff !important; border:2px solid var(--ink) !important; }
+/* 📏 ならべる */
+.nrb-grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:.35rem; }
+.nrb-b{ display:flex; align-items:center; gap:.5rem; min-height:44px; padding:0 .7rem;
+  background:var(--fill); border:1px solid var(--line); border-radius:12px; font:inherit; font-size:.85rem; color:var(--ink); text-align:left; }
+.nrb-b b{ font-size:1.1rem; width:1.3rem; text-align:center; }
+.nrb-b:hover{ background:var(--main-soft); }
+/* せまい 画面（たて向き など）: 上の バーを 2段に おりかえす。書き出しが 画面の 外に 出ないように */
+@media (max-width:1060px){
+  #top{ flex-wrap:wrap; row-gap:.35rem; }
+  #top .spacer{ display:none; }
+  #top #full{ margin-left:auto; }
+}
+/* スマホ幅: 1段で 横に すべらせる。書き出しは いつも 右はしに 見える */
+@media (max-width:600px){
+  #top{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+  #top::-webkit-scrollbar{ display:none; }
+  #top #full{ margin-left:0; }
+  #top #export{ position:sticky; right:0; }
+}
+
+/* ---------- Lyrica に ある 道具（色は はぁにデザイン） ---------- */
+/* さいせいバー: コマ番号・拍の 点 */
+#playbar .fno{ font-size:.8rem; color:#5A5546; min-width:3.2em; text-align:right; flex:0 0 auto; }
+.bdots{ display:inline-flex; align-items:center; gap:4px; padding:0 .5rem; min-height:34px;
+  border-radius:999px; background:#FFFEF7; flex:0 0 auto; }
+.bdots i{ width:9px; height:9px; border-radius:50%; background:#D8D4C0; }
+.bdots i.on{ background:var(--ink); }
+.bdots i.on.one{ background:#E8508A; }
+.bdots b{ font-size:.78rem; margin-left:4px; font-variant-numeric:tabular-nums; min-width:2.6em; }
+
+/* タイムラインの 下の 行 */
+#tlfoot{ flex:0 0 auto; display:flex; align-items:center; gap:.3rem; padding:.25rem .5rem;
+  border-top:1px solid var(--line); background:var(--paper); min-height:40px; }
+#tlfoot button{ min-height:32px; min-width:36px; padding:0 .4rem; flex:0 0 auto; }
+#tlZoom{ width:120px; flex:0 0 auto; }
+#miniCv{ flex:1 1 160px; min-width:80px; height:28px; border-radius:8px; touch-action:none; cursor:pointer; display:block; }
+#status{ flex:0 1 auto; max-width:38%; font-size:.78rem; color:#4A4638; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#list.folded #tlfoot{ display:none; }
+@media (max-width:700px){ #status{ display:none; } #tlZoom{ width:80px; } }
+
+/* 行の ↺ */
+.row > .rz{ flex:0 0 32px; min-width:32px; min-height:30px; padding:0; font-size:.9rem; }
+
+/* スポイト */
+.coldrop{ min-width:34px; padding:0 .3rem; }
+body.dropping #stageCv{ cursor:crosshair; outline:3px dashed #E8508A; outline-offset:-3px; }
+
+/* 素材の 波形 */
+.mitem .mwave{ display:block; width:100%; height:34px; background:#F1EFE2; border-radius:8px; margin:.2rem 0; }
+
+/* キーの 一覧 */
+.keylist{ display:flex; flex-direction:column; }
+.keyrow{ display:flex; align-items:center; gap:.6rem; padding:.4rem 0; border-bottom:1px solid var(--line); font-size:.9rem; }
+.keyrow kbd{ flex:0 0 44%; font-family:inherit; font-weight:700; font-size:.82rem; }
+
+/* かんたん: よく つかう 道具だけ */
+#top #basicBtn.on{ background:#fff !important; color:var(--ink) !important; border-color:transparent !important; font-weight:700; }
+#top #home{ flex-shrink:0; }
+body.basic #spineBtn, body.basic #guideBtn, body.basic #qBtn, body.basic #ver,
+body.basic #opGroup, body.basic #opNarabe, body.basic #opLoop, body.basic #dan,
+body.basic #tPivot, body.basic #tHone, body.basic #tCam, body.basic #tFace, body.basic #tMaster,
+body.basic #tTrack, body.basic #tMotte, body.basic #tChara, body.basic #tKoe, body.basic #tShigusa,
+body.basic #zmFit, body.basic #status, body.basic #fno{ display:none !important; }
+/* 段の あたまは ブラウザに まかせず 自分で スクロール（なぞると 上下に うごく） */
+#heads{ touch-action:none; }
+#heads .grip{ cursor:grab; }
+/* 段の あたま: 下へ スクロールしても とちゅうで 切れない ように（ずらした 中身は #heads で 切る） */
+#headsBody{ overflow:visible !important; }
+#heads .rhead{ position:relative; z-index:2; }
+
+/* ↗ 総合工房の 画面に 切りかわる 道具。右上に ↗ を つけて、この 画面で おわる 道具と 見分ける */
+#tools .tool.jump{ position:relative; }
+#tools .tool.jump::after{ content:'↗'; position:absolute; top:3px; right:6px; font-size:.68rem; font-weight:800; color:var(--ink); line-height:1; }
+#tools .toolhead.jumphead{ color:var(--ink); }
+
+/* かたちの キーフレーム */
+.row > .kfb{ flex:0 0 26px; min-width:26px; min-height:30px; padding:0; font-size:.8rem; color:var(--ink2); }
+.row:has(> .kfb) input[type=range]{ min-width:0; }
+.row:has(> .kfb) > .rz{ flex-basis:28px; min-width:28px; }
+.row > .kfb.has{ color:var(--ink); }
+.row > .kfb.here{ background:var(--main); color:var(--ink); }
+.row.keyed > label{ font-weight:800; }
+.row.keyed > label::after{ content:' ◆'; font-size:.62rem; color:var(--ink); }
+.clip .kfdot{
+  position:absolute; bottom:3px; width:9px; height:9px; margin-left:-4.5px;
+  background:var(--main); border:1.5px solid var(--ink); transform:rotate(45deg);
+  z-index:3; cursor:pointer; box-sizing:border-box;
+}
+
+/* 大きさ・コマ数の その場 メニュー */
+.qmenu{
+  position:fixed; z-index:300; width:min(340px, calc(100vw - 16px)); box-sizing:border-box;
+  background:#FFFEF7; border:1px solid var(--line); border-top:1.5px solid var(--ink); border-radius:16px;
+  padding:.55rem .6rem .5rem; box-shadow:none;
+}
+.qmenu .qm-h{ font-size:.72rem; font-weight:800; color:var(--ink); margin:.15rem .1rem .3rem; }
+.qmenu .qm-row{ display:flex; flex-wrap:wrap; gap:.3rem; margin-bottom:.45rem; }
+.qmenu .qm-b{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
+  min-width:70px; min-height:34px; padding:.2rem .55rem; border-radius:999px;
+  border:1px solid var(--line); background:#fff; color:var(--ink); box-shadow:none; cursor:pointer;
+}
+.qmenu .qm-b b{ font-size:.78rem; }
+.qmenu .qm-b small{ font-size:.6rem; color:var(--ink2); }
+.qmenu .qm-b.on{ background:var(--main); border-color:var(--ink); }
+.qmenu .qm-b:hover{ background:var(--main-soft); }
+.qmenu .qm-b.on:hover{ background:var(--main); }
+.qmenu .qm-foot{ margin:0; justify-content:flex-end; }
+.qmenu .qm-foot .qm-b{ flex-direction:row; }
+#status{ cursor:pointer; }
+
+/* PSD の 入れ方を きく まど */
+.psdask{ position:fixed; inset:0; z-index:400; display:flex; align-items:center; justify-content:center; background:rgba(30,28,20,.18); }
+.psdask .psdask-box{ position:relative; width:min(380px, calc(100vw - 24px)); }
+.psdask .qm-b{ flex:1 1 30%; min-height:46px; }
+.psdask-note{ font-size:.7rem; color:var(--ink2); line-height:1.6; margin:.1rem .15rem 0; }

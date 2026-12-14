@@ -3,11 +3,11 @@
    こうすると、動かす・回す・塗る・ぼかす・ピンで曲げる が
    絵とまったく同じしくみで効く。文字を変えたら描き直すだけ。 */
 
-import { fontFamily as mjFamily, extraFonts } from '../moji/text.js?v=444';
-import { S, addAsset } from '../state.js?v=444';
-import { newLayer, groupInto } from '../engine/layer.js?v=444';
-import { M } from '../engine/math.js?v=444';
-import { loadImage } from './image.js?v=444';
+import { fontFamily as mjFamily, extraFonts, isHira } from '../moji/text.js?v=479';
+import { S, addAsset } from '../state.js?v=479';
+import { newLayer, groupInto } from '../engine/layer.js?v=479';
+import { M } from '../engine/math.js?v=479';
+import { loadImage } from './image.js?v=479';
 
 export const FONTS = [
   { key:'rounded', label:'まるゴシック', css:"'M PLUS Rounded 1c', sans-serif" },
@@ -38,8 +38,18 @@ const fontCss = (t) => {
   return t.weight + ' ' + t.size + 'px ' + (f ? f.css : (t.font ? mjFamily(t.font) : FONTS[0].css));
 };
 
+/* ひらがなだけ 小さく（t.kana ＝ ひらがなの 大きさ。1 か 無しなら ふつう） */
+const kanaOn = (t) => t.kana && t.kana < 1;
+const kOf = (t, ch) => (kanaOn(t) && isHira(ch)) ? t.kana : 1;
+/** 1行の はば と 1字ずつの 送り（ひらがなを 小さく して いる ときも 合う） */
+function lineAdv(meas, t, ln){
+  const ws = [...(ln || ' ')].map(ch => meas.measureText(ch).width * kOf(t, ch));
+  return { ws, w: ws.reduce((a, b) => a + b, 0) };
+}
+
 /** 文字を描いた canvas を作る。まわりに ふちどりのぶんの余白をとる */
 export function textToCanvas(t){
+  if(kanaOn(t)) return kanaCanvas(t);
   const lines = String(t.str || ' ').split('\n');
   const meas = document.createElement('canvas').getContext('2d');
   meas.font = fontCss(t);
@@ -74,6 +84,46 @@ export function textToCanvas(t){
     g.fillText(ln, x, y);
   });
 
+  return cv;
+}
+
+/* ひらがなを 小さく する ときは 1字ずつ 描く（大きさが 字ごとに ちがう ので） */
+function kanaCanvas(t){
+  const lines = String(t.str || ' ').split('\n');
+  const meas = document.createElement('canvas').getContext('2d');
+  meas.font = fontCss(t);
+  const rows = lines.map(ln => lineAdv(meas, t, ln));
+  const w = Math.max(1, ...rows.map(r => r.w));
+  const lh = t.size * t.lineHeight;
+  const h = lh * lines.length;
+  const pad = Math.ceil(t.size * 0.35 + (t.strokeWidth || 0));
+  const cv = document.createElement('canvas');
+  cv.width = Math.ceil(w) + pad * 2;
+  cv.height = Math.ceil(h) + pad * 2;
+  const g = cv.getContext('2d');
+  g.textBaseline = 'middle';
+  g.textAlign = 'center';
+  g.lineJoin = 'round';
+  g.miterLimit = 2;
+  const spots = [];
+  lines.forEach((ln, i) => {
+    const r = rows[i];
+    let x = t.align === 'left' ? pad : t.align === 'right' ? cv.width - pad - r.w : (cv.width - r.w) / 2;
+    const y = pad + lh * (i + 0.5);
+    [...ln].forEach((ch, ci) => {
+      const k = kOf(t, ch);
+      spots.push({ ch, k, x: x + r.ws[ci] / 2, y: y + t.size * (1 - k) * 0.36 });   // 小さい 字は 下を そろえる
+      x += r.ws[ci];
+    });
+  });
+  const fontAt = (k) => fontCss(Object.assign({}, t, { size: t.size * k }));
+  /* ふちを ぜんぶ 先に、中を あとで（となりの 字の 中に ふちが かぶらない ように） */
+  if(t.strokeWidth > 0){
+    g.strokeStyle = t.stroke;
+    spots.forEach(s => { g.font = fontAt(s.k); g.lineWidth = t.strokeWidth * 2 * s.k; g.strokeText(s.ch, s.x, s.y); });
+  }
+  g.fillStyle = t.color;
+  spots.forEach(s => { g.font = fontAt(s.k); g.fillText(s.ch, s.x, s.y); });
   return cv;
 }
 
@@ -141,7 +191,7 @@ export function charBoxes(t){
   meas.font = fontCss(t);
 
   let w = 1;
-  for(const ln of lines) w = Math.max(w, meas.measureText(ln || ' ').width);
+  for(const ln of lines) w = Math.max(w, kanaOn(t) ? lineAdv(meas, t, ln).w : meas.measureText(ln || ' ').width);
   const lh = t.size * t.lineHeight;
   const pad = Math.ceil(t.size * 0.35 + (t.strokeWidth || 0));
   const cw = Math.ceil(w) + pad * 2;
@@ -149,15 +199,16 @@ export function charBoxes(t){
 
   const out = [];
   lines.forEach((ln, li) => {
-    const lw = meas.measureText(ln || ' ').width;
+    const lw = kanaOn(t) ? lineAdv(meas, t, ln).w : meas.measureText(ln || ' ').width;
     let x = (t.align === 'left')  ? pad
           : (t.align === 'right') ? cw - pad - lw
           : (cw - lw) / 2;
     const y = pad + lh * (li + 0.5);
     for(const chr of [...ln]){
-      const adv = meas.measureText(chr).width;
+      const k = kOf(t, chr);
+      const adv = meas.measureText(chr).width * k;
       // 空白は 場所を あけるだけ。レイヤーには しない
-      if(chr.trim()) out.push({ chr, x: x + adv / 2, y });
+      if(chr.trim()) out.push({ chr, x: x + adv / 2, y: y + t.size * (1 - k) * 0.36 });
       x += adv;
     }
   });
