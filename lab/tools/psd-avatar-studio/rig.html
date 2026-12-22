@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>リグ工房 — PSD を うごく 立ち絵に</title>
+<link rel="icon" type="image/png" href="../../../favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="rig/rig.css?v=12">
+<script src="lib/ag-psd.js"></script>
+</head>
+<body>
+<header id="top">
+  <button class="ib only-narrow" id="btnParts" title="パーツ一覧">☰</button>
+  <a class="logo" href="index.html" title="PSD アバタースタジオへ"><span class="lg-en">RIG</span><span class="lg-tag">2D RIG</span></a>
+  <span class="sep">/</span>
+  <button class="pname" id="pname" title="名前を かえる"><span id="pnameT">名前なし</span><span class="dot" id="dirty" hidden>●</span></button>
+  <span class="pstate" id="pstate"></span>
+  <span class="grow"></span>
+  <button class="ib" id="btnUndo" title="もどす (Ctrl+Z)" disabled>↶</button>
+  <button class="ib" id="btnRedo" title="やり直す (Ctrl+Shift+Z)" disabled>↷</button>
+  <button class="tb" id="btnNew" title="新規">新規</button>
+  <button class="tb" id="btnList" title="作品一覧">作品一覧</button>
+  <button class="tb" id="btnSave" title="保存 (Ctrl+S)">保存</button>
+  <button class="tb hide-narrow" id="btnSaveAs" title="別名で保存 (Ctrl+Shift+S)">別名で保存</button>
+  <button class="tb" id="btnOpenPsd" title="PSD を 読みこむ">PSD</button>
+  <button class="tb go" id="btnExport">書き出し <span class="arr">→</span></button>
+  <button class="ib only-narrow" id="btnPanel" title="つまみ">⚙</button>
+</header>
+
+<aside id="left">
+  <div class="ph"><span class="ph-en">PARTS</span><span class="ph-ja">パーツ</span><span class="cnt" id="partCount">0</span>
+    <button class="mini" id="foldAll" title="ぜんぶ たたむ／ひらく">⇅</button></div>
+  <div class="search"><input type="search" id="partSearch" placeholder="パーツを さがす" data-oboeru="off"></div>
+  <div id="tree" class="tree"></div>
+  <div class="lf"><span id="visCount">0 / 0 表示</span><button class="link" id="showAll">すべて 表示</button></div>
+</aside>
+
+<main id="center">
+  <div id="stage" class="checker">
+    <canvas id="gl"></canvas>
+    <canvas id="ov"></canvas>
+    <div id="empty" class="empty">
+      <div class="em-no">01</div>
+      <div class="em-en">Drop PSD</div>
+      <p>部品に 分けた PSD を ここへ 入れると、<br>まばたき・首ふり・髪ゆれが すぐ つきます。</p>
+      <div class="em-btns"><button class="btn btn-y" id="emOpen">PSD を えらぶ <span class="arr">→</span></button>
+        <button class="btn btn-o" id="emList">作品一覧</button></div>
+      <p class="em-note" id="emNote"></p>
+    </div>
+    <div id="drop">PSD ／ PNG を はなす</div>
+  </div>
+  <div class="tools" id="modes">
+    <button class="on" data-mode="select" title="選択 (V)">選択</button>
+    <button data-mode="rig" title="リグ (R)">リグ</button>
+    <button data-mode="mesh" title="メッシュ (M)">メッシュ</button>
+    <button data-mode="pan" title="手のひら (H)" aria-label="手のひら">✋</button>
+  </div>
+  <div class="tools right" id="autoBtns">
+    <button class="on" data-auto="blink" title="自動まばたき">まばたき</button>
+    <button class="on" data-auto="phys" title="ゆれもの">ゆれ</button>
+    <button data-auto="idle" title="すこし ゆらぐ">ゆらぎ</button>
+  </div>
+  <div class="hintbar" id="hintbar" hidden></div>
+  <button class="chip guide" id="btnGuide" title="ガイド (G)"><kbd>G</kbd> ガイドを 表示</button>
+  <div class="zoom">
+    <button id="zOut" title="ちいさく">−</button>
+    <button id="zPct" title="100%">100%</button>
+    <button id="zIn" title="おおきく">＋</button>
+    <button id="zFit" title="ぜんたい">⤢</button>
+  </div>
+  <section id="tl">
+    <div class="tl-grip" id="tlGrip" title="つまんで 高さを かえる"></div>
+    <div class="tl-bar">
+      <button class="ib" id="tPrev" title="前の キー">⏮</button>
+      <button class="play" id="tPlay" title="再生 (Space)">▶</button>
+      <button class="ib" id="tNext" title="次の キー">⏭</button>
+      <span class="tcode"><b id="tNow">00:00</b> / <span id="tDur">08:00</span></span>
+      <span class="grow"></span>
+      <select id="tEase" title="キーの つなぎ方">
+        <option value="smooth">なめらか</option><option value="linear">まっすぐ</option><option value="step">パッと</option>
+      </select>
+      <select id="tSpeed" title="再生の 速さ">
+        <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+      </select>
+      <button class="ib on" id="tLoop" title="くり返す">⟲</button>
+    </div>
+    <canvas id="tlc"></canvas>
+  </section>
+</main>
+
+<aside id="right">
+  <nav class="tabs" id="tabs">
+    <button class="on" data-tab="rig">リグ調整</button>
+    <button data-tab="part">パーツ編集</button>
+    <button data-tab="key">キー</button>
+  </nav>
+  <div class="tabpane" id="pane-rig">
+    <div class="ph2"><b>パラメータ</b><button class="link" id="resetPose" title="つまみを ぜんぶ 初めに もどす">↺ 初期姿勢</button></div>
+    <div id="params"></div>
+  </div>
+  <div class="tabpane" id="pane-part" hidden></div>
+  <div class="tabpane" id="pane-key" hidden></div>
+  <div class="rf"><button class="btn btn-y wide" id="addKey" title="キーを 打つ (K)">◇ キーを 追加</button></div>
+</aside>
+
+<div id="modal" class="modal" hidden><div class="mbox" id="mbox"></div></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<input type="file" id="psdIn" accept=".psd,.png" multiple hidden>
+
+<script src="../skin/oboeru.js"></script>
+<script type="module" src="rig/app.js?v=12"></script>
+<script type="module" src="../skin/rslider-auto.js"></script>
+<script src="../../tana.js" data-dock data-tool="リグ工房" data-in="#psdIn"></script>
+</body>
+</html>
