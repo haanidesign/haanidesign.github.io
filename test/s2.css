@@ -125,3 +125,49 @@ a.k:hover .cv,button.k:hover .cv{transform:scale(1.05)}
 @media (max-width:760px){.k[data-video] .cap::before{content:'▶';margin-right:.4em;font-size:.85em}}
 @media (max-width:760px),(orientation:portrait){.p1{min-height:0;align-content:flex-start}.f1{right:auto!important;left:3.9rem!important;bottom:3%!important;font-size:2.5vw!important}.face img{transform:translateX(5%)}}
 @media (max-width:760px),(orientation:portrait){.face{background:#86C5C8}}
+
+picture{display:contents}
+/* ---- スマホ・タブレット縦：絵を 切らないで 全体を 見せる。枠は まっすぐ、題名は 下 ---- */
+@media (max-width:760px),(orientation:portrait){
+  .pg,.p1{display:block;padding:0 4.5vw;overflow:visible}
+  .pg+.pg{margin-top:12vw}
+  .p1 .r{display:block}.p1 .face,.p1 .b .hf~.nosp{display:none!important}
+  .r,.p1 .a,.p1 .b{--s:0deg!important;margin:0 0 7vw;gap:4vw;flex-wrap:nowrap;align-items:flex-start;height:auto!important}
+  .pg .r:last-child{margin-bottom:0}
+  .r .k,.r .k.hf,.r.t .k,#manga .t .k:not(.ink){flex:var(--r,1.7778) 1 0!important;height:auto!important;min-height:0!important;border:0;overflow:visible;transform:none;background:none;margin:0!important}
+  .r .k .in{position:static;transform:none}
+  .r .k .cv{display:block;width:100%;height:auto!important;aspect-ratio:var(--r,1.7778);object-fit:cover!important;object-position:50%!important;border:2px solid #111}
+  .r .k .cap,.r>.k.hf .cap{position:static;display:block;background:none;border:0;padding:.35rem 0 0;font-size:max(.8rem,1.9vw);line-height:1.4}
+  /* 最初：3人の 全身と 名前だけ */
+  .p1{padding:0}
+  .p1 .name{position:relative;height:88vw!important;background:#E1DD60;overflow:hidden}
+  .p1 .name .in{position:absolute;inset:0}.p1 .name .in::before{display:none}
+  .name img{left:5vw!important;top:auto!important;bottom:0;width:66vw!important}
+  .name h1{right:5vw!important;top:6vw!important;font-size:19vw!important}
+  .p1 .b .say{writing-mode:horizontal-tb;display:block;text-align:center;padding:0 5vw;font-size:max(1rem,2.6vw);line-height:2}.p1 .b .say br:nth-of-type(2){display:none}
+  /* 漫画 */
+  #manga .t .k:first-child,#manga .c37{--r:.7073}
+  #manga .t{flex-wrap:wrap!important}
+  #manga .t .k:not(.ink){flex:1 1 40%!important}
+  #manga .t .ink{order:3;flex:1 0 100%!important}
+  .ink .in.txt{margin:0;padding:0;color:#111;gap:.7rem}
+  .r .k.ink{background:none;color:#111}
+  #manga .s .k:first-child{--r:.7067}#manga .web{--r:.8838}
+  /* イラスト・ファンアート・アニメ */
+  #illust .r,#fanart .t{display:block}
+  .cub{--r:1.273}
+  .r .gal .say,#anime a.yl .say{display:block;writing-mode:horizontal-tb;text-align:center;font-size:max(1rem,2.4vw);padding:1rem 0 0;text-decoration:underline;text-underline-offset:.3em}.gal br{display:none}
+  .fa h2.in{color:#111;text-align:center;padding:0 0 5vw!important;font-size:7vw!important;display:block}
+  .can,.moon{--r:.5625}
+  .can .in{background:none}
+  #anime .s:not(.last) .yl{--r:.5625;align-self:center}#anime a.yl .say{padding:0;line-height:1.8}
+  /* おわり */
+  .r.last{display:block}.last .pro{padding:0!important}
+  .r.last .k.yl{height:46vw!important;margin:10vw -4.5vw 0!important;background:#E1DD60;position:relative;overflow:hidden}
+  .last .cat.in{position:absolute;inset:0}
+}
+.sph{display:none}
+@media (max-width:760px),(orientation:portrait){
+  .sph{display:block;text-align:center;font-size:7vw;line-height:1;padding-bottom:5vw}
+  #anime .s:not(.last){display:block}#anime a.yl.hf .say br{display:none}#anime a.yl .say{padding:1rem 0 0!important}
+}
