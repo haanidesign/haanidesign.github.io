@@ -74,3 +74,8 @@ a.k:hover .cv,button.k:hover .cv{transform:scale(1.05)}
 
 picture{display:contents}
 
+/* ふきだしを 目から はなす・字幕を 切らない・説明を 少し 大きく */
+.koto img{left:9%}
+#anime .cv[data-lz*=kotono]{object-position:50% 100%}
+.txt p{font-size:clamp(1rem,1.15vw,1.35rem)}
+.last .in.pro{padding-right:calc(5rem + 4vw)}

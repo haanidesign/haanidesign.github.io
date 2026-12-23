@@ -1,0 +1,28 @@
+/* 横むきの スマホ：パソコンの コマ割りを 小さい 画面の 太さと 高さに */
+:root{--ln:2.5px}
+.pg{gap:6px;padding:6px 0 0}
+.p1{height:auto;min-height:0;grid-template-rows:none}
+.r,.r.t,.r.s{gap:6px;height:auto}
+.r .k{border-width:var(--ln)}
+.p1 .a{height:max(calc(100svh - 12px),40vw)}
+.p1 .b{height:29vw}
+.r.t{height:45vw}.r.s{height:32vw}
+.name h1{font-size:min(29svh,14vw);right:6rem;top:.12em}
+.name img{width:min(52vw,112svh);left:4.6rem;top:auto;bottom:-6vw}
+.koto img{left:4%;height:165%}
+.f1,.f2{font-size:1.75vw}.f2{right:5.4rem}
+.say{font-size:2vw}.don{font-size:5.4vw}
+.ink .txt{padding:0 4.6rem;gap:.5rem}
+.txt h2{font-size:3.7vw}.txt p{font-size:max(.8rem,1.7vw)}.txt small{font-size:.75rem}
+.ink .go{flex-wrap:nowrap;gap:.4rem}.ink .go a{padding:.4rem .7rem;white-space:nowrap}
+/* 題名は コマの 角に */
+.cap{bottom:0;left:4.9rem;padding:0 .6rem;font-size:.75rem;line-height:1.9;border-width:var(--ln) var(--ln) 0 0}
+.r>.k:not(:last-child) .cap{left:6.6rem;border-left-width:var(--ln)}
+.k[data-video] .cap::before{content:'▶';font-size:.8em;margin-right:.4em}
+/* 長く なりすぎない ように */
+#fanart .r:has(>.nosp:first-child){display:none}
+.r.last{height:auto;min-height:0}.last .k{min-height:17rem}
+.last .pro{padding:1.2rem 7.6rem 1.2rem 7.4rem}
+.last .pro.in{padding:1.4rem 9.6rem 1.4rem 7.4rem}
+#anime .cv[data-lz*=kotono]{object-position:50% 12%}
+.f1{left:4.9rem;bottom:2%;font-size:1.6vw}.face img{object-position:0 30%;left:1.2rem;width:calc(100% - 1.2rem)}

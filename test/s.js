@@ -36,7 +36,7 @@ if(STILL) document.querySelectorAll('video[autoplay]').forEach(function(v){ v.re
 
 /* 重い動画は、見えた ときだけ 読んで 流す */
 /* スマホでは 流さず、押したときだけ 見せる */
-if(!STILL && !matchMedia("(max-width:760px)").matches) (function(){
+if(!STILL && !matchMedia("(max-width:760px),(max-height:520px)").matches) (function(){
   var io = new IntersectionObserver(function(es){ es.forEach(function(e){ var v = e.target;
     if(e.isIntersecting){ if(!v.src) v.src = v.dataset.lz; v.play().catch(function(){}); } else v.pause(); }); }, {rootMargin:'120px'});
   document.querySelectorAll('video[data-lz]').forEach(function(v){ io.observe(v); });
