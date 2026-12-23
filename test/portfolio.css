@@ -1,220 +1,185 @@
-/* 作品を見せる版。黄色は 絵の背景と 同じ色 */
-:root{
-  --yellow:#E1DD60; --ink:#1E1C14; --sub:#5C5748; --wall:#fff; --line:#dcd9cd;
-  --pad:clamp(1rem,4vw,4rem); --gap:clamp(.6rem,1.2vw,1.2rem);
-}
+/* 色は ぜんぶ 絵から とる */
+:root{--yellow:#E1DD60;--ink:#1E1C14;--purple:#35284F;--pad:clamp(1rem,4vw,4rem);--ease:cubic-bezier(.2,.85,.25,1)}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:'Zen Maru Gothic',sans-serif;font-weight:500;font-size:1rem;line-height:1.9;color:var(--ink);background:var(--wall);overflow-x:clip}
+html{scroll-behavior:smooth;scroll-padding-top:3.6rem}
+body{font-family:'Zen Maru Gothic',sans-serif;font-weight:500;line-height:1.9;color:var(--ink);background:#fff;overflow-x:clip}
 img,video{display:block;width:100%;height:auto}
 a{color:inherit;text-underline-offset:.3em;text-decoration-thickness:1.5px}
-a:hover{text-decoration-thickness:4px;text-decoration-color:var(--yellow)}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 ul{list-style:none}
-:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
-::selection{background:var(--yellow)}
-h1,h2,h3{font-weight:900;line-height:1.35}
+h2,h3{font-weight:900;line-height:1.35}
+h2{font-size:clamp(1.7rem,3vw,2.8rem)}
+h3{font-size:clamp(1.3rem,2vw,1.8rem)}
+.note{font-size:.875rem;opacity:.8}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
 
-/* はじまり：3人が 画面の はしから はしまで 立つ */
-.open{position:relative;background:var(--yellow)}
-.head{display:flex;align-items:center;justify-content:space-between;gap:1rem 2rem;padding:1.1rem var(--pad)}
-.head h1{font-size:1.5rem;line-height:1.4}
-.head a{text-decoration:none}
-.head nav{display:flex;gap:clamp(.9rem,2.4vw,2.2rem);font-weight:700}
-.head nav a{white-space:nowrap;padding:.4rem 0}
-.head nav a:hover{text-decoration:underline;text-decoration-color:var(--ink);text-decoration-thickness:3px}
-.open-art{display:block;width:100%;height:min(95.9vw,max(60vw,100svh - 78px));overflow:hidden}
-.open-art img{height:auto}
-/* 右上の あいている所に 言葉を 置く */
-.intro{position:absolute;left:47vw;top:calc(78px + 3.2vw);font-weight:900;font-size:clamp(1.9rem,4.5vw,5.4rem);line-height:1.4}
+/* 上の名前と 行き先。色は 下の 場面に あわせる */
+.head{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.7rem var(--pad);color:var(--hd,var(--ink));font-weight:700;pointer-events:none;transition:color .35s,background-color .3s}
+.past .head{background:var(--yellow);color:var(--ink);pointer-events:auto}
+.head a{pointer-events:auto;text-decoration:none;padding:.4rem 0;white-space:nowrap}
+.head nav{display:flex;gap:clamp(.9rem,2.2vw,2rem)}
+.head nav a:hover,.head nav a[aria-current=true]{text-decoration:underline;text-decoration-thickness:3px}
+.home{font-weight:900;font-size:1.25rem;opacity:0;transition:opacity .3s}
+.past .home{opacity:1}
 
-.sec{padding:clamp(4rem,8vw,8rem) var(--pad) 0;max-width:1760px;margin:0 auto;scroll-margin-top:0}
-.sec>h2{font-size:clamp(2.2rem,5vw,4.2rem);margin-bottom:clamp(1.2rem,2.4vw,2.4rem)}
-.sec h3{font-size:clamp(1.15rem,1.6vw,1.5rem)}
-.links{display:flex;flex-wrap:wrap;gap:.3rem 1.6rem;font-weight:700}
+/* ---- 最初の画面 ---- */
+.stage{position:relative;height:100svh;min-height:520px;max-height:72vw;overflow:hidden;isolation:isolate;background:var(--yellow)}
+.scene{position:absolute;inset:0;overflow:hidden;background:var(--bg);color:var(--fg);visibility:hidden;z-index:0}
+.scene.on{visibility:visible;z-index:1}
+.scene.in{visibility:visible;z-index:2;animation:cut .85s var(--ease) both}
+/* コマの 斜めの線で きりかわる */
+@keyframes cut{from{clip-path:polygon(118% 0,118% 0,100% 100%,100% 100%)}to{clip-path:polygon(-18% 0,118% 0,118% 100%,-36% 100%)}}
+.scene>img{position:absolute;inset:9% 0 0;height:91%;object-fit:contain;object-position:50% 100%}
+.scene.in>img{animation:step 1s var(--ease) both}
+@keyframes step{from{transform:translateX(14vw)}}
+.name{position:absolute;left:0;right:0;top:max(3.4rem,3vw);display:flex;justify-content:center;font-weight:900;font-size:min(35vw,62svh);line-height:1}
+.name span{width:.93em;text-align:center}
+.aku{--bg:#E1DD60;--fg:#1E1C14}
+.trio{--bg:#F9B7C4;--fg:#B5232C}
+.koto{--bg:linear-gradient(90deg,#7399FE 50%,#FD98B2 50%);--fg:#fff}
+.silva{--bg:#35284F;--fg:#E1DD60}
+.scene.trio>img{inset:7% 0 auto;height:135%;object-position:50% 0}
+.scene.silva>img{inset:7% 0 auto;height:118%;object-position:50% 0}
+.intro,.ctrl{position:absolute;z-index:5;color:var(--st,var(--ink));transition:color .35s}
+.intro{right:var(--pad);bottom:2.4vw;writing-mode:vertical-rl;font-weight:900;font-size:clamp(.95rem,1.5vw,1.7rem);line-height:1.75}
+.ctrl{left:var(--pad);bottom:2.4vw}
+.now{display:block;font-weight:900;font-size:clamp(1rem,1.4vw,1.4rem);margin-bottom:.4rem}
+.picks{display:flex;align-items:center;gap:.5rem}
+.picks button{width:44px;height:44px;padding:6px;background:var(--bg);background-clip:content-box;position:relative}
+.picks button:not(.stop)::after{content:'';position:absolute;inset:6px;border:2px solid currentColor}
+.picks button[aria-current=true]::after{inset:1px;border-width:3px}
+.picks .stop{width:auto;font-weight:700;font-size:.875rem;padding:0 .4rem;text-decoration:underline;text-underline-offset:.3em}
+
+/* ---- 悪役令嬢：左は 止まる ---- */
+.serial{display:grid;grid-template-columns:1fr 1fr;background:var(--purple);color:#fff}
+.fix{background:var(--yellow)}
+.covers{position:sticky;top:0;height:100svh;overflow:hidden}
+.covers img{position:absolute;inset:0;height:100%;object-fit:cover;object-position:50% 12%;transition:clip-path .8s var(--ease);clip-path:polygon(0 0,0 0,-20% 100%,-20% 100%)}
+.covers img:first-child{clip-path:none}
+.covers img.on{clip-path:polygon(0 0,120% 0,100% 100%,-20% 100%)}
+.part{min-height:86svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1.1rem;padding:4rem var(--pad);max-width:44rem}
+.part h2{font-size:clamp(2rem,4vw,3.8rem)}
+.now-on{background:var(--yellow);color:var(--ink);font-weight:900;padding:0 .8rem}
+.go{display:inline-block;background:var(--yellow);color:var(--ink);text-decoration:none;font-weight:900;font-size:1.2rem;padding:.7rem 2rem;transition:background-color .2s}
+.go:hover{background:#fff}
+.faces{display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem;width:100%}
+.faces button{overflow:hidden;border:3px solid transparent;transition:border-color .2s}
+.faces button:hover,.faces button[aria-pressed=true]{border-color:var(--yellow)}
+.who{min-height:6.2em}
+.who b{display:block;font-size:1.15rem;color:var(--yellow)}
+
+/* ---- 短い漫画：重ねた原稿が ひらく ---- */
+.shorts{padding:clamp(3.5rem,6vw,6rem) var(--pad);background:#8FC9C6;overflow:hidden}
+.stacks{display:flex;flex-wrap:wrap;justify-content:center;gap:3rem clamp(5rem,16vw,15rem);padding-top:1.4rem}
+.stack{text-align:center}
+.stack b{display:block;font-weight:900;font-size:1.15rem;margin-top:1.8rem}
+.sheets{display:block;position:relative;height:clamp(17rem,27vw,25rem);aspect-ratio:var(--r)}
+.sheets img{position:absolute;inset:0;height:100%;object-fit:cover;border:1px solid #cfcabb;transform-origin:50% 120%;transition:transform .5s var(--ease)}
+.sheets img:nth-child(1){transform:rotate(-7deg)}.sheets img:nth-child(2){transform:rotate(5deg)}.sheets img:nth-child(3){transform:rotate(-3deg)}
+.stack:hover img:nth-child(1),.stack:focus-visible img:nth-child(1){transform:rotate(-20deg)}
+.stack:hover img:nth-child(2),.stack:focus-visible img:nth-child(2){transform:rotate(12deg)}
+.stack:hover img:nth-child(3),.stack:focus-visible img:nth-child(3){transform:rotate(-10deg)}
+
+/* ---- イラスト：横に 流れる ---- */
+.illust{background:#F9B7C4;padding:clamp(3rem,5vw,5rem) 0 2.4rem;transition:background-color .6s}
+.bar{display:flex;align-items:baseline;gap:1.6rem;padding:0 var(--pad) 1.2rem}
+.bar a{font-weight:700}
+.arrows{margin-left:auto}
+.arrows button{width:48px;height:48px;font-size:2rem;line-height:1}
+.river{display:flex;align-items:flex-start;gap:clamp(.8rem,1.6vw,1.6rem);height:62svh;min-height:300px;overflow-x:auto;padding:0 var(--pad);scrollbar-width:none;cursor:grab}
+.river::-webkit-scrollbar{display:none}
+.river.drag{cursor:grabbing;user-select:none}
+.river>*{flex:none;height:calc(100%*var(--h));aspect-ratio:var(--r);overflow:hidden}
+.river>*:nth-child(even){align-self:flex-end}
+.river img,.river video{height:100%;object-fit:cover;-webkit-user-drag:none;pointer-events:none}
+.river .cut{align-self:flex-end}
+.ticks{display:flex;align-items:flex-end;justify-content:center;gap:6px;height:26px;margin-top:1.4rem}
+.ticks i{width:2px;height:8px;background:var(--ink);transition:height .3s var(--ease)}
+.ticks i.on{height:24px}
+
+/* ---- アニメ・プロフィール ---- */
+.anime{padding:clamp(3rem,5vw,5rem) var(--pad);background:linear-gradient(90deg,#7399FE 50%,#FD98B2 50%)}
+.anime>*{max-width:1180px;margin-inline:auto}
+.films{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--pad)*2);margin-top:1.1rem}
+.films button{display:block;width:100%}
+.films figcaption{font-weight:900;font-size:1.1rem;margin-top:.5rem}
+.anime .note{font-weight:700;opacity:1}
+.about{background:var(--yellow);padding:clamp(3rem,6vw,6rem) var(--pad) 3rem;display:grid;grid-template-columns:minmax(0,230px) minmax(0,36rem);gap:clamp(1.6rem,5vw,4.5rem);justify-content:center;align-items:center}
+.links{display:flex;flex-wrap:wrap;gap:.2rem 1.6rem;margin:1rem 0;font-weight:700}
 .links a{display:inline-block;padding:.35rem 0}
-.note{font-size:.875rem;color:var(--sub)}
-
-/* 連載 */
-.serial{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.95fr);gap:var(--gap)}
-.cover{display:block;overflow:hidden}
-.serial-text{align-self:end;padding-left:clamp(.6rem,2vw,2.4rem)}
-.serial-text h3{font-size:clamp(1.8rem,3.3vw,3.2rem);margin-bottom:1rem}
-.serial-text .links{flex-direction:column;margin:1.4rem 0 .8rem;font-size:1.1rem}
-
-/* ページを 並べて見せる。漫画なので 右から左 */
-.strip-wrap{margin-top:clamp(3rem,6vw,6rem)}
-.strip-wrap h3{margin-bottom:.9rem}
-.strip{display:flex;align-items:flex-start;direction:rtl;gap:var(--gap);width:100%}
-.strip img{flex:1 1 0;min-width:0;border:1px solid var(--line)}
-
-/* 絵は 切らない。横の幅を 比率で 分けて 高さを そろえる */
-.wall{display:grid;gap:var(--gap)}
-.row{display:flex;gap:var(--gap)}
-.art{display:block;flex:var(--r) 1 0;min-width:0;width:100%;aspect-ratio:var(--r);overflow:hidden}
-.art img,.art video{width:100%;height:100%;object-fit:contain}
-.on-yellow{background:var(--yellow)}
-.on-yellow img{padding:5% 5% 0;object-position:50% 100%}
-.art img,.art video,.cover img,.strip img{transition:opacity .2s}
-.art:hover img,.art:hover video,.cover:hover img,.strip:hover img{opacity:.86}
-
-.recent{margin-top:clamp(3rem,6vw,6rem)}
-.recent[hidden]{display:none}
-.recent h3{margin-bottom:.9rem}
-.flow{display:flex;flex-wrap:wrap;gap:var(--gap)}
-.flow a{flex:var(--r) 1 calc(var(--r)*240px);aspect-ratio:var(--r);overflow:hidden;background:#f1efe6}
-.flow img,.flow video{width:100%;height:100%;object-fit:cover}
-.flow::after{content:'';flex:8 1 0}
-.more{display:inline-block;margin-top:1rem;font-weight:700;padding:.4rem 0}
-
-.films{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
-.films figcaption{font-weight:700;margin-top:.5rem}
-.films .art{border:1px solid var(--line)}
-#anime .note{margin-top:.6rem}
-
-.about{background:var(--yellow);margin-top:clamp(5rem,10vw,10rem);padding:clamp(3rem,7vw,7rem) var(--pad);
-  display:grid;grid-template-columns:minmax(0,340px) minmax(0,36rem);gap:clamp(1.6rem,5vw,5rem);align-items:center}
-.about h2{font-size:clamp(2rem,4vw,3.2rem);margin-bottom:.6rem}
-.about .links{margin:1.2rem 0}
-.about a:hover{text-decoration-color:var(--ink)}
-.work{border-top:1.5px solid var(--ink);padding-top:1.2rem}
+.work{border-top:1.5px solid var(--ink);padding-top:1rem}
 .work a{font-weight:700}
-.foot{display:flex;justify-content:space-between;gap:1rem;padding:1.4rem var(--pad);background:var(--yellow);font-size:.875rem}
+.foot{background:var(--yellow);padding:4rem var(--pad) 1.4rem;font-size:.875rem}
 
-/* 大きく見る */
+/* ---- 猫が 案内する ---- */
+.neko{position:fixed;right:1.4rem;bottom:0;z-index:15;width:7rem;transform:translateY(190%);visibility:hidden;transition:transform .6s var(--ease),visibility 0s .6s}
+.neko.up{transform:none;visibility:visible;transition-delay:0s}
+.fuki{position:absolute;right:82%;bottom:62%;width:max-content;max-width:13.5rem;background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:1.6rem;padding:.4rem 1rem;font-weight:700;font-size:.9rem;line-height:1.55;text-align:left}
+.fuki::after{content:'';position:absolute;right:-9px;bottom:14px;width:14px;height:14px;background:#fff;border:solid var(--ink);border-width:2.5px 2.5px 0 0;transform:rotate(60deg) skew(18deg)}
+
+/* ---- 大きく見る ---- */
 .view{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:var(--ink);color:#fff}
 .view[open]{display:flex;flex-direction:column}
 .v-bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.6rem var(--pad);font-weight:700}
-.v-bar button{padding:.5rem 0;min-height:44px;white-space:nowrap;text-decoration:underline;text-underline-offset:.3em}
+.v-bar button{min-height:44px;white-space:nowrap;text-decoration:underline;text-underline-offset:.3em}
 .v-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;align-items:center;justify-content:center;padding:0 5rem 1.2rem}
 .v-body>img,.v-body>video{width:auto;height:auto;max-width:100%;max-height:100%}
-.v-body>img[src$=".png"],.v-body>img[src$=".webp"]{background:var(--yellow)}
+.v-body>img[src$=".webp"]{background:#F9B7C4}
 .v-body.pages{display:block}
 .v-body.pages>img{width:min(100%,820px);max-height:none;margin:0 auto 1rem;background:#fff}
 .v-nav{position:absolute;top:50%;width:3.5rem;height:3.5rem;margin-top:-1.75rem;font-size:2.4rem;line-height:1}
-.v-nav:hover{color:var(--yellow)}
 .v-prev{left:.6rem}.v-next{right:.6rem}
-.view :focus-visible{outline-color:var(--yellow)}
 
-@media (max-width:760px){
-  .head{flex-wrap:wrap;padding-bottom:.4rem}
-  .head nav{width:100%;justify-content:space-between;font-size:.95rem}
-  .intro{position:static;padding:1.6rem var(--pad) 1.8rem;font-size:min(6.1vw,2.4rem)}
-  .intro .w{display:none}
-  .open-art{height:auto}
-  .serial{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .serial-text{grid-column:1/-1;padding:.6rem 0 0}
-  .row{flex-direction:column}
-  .row .art{flex:none}
-  .strip{overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--pad)*-1);width:calc(100% + var(--pad)*2);padding:0 var(--pad) .6rem;scroll-padding:var(--pad)}
-  .strip img{flex:0 0 74%;width:74%;scroll-snap-align:start}
+@media (max-width:1180px){.neko{width:5.6rem;right:.8rem}}
+@media (max-width:760px),(max-width:1200px) and (orientation:portrait){
+  .head{padding:.35rem var(--pad)}
+  .head nav{gap:1rem;font-size:.95rem}
+  .home{display:none}.head nav{width:100%;justify-content:space-between}
+  .stage{height:min(100svh,178vw);max-height:none;min-height:0}
+  .name{top:3.2rem;font-size:35.5vw}
+  .scene>img,.scene.trio>img,.scene.silva>img{inset:auto 0 0;height:calc(100% - 3.2rem - 33vw);object-position:50% 100%}
+  .scene.trio>img,.scene.silva>img{top:calc(3.2rem + 30vw);bottom:auto;height:auto;width:100%;object-position:50% 0}
+  .scene.silva>img{width:84%;left:8%}
+  .intro{display:none}
+  .ctrl{left:0;right:0;bottom:0;padding:.5rem var(--pad) .6rem;background:#fff;color:var(--ink)!important}
+  .now{margin:0}
+  .scene>img{bottom:5.6rem!important;height:calc(100% - 8.8rem - 33vw)}
+  .scene.trio>img,.scene.silva>img{bottom:auto!important;height:auto}
+  .serial{grid-template-columns:1fr}
+  .covers{position:relative;height:auto;aspect-ratio:800/1000}
+  .covers img{object-fit:cover;object-position:50% 0}
+  .part{min-height:0;padding:2.4rem var(--pad)}
+  .shorts{padding-bottom:3rem}.stacks{gap:3.4rem}
+  .river{height:46svh}
+  .arrows{display:none}
+  .bar{justify-content:space-between}
+  .anime{background:linear-gradient(180deg,#7399FE 52%,#FD98B2 52%)}
   .films{grid-template-columns:1fr;gap:1.4rem}
-  .flow a{flex-basis:calc(var(--r)*130px)}
-  .about{grid-template-columns:1fr}
-  .ava{width:46%}
-  .v-body{padding:0 .5rem 4.4rem}
-  .v-body.pages{padding-bottom:4.4rem}
+  .about{grid-template-columns:1fr}.ava{width:44%}
+  .foot{padding-top:5rem}
+  /* スマホでは 絵の じゃまを しないで、さいごに 待っている */
+  .neko{position:absolute;bottom:auto;transform:none;visibility:visible;margin-top:-6.2rem;width:5.6rem}
+  .fuki{font-size:.8rem;max-width:9.5rem;bottom:50%}
+  .v-body,.v-body.pages{padding:0 .5rem 4.4rem}
   .v-nav{top:auto;bottom:.4rem;margin:0}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-
-/* 名前を でかく、キャラを 重ねる。色は 作品から とる */
-.open{position:relative;overflow:hidden;height:max(62vw,100svh);max-height:78vw;isolation:isolate}
-.head p{font-weight:700}
-.name{position:absolute;z-index:-1;left:0;right:0;top:max(3.6rem,3.4vw);display:flex;justify-content:center;
-  font-size:35vw;line-height:1;letter-spacing:0;white-space:nowrap;color:var(--ink)}
-.name span{width:.93em;text-align:center}
-.cast{display:block;position:absolute;left:50%;bottom:0;width:min(60vw,96svh);transform:translateX(-50%);animation:up .8s cubic-bezier(.2,.9,.25,1) both}
-.cast img{height:auto}
-@keyframes up{from{transform:translate(-50%,22%)}}
-.intro{position:absolute;left:auto;right:var(--pad);top:auto;bottom:2.6vw;writing-mode:vertical-rl;font-size:clamp(.95rem,1.6vw,2rem);line-height:1.75}
-
-.band .sec{padding-top:clamp(3.5rem,6vw,6.5rem);padding-bottom:clamp(3.5rem,6vw,6.5rem)}
-.band .strip-wrap{margin-top:0}
-.band h2,#illust h2,.anime h2{font-size:clamp(3.4rem,11vw,11rem);line-height:1.1}
-.purple{background:#3A2B58;color:#fff}
-.purple .note{color:#d9d2e6}
-.purple :focus-visible{outline-color:var(--yellow)}
-.teal{background:#8FC9C6}
-.teal .strip img{border-color:transparent}
-.band h3{font-size:clamp(1.4rem,2.6vw,2.4rem)}
-.band .serial-text h3{font-size:clamp(1.8rem,3.6vw,3.6rem)}
-
-/* 絵の ふちから のぞく 3人 */
-#illust{padding-top:0}
-.peek-head{position:relative;display:flex;align-items:flex-end;min-height:clamp(9rem,27vw,28rem)}
-.peek-head h2{padding-bottom:.18em}
-.peek{position:absolute;right:3vw;bottom:0;height:100%;width:clamp(9rem,29vw,30rem);overflow:hidden}
-.peek img{height:auto}
-
-/* 「ことばの教科書」の 青と ピンク */
-.anime{margin-top:clamp(4rem,9vw,9rem);padding:clamp(3.5rem,6vw,6.5rem) var(--pad);background:linear-gradient(90deg,#7197FF 50%,#FF9AB2 50%)}
-.anime .films,.anime h2,.anime .note{max-width:calc(1760px - var(--pad)*2);margin-inline:auto}
-.anime h2{margin-bottom:clamp(1.2rem,2.4vw,2.4rem)}
-.anime .films{gap:calc(var(--pad)*2)}
-.anime .art{border:0}
-.anime figcaption{font-size:1.15rem}
-.anime .note{color:var(--ink);font-weight:700}
-.about{margin-top:0}
-
-@media (max-width:760px){
-  .open{height:auto;max-height:none;padding-bottom:0}
-  .name{position:static;font-size:35.5vw;margin-top:.2rem}
-  .cast{position:relative;left:auto;width:100%;transform:none;margin-top:-1vw;animation-name:upsp}
-  .intro{left:44vw;right:auto;bottom:74.5vw;padding:0;writing-mode:horizontal-tb;font-size:4.7vw;line-height:1.45}
-  @keyframes upsp{from{transform:translateY(12%)}}
-  .head p{font-size:.95rem}
-  .band h2,#illust h2,.anime h2{font-size:17vw}
-  .peek-head{min-height:50vw}
-  .peek{width:43vw;right:-1vw}
-  #illust .peek-head h2{font-size:12.2vw}
-  .anime{background:linear-gradient(180deg,#7197FF 52%,#FF9AB2 52%)}
-  .anime .films{gap:1.6rem}
+/* タブレットの 縦 */
+@media (min-width:761px) and (max-width:1200px) and (orientation:portrait){
+  .stage{height:min(100svh,142vw)}
+  .scene.trio>img{width:88%;left:6%}
+  .scene.silva>img{width:70%;left:15%}
+  .scene.koto>img{height:calc(100% - 8.8rem - 24vw)}
+  .ctrl{display:flex;align-items:center;justify-content:space-between}
+  .scene>img{bottom:3.8rem!important}
+  .covers{aspect-ratio:auto;height:62svh}
+  .covers img{object-fit:contain}
+  .fix{padding-top:3.4rem}
+  .part{max-width:none;padding:3rem var(--pad)}
+  .faces{grid-template-columns:repeat(10,1fr)}.who{min-height:4em}
+  .films{grid-template-columns:1fr 1fr;gap:calc(var(--pad)*2)}
+  .anime{background:linear-gradient(90deg,#7399FE 50%,#FD98B2 50%)}
+  .about{grid-template-columns:minmax(0,230px) minmax(0,36rem)}.ava{width:100%}
+  .home{display:block}.head nav{width:auto;gap:1.6rem}
 }
-@media (prefers-reduced-motion:reduce){.cast{animation:none}}
-
-/* 画集：1枚ずつ めくる。となりの絵が 少し のぞく */
-.book{margin:0 calc(var(--pad)*-1)}
-.pages{display:flex;gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--pad);padding:0 var(--pad);scrollbar-width:none}
-.pages::-webkit-scrollbar{display:none}
-.page{flex:0 0 min(88%,calc((100svh - 9rem)*1.7778));scroll-snap-align:start;overflow:hidden}
-.page img{height:auto}
-.thumbs{display:flex;gap:.6rem;padding:.8rem var(--pad) 0}
-.thumbs button{width:clamp(3.4rem,8vw,8rem);padding-bottom:.4rem;border-bottom:4px solid transparent}
-.thumbs button[aria-current=true]{border-color:var(--ink)}
-.omikuji{margin-top:1.6rem;padding:.8rem 1.6rem;min-height:48px;background:var(--yellow);font-weight:900;font-size:1.1rem;transition:background-color .2s,color .2s}
-.omikuji:hover{background:var(--ink);color:var(--yellow)}
-@media (max-width:760px){.page{flex-basis:92%}.thumbs button{flex:1;width:auto}}
-
-/* 猫は ページの いちばん下に 立つ */
-.foot{position:relative;align-items:flex-end}
-.neko{position:absolute;right:max(var(--pad),8vw);bottom:0;width:clamp(8rem,17vw,17rem)}
-.foot>a{margin-right:auto;margin-left:1.5rem}
-@media (max-width:760px){.neko{right:.6rem;width:8.4rem}.foot{flex-wrap:wrap;padding-right:9.6rem;padding-top:4rem}.foot>a{margin-left:0}}
-@media (min-width:761px) and (max-width:1180px){.neko{width:8.5rem;right:var(--pad)}.about{padding-bottom:9rem}}
-
-/* 大きい文字は 最初の「はぁに」だけ。見出しも 絵も 画面に おさまる 大きさに */
-.band h2,#illust h2,#illust .peek-head h2,.anime h2{font-size:clamp(1.7rem,3vw,2.8rem)}
-.band .sec,.anime{padding-top:clamp(2.6rem,4.5vw,4.5rem);padding-bottom:clamp(2.6rem,4.5vw,4.5rem)}
-.sec{max-width:1240px}
-.band h2,.anime h2{margin-bottom:1.2rem}
-.band .serial-text h3{font-size:clamp(1.6rem,2.5vw,2.4rem)}
-.band h3{font-size:clamp(1.2rem,1.8vw,1.6rem)}
-.serial{grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1fr)}
-.peek-head{min-height:clamp(7rem,13vw,12rem)}
-.peek{width:clamp(7.5rem,14vw,13rem);right:0}
-.peek-head h2{padding-bottom:.5em}
-.page{flex-basis:min(72%,calc(62svh*1.7778))}
-.thumbs button{width:clamp(3.4rem,6vw,6rem)}
-.anime .films,.anime h2,.anime .note{max-width:calc(1240px - var(--pad)*2)}
-.flow a{flex-basis:calc(var(--r)*180px)}
-.about{grid-template-columns:minmax(0,230px) minmax(0,36rem);justify-content:center}
-@media (max-width:760px){
-  .serial{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .page{flex-basis:86%}
-  .strip img{flex-basis:58%;width:58%}
-  .flow a{flex-basis:calc(var(--r)*110px)}
-  .about{grid-template-columns:1fr}
-  .peek{width:32vw}.peek-head{min-height:33vw}
-}
-@media (min-width:1181px){.neko{width:clamp(8rem,11vw,12rem)}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}

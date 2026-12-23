@@ -8,125 +8,133 @@
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="portfolio.css">
+<link rel="stylesheet" href="portfolio.css?v=5">
 </head>
 <body>
 
-<div class="open" id="top">
-  <header class="head">
-    <p>漫画・イラスト・アニメ</p>
-    <nav aria-label="ページ内">
-      <a href="#manga">漫画</a>
-      <a href="#illust">イラスト</a>
-      <a href="#anime">アニメ</a>
-      <a href="#about">プロフィール</a>
-    </nav>
-  </header>
-  <h1 class="name"><span>は</span><span>ぁ</span><span>に</span></h1>
-  <p class="intro">北海道で、<br>ラブコメとギャグの<br>漫画を描いています。</p>
-  <button class="cast" data-src="open.webp" data-title="悪役令嬢、旅に出る。">
-    <img src="open.webp" width="2200" height="2110" alt="「悪役令嬢、旅に出る。」のシルバ、メイド姿のイリーナ、狐耳のルシアンが腕を組んで並んでいるイラスト" fetchpriority="high">
-  </button>
-</div>
+<header class="head">
+  <a class="home" href="#top">はぁに</a>
+  <nav aria-label="ページ内">
+    <a href="#manga">漫画</a>
+    <a href="#illust">イラスト</a>
+    <a href="#anime">アニメ</a>
+    <a href="#about">プロフィール</a>
+  </nav>
+</header>
 
 <main>
-
-  <section id="manga">
-    <div class="band purple"><div class="sec">
-    <h2>漫画</h2>
-    <article class="serial">
-      <a class="cover" href="https://www.pixiv.net/artworks/128193329" target="_blank" rel="noopener">
-        <img src="../manga/akuyaku01_01.jpg" width="800" height="1131" loading="lazy" alt="「悪役令嬢、旅に出る。」第1話の表紙">
-      </a>
-      <a class="cover" href="https://www.pixiv.net/user/8184383/series/276382" target="_blank" rel="noopener">
-        <img src="../manga/akuyaku37_01.jpg" width="800" height="1131" loading="lazy" alt="「悪役令嬢、旅に出る。」第37話の表紙">
-      </a>
-      <div class="serial-text">
-        <h3>悪役令嬢、<br>旅に出る。</h3>
-        <p>追放をドタキャンした悪役令嬢が、メイドのふりをして旅に出るラブコメです。フルカラーで連載しています。</p>
-        <ul class="links">
-          <li><a href="https://www.pixiv.net/artworks/128193329" target="_blank" rel="noopener">第1話から読む</a></li>
-          <li><a href="https://www.pixiv.net/user/8184383/series/276382" target="_blank" rel="noopener">最新話を読む</a></li>
-          <li><a href="https://youtu.be/INjFfK7_pcI" target="_blank" rel="noopener">動画で見る（1〜3話）</a></li>
-        </ul>
-        <p class="note">pixiv と YouTube で開きます</p>
+  <!-- 絵が かわると、サイトの色も かわる -->
+  <section class="stage" id="top" data-ink="#1E1C14">
+    <h1 class="sr">はぁに。北海道で、ラブコメとギャグの漫画を描いています。</h1>
+    <div class="scene aku on" data-title="悪役令嬢、旅に出る。" data-href="#manga">
+      <p class="name" aria-hidden="true"><span>は</span><span>ぁ</span><span>に</span></p>
+      <img src="open.webp" alt="「悪役令嬢、旅に出る。」のシルバ、メイド姿のイリーナ、狐耳のルシアン" fetchpriority="high">
+    </div>
+    <div class="scene trio" data-title="オリジナル" data-href="#illust" aria-hidden=true>
+      <p class="name" aria-hidden="true"><span>は</span><span>ぁ</span><span>に</span></p>
+      <img src="s_trio.webp" alt="腕を組む男性、笑う男性、腰に手を当てた金髪の女の子の3人">
+    </div>
+    <div class="scene koto" data-title="ことばの教科書" data-href="#anime" aria-hidden=true>
+      <p class="name" aria-hidden="true"><span>は</span><span>ぁ</span><span>に</span></p>
+      <img src="s_koto.webp" alt="本を持ってほほえむ女性">
+    </div>
+    <div class="scene silva" data-title="シルバ" data-href="#manga" aria-hidden=true>
+      <p class="name" aria-hidden="true"><span>は</span><span>ぁ</span><span>に</span></p>
+      <img src="s_silva.webp" alt="腕を組んでこちらをにらむ赤い髪のシルバ">
+    </div>
+    <p class="intro" aria-hidden="true">北海道で、<br>ラブコメとギャグの<br>漫画を描いています。</p>
+    <div class="ctrl">
+      <a class="now" href="#manga">悪役令嬢、旅に出る。</a>
+      <div class="picks">
+      <button class="aku" aria-label="悪役令嬢、旅に出る。の絵にする" aria-current=true></button>
+      <button class="trio" aria-label="オリジナルの絵にする"></button>
+      <button class="koto" aria-label="ことばの教科書の絵にする"></button>
+      <button class="silva" aria-label="シルバの絵にする"></button>
+      <button class="stop">とめる</button>
       </div>
-    </article>
-
-    </div></div>
-    <div class="band teal"><div class="sec">
-    <article class="strip-wrap">
-      <h3>笑顔を見せてよ、橘先輩</h3>
-      <button class="strip" style="--r:.7067" data-pages="../manga/tachibanasenpai_01.jpg,../manga/tachibanasenpai_02.jpg,../manga/tachibanasenpai_03.jpg,../manga/tachibanasenpai_04.jpg" data-title="笑顔を見せてよ、橘先輩" aria-label="「笑顔を見せてよ、橘先輩」を大きく読む">
-        <img src="../manga/tachibanasenpai_01.jpg" width="800" height="1132" loading="lazy" alt="1ページ目">
-        <img src="../manga/tachibanasenpai_02.jpg" width="800" height="1132" loading="lazy" alt="2ページ目">
-        <img src="../manga/tachibanasenpai_03.jpg" width="800" height="1132" loading="lazy" alt="3ページ目">
-        <img src="../manga/tachibanasenpai_04.jpg" width="800" height="1132" loading="lazy" alt="4ページ目">
-      </button>
-    </article>
-
-    </div></div>
-    <div class="band"><div class="sec">
-    <article class="strip-wrap">
-      <h3>WEB漫画</h3>
-      <button class="strip" style="--r:.88" data-pages="../host.jpg,../manga/host_02.jpg,../manga/host_03.jpg,../manga/host_04.jpg" data-title="WEB漫画" aria-label="WEB漫画を大きく見る">
-        <img src="../host.jpg" width="1414" height="1600" loading="lazy" alt="1ページ目">
-        <img src="../manga/host_02.jpg" width="1414" height="1600" loading="lazy" alt="2ページ目">
-        <img src="../manga/host_03.jpg" width="1412" height="1600" loading="lazy" alt="3ページ目">
-        <img src="../manga/host_04.jpg" width="1394" height="1600" loading="lazy" alt="4ページ目">
-      </button>
-    </article>
-    </div></div>
+    </div>
   </section>
 
-  <section class="sec" id="illust">
-    <div class="peek-head">
-      <h2>イラスト</h2>
-      <button class="peek" data-src="../hero_chara.png" data-title="オリジナル"><img src="../hero_chara.png" width="1087" height="1639" loading="lazy" alt="腕を組む男性、笑う男性、腰に手を当てた金髪の女の子の3人"></button>
-    </div>
-    <div class="book" id="book">
-      <div class="pages" tabindex="0" role="group" aria-label="イラストの画集。横に送って見られます">
-        <button class="page" data-src="../manga/fanart_05.jpg" data-title="ファンアート"><img src="../manga/fanart_05.jpg" width="1600" height="900" loading="lazy" alt="大勢のキャラクターがこちらへ駆けてくるファンアート"></button>
-        <button class="page" data-src="../manga/fanart_01.jpg" data-title="ファンアート"><img src="../manga/fanart_01.jpg" width="1600" height="900" loading="lazy" alt="こたつを囲む部屋のファンアート"></button>
-        <button class="page" data-src="../manga/fanart_03.jpg" data-title="ほめ女子。"><img src="../manga/fanart_03.jpg" width="1600" height="900" loading="lazy" alt="黄色い建物の前に、女の子たちが一列に並んで笑っているファンアート"></button>
-        <button class="page" data-src="../manga/fanart_04.jpg" data-title="ファンアート"><img src="../manga/fanart_04.jpg" width="1600" height="900" loading="lazy" alt="大人数のパーティーのファンアート"></button>
-        <button class="page" data-src="../manga/fanart_02.jpg" data-title="ファンアート"><img src="../manga/fanart_02.jpg" width="1600" height="900" loading="lazy" alt="ちゃぶ台でオセロをする5人のファンアート"></button>
+  <!-- 左の表紙は 止まったまま、右だけ 動く -->
+  <section class="serial" id="manga">
+    <div class="fix"><div class="covers">
+      <img src="../manga/akuyaku01_01.jpg" width="800" height="1131" loading="lazy" alt="「悪役令嬢、旅に出る。」第1話の表紙" class="on">
+      <img src="../manga/akuyaku37_01.jpg" width="800" height="1131" loading="lazy" alt="「悪役令嬢、旅に出る。」第37話の表紙">
+    </div></div>
+    <div class="flowing">
+      <div class="part" data-cover="0">
+        <p class="now-on">連載中</p>
+        <h2>悪役令嬢、<br>旅に出る。</h2>
+        <a class="go" href="https://www.pixiv.net/artworks/128193329" target="_blank" rel="noopener">1話を読む</a>
+        <p>追放をドタキャンした悪役令嬢が、メイドのふりをして旅に出るラブコメです。フルカラーで連載しています。</p>
+        <p class="note">pixivで開きます</p>
       </div>
-      <div class="thumbs">
-        <button aria-label="1枚目を見る"><img src="../manga/fanart_05.jpg" width="1600" height="900" loading="lazy" alt=""></button>
-        <button aria-label="2枚目を見る"><img src="../manga/fanart_01.jpg" width="1600" height="900" loading="lazy" alt=""></button>
-        <button aria-label="3枚目を見る"><img src="../manga/fanart_03.jpg" width="1600" height="900" loading="lazy" alt=""></button>
-        <button aria-label="4枚目を見る"><img src="../manga/fanart_04.jpg" width="1600" height="900" loading="lazy" alt=""></button>
-        <button aria-label="5枚目を見る"><img src="../manga/fanart_02.jpg" width="1600" height="900" loading="lazy" alt=""></button>
+      <div class="part" data-cover="0">
+        <h3>旅で会う人たち</h3>
+        <div class="faces">
+            <button data-line="断罪・追放が決まった悪役令嬢。旅に行けなかった会社員「マイ」の記憶があり、追放をドタキャンして旅に出る。" data-name="イリーナ・レイヴン"><img src="aku/irina.jpg" width="320" height="320" loading="lazy" alt="イリーナ・レイヴン"></button>
+            <button data-line="狼の血をひく赤髪の同級生。イリーナの「ご主人様」で、いつも守ってくれる。" data-name="シルバ"><img src="aku/silva.jpg" width="320" height="320" loading="lazy" alt="シルバ"></button>
+            <button data-line="イリーナの婚約者。ゲームのメインヒーロー。無口でマイペース。" data-name="セオドア"><img src="aku/theodore.jpg" width="320" height="320" loading="lazy" alt="セオドア"></button>
+            <button data-line="乙女ゲーム『Crown of Heart』の主人公。人の心の色が見える。" data-name="リラ・アスター"><img src="aku/lila.jpg" width="320" height="320" loading="lazy" alt="リラ・アスター"></button>
+            <button data-line="狐耳の後輩。表は優等生、中身は生意気。イリーナに本気で求婚中。" data-name="ルシアン・カムイ"><img src="aku/lucian.jpg" width="320" height="320" loading="lazy" alt="ルシアン・カムイ"></button>
+            <button data-line="鬼の領主で、国で一番の魔力の持ち主。ゲームでは一番危険な敵キャラ。" data-name="オーガー・ベア"><img src="aku/ogre.jpg" width="320" height="320" loading="lazy" alt="オーガー・ベア"></button>
+            <button data-line="オーガーと兄弟。魅了の魔法が得意な「災厄」。イリーナの大の仲良し。" data-name="ヤーシャ・ベア"><img src="aku/yasha.jpg" width="320" height="320" loading="lazy" alt="ヤーシャ・ベア"></button>
+            <button data-line="6年仕える赤髪のメイド。陰からずっとイリーナを見守っている。" data-name="ソフィ"><img src="aku/sophie.jpg" width="320" height="320" loading="lazy" alt="ソフィ"></button>
+            <button data-line="ソフィの弟。セオドアの命令でイリーナの護衛に来た、魔法の先生。" data-name="ミシェル・ベルジュ"><img src="aku/michel.jpg" width="320" height="320" loading="lazy" alt="ミシェル・ベルジュ"></button>
+            <button data-line="セオドアの兄。ゲームでは死んだはずが、呪いのせいで「時の間」にいる。" data-name="レオナルド"><img src="aku/leonardo.jpg" width="320" height="320" loading="lazy" alt="レオナルド"></button>
+        </div>
+        <p class="who" aria-live="polite"><b></b><span></span></p>
+      </div>
+      <div class="part" data-cover="1">
+        <h3>旅は、まだ続いています</h3>
+        <a class="go" href="https://www.pixiv.net/user/8184383/series/276382" target="_blank" rel="noopener">最新話を読む</a>
+        <p><a href="https://youtu.be/INjFfK7_pcI" target="_blank" rel="noopener">1〜3話は、動画でも見られます</a></p>
+        <p class="note">pixivとYouTubeで開きます</p>
       </div>
     </div>
-    <button class="omikuji" id="omikuji">おまかせで1つ見る</button>
+  </section>
 
-    <div class="recent" id="recent" hidden>
-      <h3>最近の絵</h3>
-      <div class="flow" id="flow"></div>
-      <a class="more" href="../bsky.html">ギャラリーで全部見る</a>
+  <section class="shorts" id="shorts">
+    <h2>短い漫画</h2>
+    <div class="stacks">
+      <button class="stack" style="--r:0.7067" data-pages="../manga/tachibanasenpai_01.jpg,../manga/tachibanasenpai_02.jpg,../manga/tachibanasenpai_03.jpg,../manga/tachibanasenpai_04.jpg" data-title="笑顔を見せてよ、橘先輩">
+        <span class="sheets"><img src="../manga/tachibanasenpai_04.jpg" loading="lazy" alt=""><img src="../manga/tachibanasenpai_03.jpg" loading="lazy" alt=""><img src="../manga/tachibanasenpai_02.jpg" loading="lazy" alt=""><img src="../manga/tachibanasenpai_01.jpg" loading="lazy" alt=""></span>
+        <b>笑顔を見せてよ、橘先輩</b><span>4ページ</span>
+      </button>
+      <button class="stack" style="--r:0.8838" data-pages="../host.jpg,../manga/host_02.jpg,../manga/host_03.jpg,../manga/host_04.jpg" data-title="WEB漫画">
+        <span class="sheets"><img src="../manga/host_04.jpg" loading="lazy" alt=""><img src="../manga/host_03.jpg" loading="lazy" alt=""><img src="../manga/host_02.jpg" loading="lazy" alt=""><img src="../host.jpg" loading="lazy" alt=""></span>
+        <b>WEB漫画</b><span>4ページ</span>
+      </button>
     </div>
+  </section>
+
+  <!-- 横に 流れる。まん中の絵の色が 地の色になる -->
+  <section class="illust" id="illust">
+    <div class="bar"><h2>イラスト</h2><a href="../bsky.html">ギャラリーで全部見る</a>
+      <div class="arrows"><button data-d="-1" aria-label="前の絵へ">‹</button><button data-d="1" aria-label="次の絵へ">›</button></div></div>
+    <div class="river" id="river" tabindex="0" role="group" aria-label="イラスト。横に送って見られます">
+      <button class="art cut" style="--r:0.6632;--h:1" data-c="#F9B7C4" data-src="s_trio.webp" data-title="オリジナル"><img src="s_trio.webp" width="1087" height="1639" loading="lazy" alt="腕を組む男性、笑う男性、腰に手を当てた金髪の女の子の3人"></button>
+      <button class="art" style="--r:1.7778;--h:.8" data-c="#CFE6F4" data-src="../manga/fanart_05.jpg" data-title="ファンアート"><img src="../manga/fanart_05.jpg" width="1600" height="900" loading="lazy" alt="大勢のキャラクターがこちらへ駆けてくるファンアート"></button>
+      <button class="art" style="--r:1.7778;--h:.62" data-c="#EBD9B4" data-src="../manga/fanart_01.jpg" data-title="ファンアート"><img src="../manga/fanart_01.jpg" width="1600" height="900" loading="lazy" alt="こたつを囲む部屋のファンアート"></button>
+      <button class="art" style="--r:1.7778;--h:.74" data-c="#E1DD60" data-src="../manga/fanart_03.jpg" data-title="ほめ女子。"><img src="../manga/fanart_03.jpg" width="1600" height="900" loading="lazy" alt="女の子たちが一列に並んで笑っているファンアート"></button>
+      <button class="art" style="--r:1.7778;--h:.66" data-c="#C9D8B0" data-src="../manga/fanart_04.jpg" data-title="ファンアート"><img src="../manga/fanart_04.jpg" width="1600" height="900" loading="lazy" alt="大人数のパーティーのファンアート"></button>
+      <button class="art" style="--r:1.7778;--h:.8" data-c="#F3D9A0" data-src="../manga/fanart_02.jpg" data-title="ファンアート"><img src="../manga/fanart_02.jpg" width="1600" height="900" loading="lazy" alt="ちゃぶ台でオセロをする5人のファンアート"></button>
+    </div>
+    <div class="ticks" id="ticks" aria-hidden="true"></div>
   </section>
 
   <section class="anime" id="anime">
     <h2>アニメ</h2>
     <div class="films">
-      <figure>
-        <button class="art" style="--r:1.7778" data-video="../kotono.mp4" data-title="ことばの教科書" aria-label="「ことばの教科書」を音つきで見る"><video src="../kotono.mp4" autoplay muted loop playsinline preload="metadata"></video></button>
-        <figcaption>ことばの教科書</figcaption>
-      </figure>
-      <figure>
-        <button class="art" style="--r:1.7778" data-video="../diy.mp4" data-title="ただいまDIY中" aria-label="「ただいまDIY中」を音つきで見る"><video src="../diy.mp4" autoplay muted loop playsinline preload="metadata"></video></button>
-        <figcaption>ただいまDIY中</figcaption>
-      </figure>
+      <figure><button data-video="../kotono.mp4" data-title="ことばの教科書" aria-label="「ことばの教科書」を音つきで見る"><video src="../kotono.mp4" autoplay muted loop playsinline preload="metadata"></video></button><figcaption>ことばの教科書</figcaption></figure>
+      <figure><button data-video="../diy.mp4" data-title="ただいまDIY中" aria-label="「ただいまDIY中」を音つきで見る"><video src="../diy.mp4" autoplay muted loop playsinline preload="metadata"></video></button><figcaption>ただいまDIY中</figcaption></figure>
     </div>
     <p class="note">押すと、音つきで見られます</p>
   </section>
 
   <section class="about" id="about">
     <img class="ava" src="../ai.jpg" width="800" height="800" loading="lazy" alt="">
-    <div class="about-text">
+    <div>
       <h2>はぁに</h2>
       <p>漫画家・イラストレーター。北海道に住んでいます。表情がころころ変わるカラー漫画が得意で、短いアニメも作ります。</p>
       <ul class="links">
@@ -139,10 +147,11 @@
       <p class="work">お仕事のご依頼も受けています。<br><a href="../price.html">料金</a>と<a href="../flow.html">流れ</a>を見て、<a href="../index.html#contact">フォーム</a>から送ってください。</p>
     </div>
   </section>
-
 </main>
 
-<footer class="foot"><button class="neko" id="neko" aria-label="猫を押すと、おまかせで1つ見られます"><picture><source srcset="neko_still.webp" media="(prefers-reduced-motion:reduce)"><img src="neko.webp" width="399" height="440" loading="lazy" alt=""></picture></button><span>© 2026 はぁにデザイン工房</span><a href="#top">上へ戻る</a></footer>
+<footer class="foot"><span>© 2026 はぁにデザイン工房</span></footer>
+
+<button class="neko" id="neko" aria-label="猫を押すと、おまかせで1つ見られます"><span class="fuki" aria-hidden="true">押すと、おまかせで1つ見られるよ</span><img src="neko_still.webp" width="399" height="440" alt=""></button>
 
 <dialog class="view" id="view" aria-label="作品を大きく見る">
   <div class="v-bar"><p id="vTitle"></p><button id="vClose">閉じる</button></div>
@@ -151,6 +160,6 @@
   <button class="v-nav v-next" id="vNext" aria-label="次の作品">›</button>
 </dialog>
 
-<script src="portfolio.js"></script>
+<script src="portfolio.js?v=5"></script>
 </body>
 </html>

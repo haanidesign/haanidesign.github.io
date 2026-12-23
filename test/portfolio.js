@@ -30,7 +30,7 @@
     if(e.key === 'ArrowRight') show(at + 1);
   });
   /* おまかせ：絵と アニメと 漫画から 1つ */
-  document.getElementById('omikuji').onclick = document.getElementById('neko').onclick = function(){
+  document.getElementById('neko').onclick = function(){
     var n; do{ n = Math.floor(Math.random() * items.length); }while(n === at);
     show(n); view.showModal(); document.documentElement.style.overflow = 'hidden';
   };
@@ -43,13 +43,101 @@
   }, {passive:true});
 })();
 
-/* 動きを 減らす 設定の人には 止めておく */
-if(matchMedia('(prefers-reduced-motion: reduce)').matches)
-  document.querySelectorAll('video[autoplay]').forEach(function(v){ v.removeAttribute('autoplay'); v.pause(); });
+var STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(STILL) document.querySelectorAll('video[autoplay]').forEach(function(v){ v.removeAttribute('autoplay'); v.pause(); });
 
-/* Bluesky の 新しい絵。読めなければ 段ごと 出さない */
+/* 最初の画面：絵と 色を きりかえる */
 (function(){
-  var box = document.getElementById('recent'), flow = document.getElementById('flow'), MAX = 18;
+  var stage = document.querySelector('.stage'), sc = [].slice.call(stage.querySelectorAll('.scene')), pk = [].slice.call(stage.querySelectorAll('.picks button:not(.stop)'));
+  var now = stage.querySelector('.now'), stop = stage.querySelector('.stop'), at = 0, seen = true, run = !STILL, timer, end;
+  function ink(el){ return getComputedStyle(el).getPropertyValue('--fg').trim(); }
+  function go(i){
+    i = (i + sc.length) % sc.length; if(i === at) return;
+    clearTimeout(end);
+    sc.forEach(function(s, k){ s.classList.remove('in'); s.classList.toggle('on', k === at); s.setAttribute('aria-hidden', k !== i); });
+    var next = sc[i]; at = i;
+    void next.offsetWidth; next.classList.add('in');
+    var c = i === 2 ? '#1E1C14' : ink(next);
+    stage.style.setProperty('--st', c); stage.dataset.ink = c; dispatchEvent(new Event('ink'));
+    now.textContent = next.dataset.title; now.href = next.dataset.href;
+    pk.forEach(function(b, k){ b.setAttribute('aria-current', k === i); });
+    end = setTimeout(function(){ sc.forEach(function(s, k){ s.classList.remove('in'); s.classList.toggle('on', k === at); }); }, STILL ? 0 : 1050);
+  }
+  function plan(){ clearInterval(timer); if(run && seen && !document.hidden) timer = setInterval(function(){ if(!document.getElementById('view').open) go(at + 1); }, 5000); }
+  function label(){ stop.textContent = run ? 'とめる' : 'うごかす'; }
+  pk.forEach(function(b, k){ b.onclick = function(){ go(k); plan(); }; });
+  stop.onclick = function(){ run = !run; label(); plan(); };
+  new IntersectionObserver(function(e){ seen = e[0].isIntersecting; plan(); }).observe(stage);
+  document.addEventListener('visibilitychange', plan);
+  var x = null; stage.addEventListener('touchstart', function(e){ x = e.touches[0].clientX; }, {passive:true});
+  stage.addEventListener('touchend', function(e){ if(x === null) return; var d = e.changedTouches[0].clientX - x; x = null; if(Math.abs(d) > 50){ go(at + (d < 0 ? 1 : -1)); plan(); } }, {passive:true});
+  label();
+})();
+
+/* 上の文字の色と、猫の ひとこと */
+(function(){
+  var head = document.querySelector('.head'), neko = document.getElementById('neko'), im = neko.querySelector('img'), fuki = neko.querySelector('.fuki');
+  var secs = [].slice.call(document.querySelectorAll('main > section'));
+  var say = {manga:'1話から、どうぞ', shorts:'4ページで読めるよ', illust:'横にながれるよ', anime:'音も出るよ', about:'押すと、おまかせで1つ見られるよ'};
+  var links = [].slice.call(document.querySelectorAll('.head nav a')), old = '', small = matchMedia('(max-width:760px),(max-width:1200px) and (orientation:portrait)');
+  function tick(){
+    var cur = secs[0], low = secs[0];
+    secs.forEach(function(s){ var t = s.getBoundingClientRect().top; if(t <= 60) cur = s; if(t <= innerHeight * .6) low = s; });
+    head.style.setProperty('--hd', cur.dataset.ink || '#1E1C14');
+    document.body.classList.toggle('past', scrollY > 40);
+    links.forEach(function(a){ a.setAttribute('aria-current', a.hash === '#' + (cur.id === 'shorts' ? 'manga' : cur.id)); });
+    neko.classList.toggle('up', low !== secs[0]);
+    if(low.id !== old){ old = low.id; if(!small.matches && say[old]) fuki.textContent = say[old]; }
+  }
+  addEventListener('scroll', tick, {passive:true}); addEventListener('resize', tick); addEventListener('ink', tick); tick();
+  if(!STILL){
+    addEventListener('load', function(){ im.src = 'neko.webp'; });
+    neko.addEventListener('pointerenter', function(){ im.src = 'neko2.webp'; });
+    neko.addEventListener('pointerleave', function(){ im.src = 'neko.webp'; });
+  }
+})();
+
+/* 悪役令嬢：表紙の いれかえと 人物 */
+(function(){
+  var cs = document.querySelectorAll('.covers img');
+  var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting) cs[1].classList.toggle('on', e.target.dataset.cover === '1'); }); }, {rootMargin:'-49% 0px -49%'});
+  document.querySelectorAll('.part').forEach(function(p){ io.observe(p); });
+  var fs = [].slice.call(document.querySelectorAll('.faces button')), who = document.querySelector('.who');
+  function pick(b){ fs.forEach(function(f){ f.setAttribute('aria-pressed', f === b); }); who.children[0].textContent = b.dataset.name; who.children[1].textContent = b.dataset.line; }
+  fs.forEach(function(b){ b.onclick = function(){ pick(b); }; }); pick(fs[0]);
+})();
+
+/* イラストの 川：まん中の絵の色に なる */
+var river = (function(){
+  var row = document.getElementById('river'), box = document.getElementById('illust'), tk = document.getElementById('ticks'), cur = -1;
+  function near(){
+    var mid = row.scrollLeft + row.clientWidth * .5, best = 0, d = 1e9;
+    if(row.scrollLeft < 8) return 0;
+    [].forEach.call(row.children, function(c, i){ var v = Math.abs(c.offsetLeft - row.offsetLeft + c.offsetWidth / 2 - mid); if(v < d){ d = v; best = i; } });
+    return best;
+  }
+  function mark(){
+    var i = near(); if(i === cur) return; cur = i;
+    box.style.backgroundColor = row.children[i].dataset.c || '#F4F1E4';
+    [].forEach.call(tk.children, function(t, k){ t.classList.toggle('on', k === i); });
+  }
+  function build(){ tk.textContent = ''; for(var i = 0; i < row.children.length; i++) tk.appendChild(document.createElement('i')); cur = -1; mark(); }
+  row.addEventListener('scroll', mark, {passive:true});
+  document.querySelectorAll('.arrows button').forEach(function(b){ b.onclick = function(){ row.scrollBy({left:b.dataset.d * row.clientWidth * .55, behavior:STILL ? 'auto' : 'smooth'}); }; });
+  /* マウスは つかんで 流せる。動かした ときは 開かない */
+  var sx = null, sl = 0, moved = false;
+  row.addEventListener('pointerdown', function(e){ if(e.pointerType !== 'mouse' || e.button) return; sx = e.clientX; sl = row.scrollLeft; moved = false; });
+  addEventListener('pointermove', function(e){ if(sx === null) return; var d = e.clientX - sx; if(Math.abs(d) > 5){ moved = true; row.classList.add('drag'); row.scrollLeft = sl - d; } });
+  addEventListener('pointerup', function(){ sx = null; row.classList.remove('drag'); });
+  row.addEventListener('click', function(e){ if(moved){ e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  row.addEventListener('dragstart', function(e){ e.preventDefault(); });
+  build();
+  return {row:row, build:build};
+})();
+
+/* Bluesky の 新しい絵を 川の つづきに 流す。読めなければ 足さない */
+(function(){
+  var n = 0, MAX = 18, HS = [.7, .56, .82, .62, .74];
   function media(e){
     if(!e) return [];
     if(e.$type === 'app.bsky.embed.images#view') return (e.images || []).map(function(i){ return {src:i.thumb || i.fullsize, alt:i.alt, ar:i.aspectRatio}; });
@@ -82,42 +170,20 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)
         var p = it.post;
         if(it.reason || !p || it.reply) return;
         media(p.embed).forEach(function(m){
-          if(!m.src || flow.children.length >= MAX) return;
+          if(!m.src || n >= MAX) return;
           var a = document.createElement('a'), r = m.ar ? m.ar.width / m.ar.height : 1, el;
           a.href = 'https://bsky.app/profile/' + p.author.handle + '/post/' + p.uri.split('/').pop();
           a.target = '_blank'; a.rel = 'noopener';
           a.style.setProperty('--r', Math.min(2.2, Math.max(.5, r)).toFixed(3));
-          if(m.playlist && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+          if(m.playlist && !STILL){
             el = document.createElement('video'); el.muted = el.loop = el.playsInline = true; el.poster = m.src; el.dataset.pl = m.playlist;
             el.setAttribute('aria-label', m.alt || 'Bluesky の動画'); io.observe(el);
           }else{ el = new Image(); el.loading = 'lazy'; el.src = m.src; el.alt = m.alt || 'Bluesky に載せた絵'; }
-          a.appendChild(el); flow.appendChild(a);
+          a.style.setProperty('--h', r < .9 ? HS[n % 5] + .16 : HS[n % 5]); n++;
+          a.appendChild(el); river.row.appendChild(a);
         });
       });
-      box.hidden = !flow.children.length;
+      if(n) river.build();
     }).catch(function(){});
 })();
 
-/* 画集の 下の 小さい絵 */
-(function(){
-  var row = document.querySelector('.pages'), ps = [].slice.call(row.children), ts = [].slice.call(document.querySelectorAll('.thumbs button'));
-  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function mark(i){ ts.forEach(function(t, k){ t.setAttribute('aria-current', k === i); }); }
-  function now(){
-    if(row.scrollLeft + row.clientWidth >= row.scrollWidth - 4) return ps.length - 1;
-    var best = 0, d = 1e9;
-    ps.forEach(function(p, i){ var v = Math.abs(p.offsetLeft - ps[0].offsetLeft - row.scrollLeft); if(v < d){ d = v; best = i; } });
-    return best;
-  }
-  ts.forEach(function(t, i){ t.onclick = function(){ row.scrollTo({left:ps[i].offsetLeft - ps[0].offsetLeft, behavior:still ? 'auto' : 'smooth'}); }; });
-  row.addEventListener('scroll', function(){ mark(now()); }, {passive:true});
-  mark(0);
-})();
-
-/* 猫：さわると びっくりする */
-(function(){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var b = document.getElementById('neko'), im = b.querySelector('img');
-  b.addEventListener('pointerenter', function(){ im.src = 'neko2.webp'; });
-  b.addEventListener('pointerleave', function(){ im.src = 'neko.webp'; });
-})();
