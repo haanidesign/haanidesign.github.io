@@ -40,3 +40,7 @@
 #manga .t:first-child .ink:not(.fa) .txt{gap:.3rem}
 #illust .k.fa{flex-grow:1}
 #manga .t:first-child{height:41.5vw}
+#manga .t:first-child{height:39.5vw}
+#manga .t:first-child .k.c37{flex-grow:1.62}#manga .t:first-child .k.c1{flex-grow:1.24}
+#manga .t:first-child .ink:not(.fa){flex-grow:1.1}#manga .t:first-child .k.fa{flex-grow:.74}
+#manga .ink:not(.fa) .txt{padding:0 4.2rem 0 4.9rem}#manga .ink:not(.fa) h2{font-size:3vw}
