@@ -80,3 +80,5 @@ button.run:hover .cv{transform:scale(1.55)!important}
 .name img{right:calc(5rem + 10.6vw)}
 .sns{right:calc(5rem + 14.6vw);top:15%;font-size:min(2.5vw,4.2svh)}
 .sns{right:calc(5rem + 17.6vw)}
+.jk{right:5rem!important;left:-1.6rem!important}.jk .f2{right:auto;left:auto}
+#fanart .t+.s .k.w{flex-grow:1.55}#fanart .t+.s .can{flex-grow:.56}#fanart .t+.s .run{flex-grow:.62}
