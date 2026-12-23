@@ -78,3 +78,5 @@ button.run:hover .cv{transform:scale(1.55)!important}
 .name h1{z-index:0;font-size:min(21.5svh,13.4vw);right:6.6rem}
 .name img{z-index:2;left:auto;right:calc(5rem + 7.6vw);width:min(56vw,102svh)}
 .name img{right:calc(5rem + 10.6vw)}
+.sns{right:calc(5rem + 14.6vw);top:15%;font-size:min(2.5vw,4.2svh)}
+.sns{right:calc(5rem + 17.6vw)}

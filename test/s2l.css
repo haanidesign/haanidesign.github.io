@@ -49,3 +49,5 @@
 .name h1{font-size:min(30svh,14.4vw);right:6rem}
 .name img{width:min(56vw,120svh);left:auto;right:calc(5rem + 7.4vw)}
 .name img{width:min(52vw,112svh);right:calc(5rem + 11vw)}
+.sns{right:calc(5rem + 14.6vw);top:13%;font-size:2.4vw}
+.sns{right:calc(5rem + 18vw);font-size:2.3vw}

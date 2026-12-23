@@ -144,3 +144,5 @@
 /* 題字の 手前に キャラ */
 .p1{--nh:min(127vw,calc(100svh - 40vw));--w:min(100vw,calc(var(--nh)*.79))}
 .name h1{z-index:0;top:calc(var(--nh)*.075);font-size:calc(var(--w)*.325)}.name img{z-index:2}
+.sns{right:4vw;top:calc(var(--nh)*.345);font-size:min(4.4vw,38px)}
+.sns{top:calc(var(--nh)*.336);right:5vw;font-size:min(3.9vw,33px)}.sns a::after{content:"";position:absolute;inset:-5px}
