@@ -24,8 +24,10 @@ a.k:hover .cv,button.k:hover .cv{transform:scale(1.05)}
 .face img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 30%}
 .koto{background:linear-gradient(90deg,#7399FE 50%,#FD98B2 50%)}
 .koto img{position:absolute;left:24%;top:8%;height:190%;width:auto;max-width:none}
-.fuki{position:absolute;background:#fff;border:3.5px solid #111;border-radius:50%;padding:1.5em 1.5em;font-weight:900;writing-mode:vertical-rl;line-height:1.5;font-size:clamp(.85rem,1.25vw,1.25rem);white-space:nowrap}
-.f1{left:4.4rem;bottom:7%;z-index:2}.f2{right:4.6rem;top:9%}.f3{left:2rem;top:1.2rem}
+/* 線は fuki の SVG（太さの ゆれる ペンの線） */
+.fuki svg{position:absolute;overflow:visible}.fuki svg path{fill:#111}.fuki svg path:first-child{fill:#fff}.fuki>span{position:relative;display:block}
+.fuki{position:absolute;padding:1.7em 1.6em;font-weight:900;writing-mode:vertical-rl;line-height:1.5;font-size:clamp(.85rem,1.25vw,1.25rem);white-space:nowrap}
+.f1{left:4.4rem;bottom:7%;z-index:2}.f2{right:4.6rem;top:4%}.f3{left:2rem;top:1.2rem}
 .don{position:absolute;right:5rem;bottom:.3em;font-size:clamp(2rem,5vw,4.6rem);color:#fff;-webkit-text-stroke:.16em #111;paint-order:stroke fill;transform:rotate(-5deg)}
 .say{display:grid;place-content:center;writing-mode:vertical-rl;font-weight:900;font-size:clamp(1rem,1.7vw,1.7rem);line-height:1.9}
 .yl{background:#E1DD60}.pk{background:#F9B7C4}
@@ -72,3 +74,7 @@ a.k:hover .cv,button.k:hover .cv{transform:scale(1.05)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:760px),(orientation:portrait){.r>.k:last-child .cap{left:3.4rem}}
 @media (min-width:761px) and (orientation:portrait){.say{font-size:2.9vw}.txt h2{font-size:5.4vw}.txt{font-size:1.35rem}.txt small{font-size:1rem}.cap{font-size:1.3rem}}
+/* 1話の表紙も 題字が 入る 高さに */
+@media (max-width:760px),(orientation:portrait){#manga .t .k:not(.ink){height:75vw}}
+@media (max-width:760px),(orientation:portrait){.cat img{left:50%;height:68%}.cat .fuki{left:15%;top:.9rem;font-size:max(.85rem,2.2vw)}}
+@media (max-width:760px){#manga .t .k:not(.ink){height:84vw}}
