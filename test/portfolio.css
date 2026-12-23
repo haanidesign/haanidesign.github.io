@@ -117,3 +117,78 @@ h1,h2,h3{font-weight:900;line-height:1.35}
   .v-nav{top:auto;bottom:.4rem;margin:0}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* 名前を でかく、キャラを 重ねる。色は 作品から とる */
+.open{position:relative;overflow:hidden;height:max(62vw,100svh);max-height:78vw;isolation:isolate}
+.head p{font-weight:700}
+.name{position:absolute;z-index:-1;left:0;right:0;top:max(3.6rem,3.4vw);display:flex;justify-content:center;
+  font-size:35vw;line-height:1;letter-spacing:0;white-space:nowrap;color:var(--ink)}
+.name span{width:.93em;text-align:center}
+.cast{display:block;position:absolute;left:50%;bottom:0;width:min(60vw,96svh);transform:translateX(-50%);animation:up .8s cubic-bezier(.2,.9,.25,1) both}
+.cast img{height:auto}
+@keyframes up{from{transform:translate(-50%,22%)}}
+.intro{position:absolute;left:auto;right:var(--pad);top:auto;bottom:2.6vw;writing-mode:vertical-rl;font-size:clamp(.95rem,1.6vw,2rem);line-height:1.75}
+
+.band .sec{padding-top:clamp(3.5rem,6vw,6.5rem);padding-bottom:clamp(3.5rem,6vw,6.5rem)}
+.band .strip-wrap{margin-top:0}
+.band h2,#illust h2,.anime h2{font-size:clamp(3.4rem,11vw,11rem);line-height:1.1}
+.purple{background:#3A2B58;color:#fff}
+.purple .note{color:#d9d2e6}
+.purple :focus-visible{outline-color:var(--yellow)}
+.teal{background:#8FC9C6}
+.teal .strip img{border-color:transparent}
+.band h3{font-size:clamp(1.4rem,2.6vw,2.4rem)}
+.band .serial-text h3{font-size:clamp(1.8rem,3.6vw,3.6rem)}
+
+/* 絵の ふちから のぞく 3人 */
+#illust{padding-top:0}
+.peek-head{position:relative;display:flex;align-items:flex-end;min-height:clamp(9rem,27vw,28rem)}
+.peek-head h2{padding-bottom:.18em}
+.peek{position:absolute;right:3vw;bottom:0;height:100%;width:clamp(9rem,29vw,30rem);overflow:hidden}
+.peek img{height:auto}
+
+/* 「ことばの教科書」の 青と ピンク */
+.anime{margin-top:clamp(4rem,9vw,9rem);padding:clamp(3.5rem,6vw,6.5rem) var(--pad);background:linear-gradient(90deg,#7197FF 50%,#FF9AB2 50%)}
+.anime .films,.anime h2,.anime .note{max-width:calc(1760px - var(--pad)*2);margin-inline:auto}
+.anime h2{margin-bottom:clamp(1.2rem,2.4vw,2.4rem)}
+.anime .films{gap:calc(var(--pad)*2)}
+.anime .art{border:0}
+.anime figcaption{font-size:1.15rem}
+.anime .note{color:var(--ink);font-weight:700}
+.about{margin-top:0}
+
+@media (max-width:760px){
+  .open{height:auto;max-height:none;padding-bottom:0}
+  .name{position:static;font-size:35.5vw;margin-top:.2rem}
+  .cast{position:relative;left:auto;width:100%;transform:none;margin-top:-1vw;animation-name:upsp}
+  .intro{left:44vw;right:auto;bottom:74.5vw;padding:0;writing-mode:horizontal-tb;font-size:4.7vw;line-height:1.45}
+  @keyframes upsp{from{transform:translateY(12%)}}
+  .head p{font-size:.95rem}
+  .band h2,#illust h2,.anime h2{font-size:17vw}
+  .peek-head{min-height:50vw}
+  .peek{width:43vw;right:-1vw}
+  #illust .peek-head h2{font-size:12.2vw}
+  .anime{background:linear-gradient(180deg,#7197FF 52%,#FF9AB2 52%)}
+  .anime .films{gap:1.6rem}
+}
+@media (prefers-reduced-motion:reduce){.cast{animation:none}}
+
+/* 画集：1枚ずつ めくる。となりの絵が 少し のぞく */
+.book{margin:0 calc(var(--pad)*-1)}
+.pages{display:flex;gap:var(--gap);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--pad);padding:0 var(--pad);scrollbar-width:none}
+.pages::-webkit-scrollbar{display:none}
+.page{flex:0 0 min(88%,calc((100svh - 9rem)*1.7778));scroll-snap-align:start;overflow:hidden}
+.page img{height:auto}
+.thumbs{display:flex;gap:.6rem;padding:.8rem var(--pad) 0}
+.thumbs button{width:clamp(3.4rem,8vw,8rem);padding-bottom:.4rem;border-bottom:4px solid transparent}
+.thumbs button[aria-current=true]{border-color:var(--ink)}
+.omikuji{margin-top:1.6rem;padding:.8rem 1.6rem;min-height:48px;background:var(--yellow);font-weight:900;font-size:1.1rem;transition:background-color .2s,color .2s}
+.omikuji:hover{background:var(--ink);color:var(--yellow)}
+@media (max-width:760px){.page{flex-basis:92%}.thumbs button{flex:1;width:auto}}
+
+/* 猫は ページの いちばん下に 立つ */
+.foot{position:relative;align-items:flex-end}
+.neko{position:absolute;right:max(var(--pad),8vw);bottom:0;width:clamp(8rem,17vw,17rem)}
+.foot>a{margin-right:auto;margin-left:1.5rem}
+@media (max-width:760px){.neko{right:.6rem;width:8.4rem}.foot{flex-wrap:wrap;padding-right:9.6rem;padding-top:4rem}.foot>a{margin-left:0}}
+@media (min-width:761px) and (max-width:1180px){.neko{width:8.5rem;right:var(--pad)}.about{padding-bottom:9rem}}

@@ -29,6 +29,11 @@
     if(e.key === 'ArrowLeft') show(at - 1);
     if(e.key === 'ArrowRight') show(at + 1);
   });
+  /* おまかせ：絵と アニメと 漫画から 1つ */
+  document.getElementById('omikuji').onclick = document.getElementById('neko').onclick = function(){
+    var n; do{ n = Math.floor(Math.random() * items.length); }while(n === at);
+    show(n); view.showModal(); document.documentElement.style.overflow = 'hidden';
+  };
   var x = null, y = 0;
   body.addEventListener('touchstart', function(e){ x = e.touches.length > 1 ? null : e.touches[0].clientX; y = e.touches[0].clientY; }, {passive:true});
   body.addEventListener('touchend', function(e){
@@ -91,4 +96,28 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)
       });
       box.hidden = !flow.children.length;
     }).catch(function(){});
+})();
+
+/* 画集の 下の 小さい絵 */
+(function(){
+  var row = document.querySelector('.pages'), ps = [].slice.call(row.children), ts = [].slice.call(document.querySelectorAll('.thumbs button'));
+  var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function mark(i){ ts.forEach(function(t, k){ t.setAttribute('aria-current', k === i); }); }
+  function now(){
+    if(row.scrollLeft + row.clientWidth >= row.scrollWidth - 4) return ps.length - 1;
+    var best = 0, d = 1e9;
+    ps.forEach(function(p, i){ var v = Math.abs(p.offsetLeft - ps[0].offsetLeft - row.scrollLeft); if(v < d){ d = v; best = i; } });
+    return best;
+  }
+  ts.forEach(function(t, i){ t.onclick = function(){ row.scrollTo({left:ps[i].offsetLeft - ps[0].offsetLeft, behavior:still ? 'auto' : 'smooth'}); }; });
+  row.addEventListener('scroll', function(){ mark(now()); }, {passive:true});
+  mark(0);
+})();
+
+/* 猫：さわると びっくりする */
+(function(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var b = document.getElementById('neko'), im = b.querySelector('img');
+  b.addEventListener('pointerenter', function(){ im.src = 'neko2.webp'; });
+  b.addEventListener('pointerleave', function(){ im.src = 'neko.webp'; });
 })();

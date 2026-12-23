@@ -14,7 +14,7 @@
 
 <div class="open" id="top">
   <header class="head">
-    <h1><a href="#top">はぁに</a></h1>
+    <p>漫画・イラスト・アニメ</p>
     <nav aria-label="ページ内">
       <a href="#manga">漫画</a>
       <a href="#illust">イラスト</a>
@@ -22,17 +22,18 @@
       <a href="#about">プロフィール</a>
     </nav>
   </header>
-  <p class="intro">北海道で、<br class="w">ラブコメとギャグの<br>漫画を描いています。</p>
-  <button class="open-art" data-src="open.webp" data-title="悪役令嬢、旅に出る。">
+  <h1 class="name"><span>は</span><span>ぁ</span><span>に</span></h1>
+  <p class="intro">北海道で、<br>ラブコメとギャグの<br>漫画を描いています。</p>
+  <button class="cast" data-src="open.webp" data-title="悪役令嬢、旅に出る。">
     <img src="open.webp" width="2200" height="2110" alt="「悪役令嬢、旅に出る。」のシルバ、メイド姿のイリーナ、狐耳のルシアンが腕を組んで並んでいるイラスト" fetchpriority="high">
   </button>
 </div>
 
 <main>
 
-  <section class="sec" id="manga">
+  <section id="manga">
+    <div class="band purple"><div class="sec">
     <h2>漫画</h2>
-
     <article class="serial">
       <a class="cover" href="https://www.pixiv.net/artworks/128193329" target="_blank" rel="noopener">
         <img src="../manga/akuyaku01_01.jpg" width="800" height="1131" loading="lazy" alt="「悪役令嬢、旅に出る。」第1話の表紙">
@@ -52,6 +53,8 @@
       </div>
     </article>
 
+    </div></div>
+    <div class="band teal"><div class="sec">
     <article class="strip-wrap">
       <h3>笑顔を見せてよ、橘先輩</h3>
       <button class="strip" style="--r:.7067" data-pages="../manga/tachibanasenpai_01.jpg,../manga/tachibanasenpai_02.jpg,../manga/tachibanasenpai_03.jpg,../manga/tachibanasenpai_04.jpg" data-title="笑顔を見せてよ、橘先輩" aria-label="「笑顔を見せてよ、橘先輩」を大きく読む">
@@ -62,6 +65,8 @@
       </button>
     </article>
 
+    </div></div>
+    <div class="band"><div class="sec">
     <article class="strip-wrap">
       <h3>WEB漫画</h3>
       <button class="strip" style="--r:.88" data-pages="../host.jpg,../manga/host_02.jpg,../manga/host_03.jpg,../manga/host_04.jpg" data-title="WEB漫画" aria-label="WEB漫画を大きく見る">
@@ -71,26 +76,31 @@
         <img src="../manga/host_04.jpg" width="1394" height="1600" loading="lazy" alt="4ページ目">
       </button>
     </article>
+    </div></div>
   </section>
 
   <section class="sec" id="illust">
-    <h2>イラスト</h2>
-    <div class="wall">
-      <div class="row">
-        <button class="art" style="--r:1.7778" data-src="../manga/fanart_05.jpg" data-title="ファンアート"><img src="../manga/fanart_05.jpg" width="1600" height="900" loading="lazy" alt="大勢のキャラクターがこちらへ駆けてくるファンアート"></button>
+    <div class="peek-head">
+      <h2>イラスト</h2>
+      <button class="peek" data-src="../hero_chara.png" data-title="オリジナル"><img src="../hero_chara.png" width="1087" height="1639" loading="lazy" alt="腕を組む男性、笑う男性、腰に手を当てた金髪の女の子の3人"></button>
+    </div>
+    <div class="book" id="book">
+      <div class="pages" tabindex="0" role="group" aria-label="イラストの画集。横に送って見られます">
+        <button class="page" data-src="../manga/fanart_05.jpg" data-title="ファンアート"><img src="../manga/fanart_05.jpg" width="1600" height="900" loading="lazy" alt="大勢のキャラクターがこちらへ駆けてくるファンアート"></button>
+        <button class="page" data-src="../manga/fanart_01.jpg" data-title="ファンアート"><img src="../manga/fanart_01.jpg" width="1600" height="900" loading="lazy" alt="こたつを囲む部屋のファンアート"></button>
+        <button class="page" data-src="../manga/fanart_03.jpg" data-title="ほめ女子。"><img src="../manga/fanart_03.jpg" width="1600" height="900" loading="lazy" alt="黄色い建物の前に、女の子たちが一列に並んで笑っているファンアート"></button>
+        <button class="page" data-src="../manga/fanart_04.jpg" data-title="ファンアート"><img src="../manga/fanart_04.jpg" width="1600" height="900" loading="lazy" alt="大人数のパーティーのファンアート"></button>
+        <button class="page" data-src="../manga/fanart_02.jpg" data-title="ファンアート"><img src="../manga/fanart_02.jpg" width="1600" height="900" loading="lazy" alt="ちゃぶ台でオセロをする5人のファンアート"></button>
       </div>
-      <div class="row">
-        <button class="art" style="--r:1.7778" data-src="../manga/fanart_01.jpg" data-title="ファンアート"><img src="../manga/fanart_01.jpg" width="1600" height="900" loading="lazy" alt="こたつを囲む部屋のファンアート"></button>
-        <button class="art" style="--r:1.7778" data-src="../manga/fanart_04.jpg" data-title="ファンアート"><img src="../manga/fanart_04.jpg" width="1600" height="900" loading="lazy" alt="大人数のパーティーのファンアート"></button>
-      </div>
-      <div class="row">
-        <button class="art" style="--r:1.7778" data-src="../manga/fanart_03.jpg" data-title="ほめ女子。"><img src="../manga/fanart_03.jpg" width="1600" height="900" loading="lazy" alt="黄色い建物の前に、女の子たちが一列に並んで笑っているファンアート"></button>
-      </div>
-      <div class="row">
-        <button class="art on-yellow" style="--r:.6632" data-src="../hero_chara.png" data-title="オリジナル"><img src="../hero_chara.png" width="1087" height="1639" loading="lazy" alt="腕を組む男性、笑う男性、腰に手を当てた金髪の女の子の3人"></button>
-        <button class="art" style="--r:1.7778" data-src="../manga/fanart_02.jpg" data-title="ファンアート"><img src="../manga/fanart_02.jpg" width="1600" height="900" loading="lazy" alt="ちゃぶ台でオセロをする5人のファンアート"></button>
+      <div class="thumbs">
+        <button aria-label="1枚目を見る"><img src="../manga/fanart_05.jpg" width="1600" height="900" loading="lazy" alt=""></button>
+        <button aria-label="2枚目を見る"><img src="../manga/fanart_01.jpg" width="1600" height="900" loading="lazy" alt=""></button>
+        <button aria-label="3枚目を見る"><img src="../manga/fanart_03.jpg" width="1600" height="900" loading="lazy" alt=""></button>
+        <button aria-label="4枚目を見る"><img src="../manga/fanart_04.jpg" width="1600" height="900" loading="lazy" alt=""></button>
+        <button aria-label="5枚目を見る"><img src="../manga/fanart_02.jpg" width="1600" height="900" loading="lazy" alt=""></button>
       </div>
     </div>
+    <button class="omikuji" id="omikuji">おまかせで1つ見る</button>
 
     <div class="recent" id="recent" hidden>
       <h3>最近の絵</h3>
@@ -99,7 +109,7 @@
     </div>
   </section>
 
-  <section class="sec" id="anime">
+  <section class="anime" id="anime">
     <h2>アニメ</h2>
     <div class="films">
       <figure>
@@ -132,7 +142,7 @@
 
 </main>
 
-<footer class="foot"><span>© 2026 はぁにデザイン工房</span><a href="#top">上へ戻る</a></footer>
+<footer class="foot"><button class="neko" id="neko" aria-label="猫を押すと、おまかせで1つ見られます"><picture><source srcset="neko_still.webp" media="(prefers-reduced-motion:reduce)"><img src="neko.webp" width="399" height="440" loading="lazy" alt=""></picture></button><span>© 2026 はぁにデザイン工房</span><a href="#top">上へ戻る</a></footer>
 
 <dialog class="view" id="view" aria-label="作品を大きく見る">
   <div class="v-bar"><p id="vTitle"></p><button id="vClose">閉じる</button></div>
