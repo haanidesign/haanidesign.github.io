@@ -1,0 +1,116 @@
+/* 作品を見せる版。黄色は 絵の背景と 同じ色 */
+:root{
+  --yellow:#E1DD60; --ink:#1E1C14; --sub:#5C5748; --wall:#fff; --line:#dcd9cd;
+  --pad:clamp(1rem,4vw,4rem); --gap:clamp(.6rem,1.2vw,1.2rem);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Zen Maru Gothic',sans-serif;font-weight:500;font-size:1rem;line-height:1.9;color:var(--ink);background:var(--wall);overflow-x:clip}
+img,video{display:block;width:100%;height:auto}
+a{color:inherit;text-underline-offset:.3em;text-decoration-thickness:1.5px}
+a:hover{text-decoration-thickness:4px;text-decoration-color:var(--yellow)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+ul{list-style:none}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+::selection{background:var(--yellow)}
+h1,h2,h3{font-weight:900;line-height:1.35}
+
+/* はじまり：絵の黄色が そのまま ページになる */
+.open{background:var(--yellow)}
+.head{display:flex;align-items:center;justify-content:space-between;gap:1rem 2rem;padding:1.1rem var(--pad)}
+.head h1{font-size:1.5rem;line-height:1.4}
+.head a{text-decoration:none}
+.head nav{display:flex;gap:clamp(.9rem,2.4vw,2.2rem);font-weight:700}
+.head nav a{white-space:nowrap;padding:.4rem 0}
+.head nav a:hover{text-decoration:underline;text-decoration-color:var(--ink);text-decoration-thickness:3px}
+.open-art{display:block;width:100%;scroll-margin-top:6rem}
+.intro{padding:clamp(1.5rem,3vw,3rem) var(--pad) clamp(3rem,6vw,6rem);font-weight:900;font-size:clamp(1.55rem,4vw,3.4rem);line-height:1.5}
+
+.sec{padding:clamp(4rem,8vw,8rem) var(--pad) 0;max-width:1760px;margin:0 auto;scroll-margin-top:0}
+.sec>h2{font-size:clamp(2.2rem,5vw,4.2rem);margin-bottom:clamp(1.2rem,2.4vw,2.4rem)}
+.sec h3{font-size:clamp(1.15rem,1.6vw,1.5rem)}
+.links{display:flex;flex-wrap:wrap;gap:.3rem 1.6rem;font-weight:700}
+.links a{display:inline-block;padding:.35rem 0}
+.note{font-size:.875rem;color:var(--sub)}
+
+/* 連載 */
+.serial{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.95fr);gap:var(--gap)}
+.cover{display:block;overflow:hidden}
+.serial-text{align-self:end;padding-left:clamp(.6rem,2vw,2.4rem)}
+.serial-text h3{font-size:clamp(1.8rem,3.3vw,3.2rem);margin-bottom:1rem}
+.serial-text .links{flex-direction:column;margin:1.4rem 0 .8rem;font-size:1.1rem}
+
+/* ページを 並べて見せる。漫画なので 右から左 */
+.strip-wrap{margin-top:clamp(3rem,6vw,6rem)}
+.strip-wrap h3{margin-bottom:.9rem}
+.strip{display:flex;align-items:flex-start;direction:rtl;gap:var(--gap);width:100%}
+.strip img{flex:1 1 0;min-width:0;border:1px solid var(--line)}
+
+/* 絵は 切らない。横の幅を 比率で 分けて 高さを そろえる */
+.wall{display:grid;gap:var(--gap)}
+.row{display:flex;gap:var(--gap)}
+.art{display:block;flex:var(--r) 1 0;min-width:0;width:100%;aspect-ratio:var(--r);overflow:hidden}
+.art img,.art video{width:100%;height:100%;object-fit:contain}
+.on-yellow{background:var(--yellow)}
+.on-yellow img{padding:5% 5% 0;object-position:50% 100%}
+.art img,.art video,.cover img,.strip img{transition:opacity .2s}
+.art:hover img,.art:hover video,.cover:hover img,.strip:hover img{opacity:.86}
+
+.recent{margin-top:clamp(3rem,6vw,6rem)}
+.recent[hidden]{display:none}
+.recent h3{margin-bottom:.9rem}
+.flow{display:flex;flex-wrap:wrap;gap:var(--gap)}
+.flow a{flex:var(--r) 1 calc(var(--r)*240px);aspect-ratio:var(--r);overflow:hidden;background:#f1efe6}
+.flow img,.flow video{width:100%;height:100%;object-fit:cover}
+.flow::after{content:'';flex:8 1 0}
+.more{display:inline-block;margin-top:1rem;font-weight:700;padding:.4rem 0}
+
+.films{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.films figcaption{font-weight:700;margin-top:.5rem}
+.films .art{border:1px solid var(--line)}
+#anime .note{margin-top:.6rem}
+
+.about{background:var(--yellow);margin-top:clamp(5rem,10vw,10rem);padding:clamp(3rem,7vw,7rem) var(--pad);
+  display:grid;grid-template-columns:minmax(0,340px) minmax(0,36rem);gap:clamp(1.6rem,5vw,5rem);align-items:center}
+.about h2{font-size:clamp(2rem,4vw,3.2rem);margin-bottom:.6rem}
+.about .links{margin:1.2rem 0}
+.about a:hover{text-decoration-color:var(--ink)}
+.work{border-top:1.5px solid var(--ink);padding-top:1.2rem}
+.work a{font-weight:700}
+.foot{display:flex;justify-content:space-between;gap:1rem;padding:1.4rem var(--pad);background:var(--yellow);font-size:.875rem}
+
+/* 大きく見る */
+.view{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:var(--ink);color:#fff}
+.view[open]{display:flex;flex-direction:column}
+.v-bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.6rem var(--pad);font-weight:700}
+.v-bar button{padding:.5rem 0;min-height:44px;white-space:nowrap;text-decoration:underline;text-underline-offset:.3em}
+.v-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;align-items:center;justify-content:center;padding:0 5rem 1.2rem}
+.v-body>img,.v-body>video{width:auto;height:auto;max-width:100%;max-height:100%}
+.v-body>img[src$=".png"]{background:var(--yellow)}
+.v-body.pages{display:block}
+.v-body.pages>img{width:min(100%,820px);max-height:none;margin:0 auto 1rem;background:#fff}
+.v-nav{position:absolute;top:50%;width:3.5rem;height:3.5rem;margin-top:-1.75rem;font-size:2.4rem;line-height:1}
+.v-nav:hover{color:var(--yellow)}
+.v-prev{left:.6rem}.v-next{right:.6rem}
+.view :focus-visible{outline-color:var(--yellow)}
+
+@media (max-width:760px){
+  .head{flex-wrap:wrap;padding-bottom:.4rem}
+  .head nav{width:100%;justify-content:space-between;font-size:.95rem}
+  /* 正方形に 寄せて、並んだ 子たちを 大きく */
+  .open-art img{aspect-ratio:1.1;object-fit:cover;object-position:12% 50%}
+  .serial{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .serial-text{grid-column:1/-1;padding:.6rem 0 0}
+  .row{flex-direction:column}
+  .row .art{flex:none}
+  .strip{overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(var(--pad)*-1);width:calc(100% + var(--pad)*2);padding:0 var(--pad) .6rem;scroll-padding:var(--pad)}
+  .strip img{flex:0 0 74%;width:74%;scroll-snap-align:start}
+  .films{grid-template-columns:1fr;gap:1.4rem}
+  .flow a{flex-basis:calc(var(--r)*130px)}
+  .about{grid-template-columns:1fr}
+  .ava{width:46%}
+  .v-body{padding:0 .5rem 4.4rem}
+  .v-body.pages{padding-bottom:4.4rem}
+  .v-nav{top:auto;bottom:.4rem;margin:0}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
