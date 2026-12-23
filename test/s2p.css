@@ -43,19 +43,13 @@
 #illust .gal .in{left:5rem;right:0}#anime .s .yl .in{left:5rem;right:0}
 .txt p{word-break:auto-phrase;text-wrap:pretty}
 #manga .s>.k:first-child .in{left:-1.2rem}
-/* アニメの 見出し */
-#anime .t{height:39vw}#anime .t .fa{flex-grow:.36}#anime .t .moon{flex-grow:.95}
-#anime .t .k.w .in{right:-1.5rem;left:-1.5rem}
-#anime .t .fa{flex-grow:.44}
-/* 漫画・イラストの 見出し */
+/* 漫画の 見出し */
 #manga .t:first-child{height:39.5vw}
 #manga .t:first-child .k.fa{flex:.42 1 0;background:#111}
 #manga .t:first-child .k.c1{flex:1.12 1 0;background:#E1DD60}#manga .t:first-child .k.c37{flex:1.18 1 0}
 #manga .t:first-child .ink:not(.fa){flex:1.02 1 0}
 #manga .c1 .in{left:-1.6rem;right:-1.6rem}
-#illust .fa{flex-grow:.42}#illust .cub .in{right:-2rem}
 #manga .t:first-child{height:38vw}
 #manga .t:first-child .k.fa{flex-grow:.6}#manga .t:first-child .ink:not(.fa){flex-grow:.98}
 #manga .fa h2.in{font-size:min(5vw,6rem);letter-spacing:.06em}
-#illust .k.fa{flex-grow:.72}
 #illust .gal{flex-grow:.74}

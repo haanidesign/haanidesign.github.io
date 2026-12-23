@@ -6,7 +6,7 @@ h1,h2,.don{font-family:'Dela Gothic One',sans-serif;font-weight:400;line-height:
 .p1{height:100svh;min-height:600px;grid-template-rows:59fr 41fr}
 /* 斜めの コマ。両はしは 紙の外へ にがす */
 .r{--s:-7deg;display:flex;flex-direction:row-reverse;gap:14px;margin:0 -5rem;min-height:0}
-.r:nth-child(even){--s:5deg}
+.r:nth-of-type(even){--s:5deg}
 .r.t{height:min(80svh,46vw)}.r.s{height:min(56svh,33vw)}.r.last{height:auto;min-height:24rem}
 .k{flex:1 1 0;min-width:0;position:relative;overflow:hidden;border:5px solid #111;transform:skewX(var(--s));background:#fff;display:block;text-decoration:none;text-align:left;padding:0}
 .k.w{flex-grow:1.6}
@@ -67,7 +67,7 @@ a.k:hover .cv,button.k:hover .cv{transform:scale(1.05)}
 .moon .cv{object-position:50% 62%}
 
 .can .in{background:#fdfcff}.can .cv{object-fit:contain}
-#fanart .fa{flex-grow:.32}.can{flex-grow:.95}
+.can{flex-grow:.95}
 
 @media (min-width:761px) and (orientation:landscape){.fa h2.in{right:5rem!important;left:0!important}}
 .run{flex-grow:.95}.r.s .can{flex-grow:.75}
@@ -92,3 +92,15 @@ picture{display:contents}
 #manga .s .k .cv{object-position:0 0}#manga .web .cv{object-position:0 50%}
 #fanart .can{flex-grow:.6}.can .cv{object-position:50% 12%}
 .fa h2.in{font-weight:400}
+
+/* 見出しは 段ごとに 見せ方を 変える（漫画だけ 黒い たてコマ） */
+#illust,#fanart{position:relative}
+.mi{margin:0;pointer-events:none;white-space:nowrap}
+/* イラスト：絵の 空に 大きく */
+#illust .mi{position:absolute;z-index:3;right:4vw;top:3.2vw;font-size:9.6vw;line-height:1;color:#111;transform:rotate(-4deg);-webkit-text-stroke:.09em #fff;paint-order:stroke fill}
+/* ファンアート：ふきだし */
+#fanart .mi{position:absolute;z-index:3;left:2vw;top:2.4vw;width:19vw;aspect-ratio:878/566;display:grid;place-content:center;background:url(fuki_y.webp) 50%/100% 100% no-repeat;font:900 2vw/1.4 'Zen Maru Gothic',sans-serif}
+/* アニメ：フィルム */
+#anime .mi{position:relative;height:7.4vw;background:#111;color:#fff;display:grid;place-content:center;font-size:3.6vw;line-height:1;letter-spacing:.5em;text-indent:.5em}
+#anime .mi::before,#anime .mi::after{content:'';position:absolute;left:0;right:0;height:1vw;background:repeating-linear-gradient(90deg,#fff 0 1.5vw,#0000 1.5vw 3vw)}
+#anime .mi::before{top:.55vw}#anime .mi::after{bottom:.55vw}

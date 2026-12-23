@@ -34,11 +34,9 @@
 #illust .gal{flex-grow:.95}#illust .gal .in,#anime .s .yl .in{font-size:2vw}
 #fanart .t+.s .can{flex-grow:.72}
 #manga .s .k:first-child{flex-grow:1.15}#manga .s>.k:first-child .in{left:-.6rem;right:5rem}
-#anime .t .fa{flex-grow:.62}#anime .t .moon{flex-grow:1.05}
 #manga .t:first-child{height:37vw}
 #manga .t:first-child .k.fa{flex:.85 1 0}#manga .t:first-child .k.c1,#manga .t:first-child .k.c37{flex:1.3 1 0}#manga .t:first-child .ink:not(.fa){flex:1.25 1 0}
 #manga .t:first-child .ink:not(.fa) .txt{gap:.3rem}
-#illust .k.fa{flex-grow:1}
 #manga .t:first-child{height:41.5vw}
 #manga .t:first-child{height:39.5vw}
 #manga .t:first-child .k.c37{flex-grow:1.62}#manga .t:first-child .k.c1{flex-grow:1.24}
