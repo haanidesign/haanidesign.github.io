@@ -24,9 +24,8 @@ a.k:hover .cv,button.k:hover .cv{transform:scale(1.05)}
 .face img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 30%}
 .koto{background:linear-gradient(90deg,#7399FE 50%,#FD98B2 50%)}
 .koto img{position:absolute;left:24%;top:8%;height:190%;width:auto;max-width:none}
-/* 線は fuki の SVG（太さの ゆれる ペンの線） */
-.fuki svg{position:absolute;overflow:visible}.fuki svg path{fill:#111}.fuki svg path:first-child{fill:#fff}.fuki>span{position:relative;display:block}
-.fuki{position:absolute;padding:1.7em 1.6em;font-weight:900;writing-mode:vertical-rl;line-height:1.5;font-size:clamp(.85rem,1.25vw,1.25rem);white-space:nowrap}
+/* 線は はぁにさんの 漫画の ふきだし から とった もの */
+.fuki{position:absolute;display:grid;place-content:center;width:6.3em;aspect-ratio:566/878;background:url(fuki.webp) 50%/100% 100% no-repeat;font-weight:900;writing-mode:vertical-rl;line-height:1.5;font-size:clamp(.85rem,1.25vw,1.25rem);white-space:nowrap}
 .f1{left:4.4rem;bottom:7%;z-index:2}.f2{right:4.6rem;top:4%}.f3{left:2rem;top:1.2rem}
 .don{position:absolute;right:5rem;bottom:.3em;font-size:clamp(2rem,5vw,4.6rem);color:#fff;-webkit-text-stroke:.16em #111;paint-order:stroke fill;transform:rotate(-5deg)}
 .say{display:grid;place-content:center;writing-mode:vertical-rl;font-weight:900;font-size:clamp(1rem,1.7vw,1.7rem);line-height:1.9}
@@ -79,3 +78,6 @@ a.k:hover .cv,button.k:hover .cv{transform:scale(1.05)}
 @media (max-width:760px),(orientation:portrait){.cat img{left:50%;height:68%}.cat .fuki{left:15%;top:.9rem;font-size:max(.85rem,2.2vw)}}
 @media (max-width:760px),(orientation:portrait){#manga .t .k:first-child .in{right:2.4rem}}
 #manga .t .k:first-child{background:#E1DD60}
+.cat .fuki{width:10.4em;aspect-ratio:878/566;background-image:url(fuki_y.webp)}
+@media (max-width:760px),(orientation:portrait){.f2{padding:0}}
+@media (max-width:760px),(orientation:portrait){.f2{right:2.6rem;top:3%;font-size:2.7vw}.koto img{left:10%;top:14%}}
