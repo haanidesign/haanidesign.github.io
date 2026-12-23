@@ -80,5 +80,5 @@ button.run:hover .cv{transform:scale(1.55)!important}
 .name img{right:calc(5rem + 10.6vw)}
 .sns{right:calc(5rem + 14.6vw);top:15%;font-size:min(2.5vw,4.2svh)}
 .sns{right:calc(5rem + 17.6vw)}
-.jk{right:5rem!important;left:-1.6rem!important}.jk .f2{right:auto;left:auto}
+.jk{right:5rem!important;left:-.9rem!important}.jk img{object-position:50% 62%}.jk .f2{right:.8vw;top:5%;width:9.4em;aspect-ratio:878/566;writing-mode:horizontal-tb;background-image:url(fuki_y.webp);font-size:clamp(.8rem,1.15vw,1.4rem);text-align:center}
 #fanart .t+.s .k.w{flex-grow:1.55}#fanart .t+.s .can{flex-grow:.56}#fanart .t+.s .run{flex-grow:.62}

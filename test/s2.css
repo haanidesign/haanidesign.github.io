@@ -126,4 +126,4 @@ picture{display:contents}
 .sns a:hover,.sns a:focus-visible{transform:skewX(-7deg) scale(1.07)}
 .sns .sx span{display:none}
 /* 1ページ目の アニメの コマ */
-.jk{background:#E1DD60}.jk img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:60% 30%}
+.jk{background:#A9DCE8}.jk img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:60% 30%}
