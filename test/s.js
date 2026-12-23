@@ -33,3 +33,10 @@ var show = (function(){
   return go;
 })();
 if(STILL) document.querySelectorAll('video[autoplay]').forEach(function(v){ v.removeAttribute('autoplay'); v.pause(); });
+
+/* 重い動画は、見えた ときだけ 読んで 流す */
+if(!STILL) (function(){
+  var io = new IntersectionObserver(function(es){ es.forEach(function(e){ var v = e.target;
+    if(e.isIntersecting){ if(!v.src) v.src = v.dataset.lz; v.play().catch(function(){}); } else v.pause(); }); }, {rootMargin:'120px'});
+  document.querySelectorAll('video[data-lz]').forEach(function(v){ io.observe(v); });
+})();
