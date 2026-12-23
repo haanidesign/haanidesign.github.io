@@ -192,3 +192,29 @@ h1,h2,h3{font-weight:900;line-height:1.35}
 .foot>a{margin-right:auto;margin-left:1.5rem}
 @media (max-width:760px){.neko{right:.6rem;width:8.4rem}.foot{flex-wrap:wrap;padding-right:9.6rem;padding-top:4rem}.foot>a{margin-left:0}}
 @media (min-width:761px) and (max-width:1180px){.neko{width:8.5rem;right:var(--pad)}.about{padding-bottom:9rem}}
+
+/* 大きい文字は 最初の「はぁに」だけ。見出しも 絵も 画面に おさまる 大きさに */
+.band h2,#illust h2,#illust .peek-head h2,.anime h2{font-size:clamp(1.7rem,3vw,2.8rem)}
+.band .sec,.anime{padding-top:clamp(2.6rem,4.5vw,4.5rem);padding-bottom:clamp(2.6rem,4.5vw,4.5rem)}
+.sec{max-width:1240px}
+.band h2,.anime h2{margin-bottom:1.2rem}
+.band .serial-text h3{font-size:clamp(1.6rem,2.5vw,2.4rem)}
+.band h3{font-size:clamp(1.2rem,1.8vw,1.6rem)}
+.serial{grid-template-columns:minmax(0,.8fr) minmax(0,.8fr) minmax(0,1fr)}
+.peek-head{min-height:clamp(7rem,13vw,12rem)}
+.peek{width:clamp(7.5rem,14vw,13rem);right:0}
+.peek-head h2{padding-bottom:.5em}
+.page{flex-basis:min(72%,calc(62svh*1.7778))}
+.thumbs button{width:clamp(3.4rem,6vw,6rem)}
+.anime .films,.anime h2,.anime .note{max-width:calc(1240px - var(--pad)*2)}
+.flow a{flex-basis:calc(var(--r)*180px)}
+.about{grid-template-columns:minmax(0,230px) minmax(0,36rem);justify-content:center}
+@media (max-width:760px){
+  .serial{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .page{flex-basis:86%}
+  .strip img{flex-basis:58%;width:58%}
+  .flow a{flex-basis:calc(var(--r)*110px)}
+  .about{grid-template-columns:1fr}
+  .peek{width:32vw}.peek-head{min-height:33vw}
+}
+@media (min-width:1181px){.neko{width:clamp(8rem,11vw,12rem)}}
