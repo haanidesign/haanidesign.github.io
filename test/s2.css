@@ -91,3 +91,4 @@ picture{display:contents}
 #manga .s>.k:first-child .in{left:-1.8rem;right:4.6rem}
 #manga .s .k .cv{object-position:0 0}#manga .web .cv{object-position:0 50%}
 #fanart .can{flex-grow:.6}.can .cv{object-position:50% 12%}
+.fa h2.in{font-weight:400}

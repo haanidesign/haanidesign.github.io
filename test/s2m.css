@@ -112,3 +112,23 @@
 #anime .t .k.fa{flex:.62 1 0}#anime .t .k.w{flex:1.4 1 0}#anime .t .k.moon{flex:1.22 1 0}
 #anime .fa .in{right:calc(var(--o) - .5vw)}
 #anime .t .k.moon .in{right:-3.6vw}
+/* 漫画・イラストの 見出し */
+#manga .t:first-child .k.fa{flex:.6 1 0;--h:76vw;background:#111}
+#manga .t:first-child .k.c37{flex:1.86 1 0;--h:76vw}
+#manga .t:first-child .k.ink:not(.fa){flex:1.05 1 0;--h:76vw;background:#fff;color:#111;border:var(--ln) solid #111}
+#manga .ink:not(.fa) .in.txt{inset:0;padding:0 2vw 0 4.4vw;gap:1.8vw}
+#manga .ink:not(.fa) h2{font-size:min(4.9vw,50px)}
+#manga .ink .txt p{font-size:min(2.9vw,24px)}#manga .ink small{white-space:normal;line-height:1.4}
+#manga .ink .go a{color:#111;border:var(--ln) solid #111;font-size:min(3.2vw,25px)}#manga .ink .go a:first-child{background:#111;color:#fff}
+#manga .fa .in,#illust .fa .in{left:0;right:calc(var(--o) - .7vw)}
+#illust .r{--s:-6deg}
+#illust .k.fa{flex:.62 1 0;--h:70vw}
+#illust .k.cub{flex:3.1 1 0;--h:70vw;--s:-6deg;border-right:var(--ln) solid #111}
+#illust .cub .in{left:var(--o);right:-4vw}
+#illust .gal{right:calc(var(--o) + 19vw);bottom:3.5vw}
+#manga .fa h2.in{font-size:min(8.4vw,72px);letter-spacing:.06em}
+#manga .ink:not(.fa) .in.txt{padding-right:3vw}
+#manga .ink small{word-break:auto-phrase}
+#manga .t:first-child .k.c37{flex-grow:2}
+#manga .fa h2.in{font-size:min(7.4vw,64px)}
+#illust .fa h2.in,#fanart .fa h2.in,#anime .fa h2.in{font-size:min(5.6vw,46px)}
