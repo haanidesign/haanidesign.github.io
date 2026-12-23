@@ -26,3 +26,5 @@
 .last .pro.in{padding:1.4rem 9.6rem 1.4rem 7.4rem}
 #anime .cv[data-lz*=kotono]{object-position:50% 12%}
 .f1{left:4.9rem;bottom:2%;font-size:1.6vw}.face img{object-position:0 30%;left:1.2rem;width:calc(100% - 1.2rem)}
+.face img{left:auto;right:0;width:auto;height:88%}.f1{left:4.8rem}
+.r.t .ink:not(.fa){flex-grow:1.7}.r.t .c1{flex-grow:1.2}.ink .txt{padding:0 3.8rem}.ink .go a{padding:.4rem .5rem;font-size:.8rem}
