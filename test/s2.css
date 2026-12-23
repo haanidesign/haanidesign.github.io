@@ -104,3 +104,24 @@ a.k:hover .cv,button.k:hover .cv{transform:scale(1.05)}
 @media (min-width:761px) and (orientation:landscape){.fa h2.in{right:5rem!important;left:0!important}}
 .run{flex-grow:.95}.r.s .can{flex-grow:.75}
 @media (max-width:760px),(orientation:portrait){.run{flex:1 0 100%!important}.run .cap{left:5.4rem!important}#anime a.yl{height:26vw!important;flex:1 0 100%}#anime a.yl .say{writing-mode:horizontal-tb;font-size:4.2vw}}
+
+/* ---- スマホ・タブレット縦：コマを 減らして、2つずつ 並べる ---- */
+@media (max-width:760px),(orientation:portrait){
+  .k.nosp,.r:not(:has(>.k:not(.nosp))){display:none!important}
+  .r .k.hf{flex:1 1 40%!important;height:50vw!important;min-height:0}
+  .p1 .a,.p1 .b{height:auto}
+  .p1{display:flex;flex-wrap:wrap;flex-direction:row-reverse;overflow:hidden;gap:9px}
+  .p1 .r{display:contents}
+  .p1 .name{flex:1 0 100%!important;height:74vw;--s:-5deg}
+  .p1 .name{margin:0 -2.4rem}.p1 .hf{--s:-5deg}.p1 .face{margin-right:-2.4rem}.p1 .hf:not(.face){margin-left:-2.4rem}
+  .p1 .k{animation:none}
+  .face .cv,.face img{object-position:50% 30%!important}.f1{left:auto!important;right:2.8rem;top:auto!important;bottom:4%;font-size:2.7vw!important}
+  .r.t .cub{height:62vw}.r.t .gal,#anime a.yl.hf{height:auto}.r.t .gal{height:20vw}
+  #anime a.yl.hf{height:50vw!important}#anime a.yl .say{font-size:3.8vw}
+  .r .k.hf .cap{font-size:max(.72rem,1.6vw);bottom:.6rem;left:2.9rem!important}
+  .r>.k.hf:not(:last-child) .cap{left:3.9rem!important}
+  .last .k.yl{height:40vw!important}
+}
+@media (max-width:760px){.k[data-video] .cap::before{content:'▶';margin-right:.4em;font-size:.85em}}
+@media (max-width:760px),(orientation:portrait){.p1{min-height:0;align-content:flex-start}.f1{right:auto!important;left:3.9rem!important;bottom:3%!important;font-size:2.5vw!important}.face img{transform:translateX(5%)}}
+@media (max-width:760px),(orientation:portrait){.face{background:#86C5C8}}
