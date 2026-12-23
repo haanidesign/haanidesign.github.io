@@ -1,10 +1,11 @@
 var STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* 見本の 行き来 */
 (function(){
-  var L = ['portfolio','s2','s3','s4','s5','s6'], me = L.indexOf(location.pathname.split('/').pop().replace('.html',''));
-  if(me < 0) return;
+  var L = ['portfolio','index','s3','s4','s5','s6'], me = L.indexOf(location.pathname.split('/').pop().replace('.html',''));
+  if(me < 0 || L[me] === 'index') return;
+  function to(i){ i = L[i % 6]; return i === 'index' ? './' : i + '.html'; }
   var b = document.createElement('div'); b.className = 'sbar';
-  b.innerHTML = '<a href="' + L[(me + 5) % 6] + '.html" aria-label="前の見本">‹</a><b>見本 ' + (me + 1) + ' / 6</b><a href="' + L[(me + 1) % 6] + '.html" aria-label="次の見本">›</a><a href="list.html">一覧</a>';
+  b.innerHTML = '<a href="' + to(me + 5) + '" aria-label="前の見本">‹</a><b>見本 ' + (me + 1) + ' / 6</b><a href="' + to(me + 1) + '" aria-label="次の見本">›</a><a href="list.html">一覧</a>';
   document.body.appendChild(b);
 })();
 /* 大きく見る */
