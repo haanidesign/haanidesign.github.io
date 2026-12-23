@@ -183,3 +183,4 @@ h3{font-size:clamp(1.3rem,2vw,1.8rem)}
   .home{display:block}.head nav{width:auto;gap:1.6rem}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (min-width:761px) and (orientation:landscape){.ctrl{bottom:4rem}}

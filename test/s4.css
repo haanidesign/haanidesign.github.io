@@ -1,0 +1,35 @@
+/* 緑の カッターマットの 上に 作品を ちらかす */
+body{background:#1F5648;color:#22201a;font-family:'Zen Maru Gothic',sans-serif;font-weight:500;line-height:1.7;overflow-x:hidden}
+.mat{position:relative;height:100svh;min-height:600px;overflow:hidden;background:
+ linear-gradient(rgba(235,226,150,.38) 1px,transparent 1px) 0 0/100% 120px,linear-gradient(90deg,rgba(235,226,150,.38) 1px,transparent 1px) 0 0/120px 100%,
+ linear-gradient(rgba(235,226,150,.13) 1px,transparent 1px) 0 0/100% 24px,linear-gradient(90deg,rgba(235,226,150,.13) 1px,transparent 1px) 0 0/24px 100%,#1F5648}
+h1{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;font-weight:900;font-size:min(34vw,64svh);line-height:1;color:rgba(235,226,150,.2);pointer-events:none}
+h1 span{width:.95em;text-align:center}
+.it{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:calc(var(--w)*1vw);transform:rotate(var(--r));display:block;color:inherit;text-decoration:none;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;transition:left .7s cubic-bezier(.2,.9,.25,1),top .7s cubic-bezier(.2,.9,.25,1),width .7s,transform .35s;padding:0;text-align:left}
+.it>img,.it>video{width:100%;height:auto;pointer-events:none}
+.it:hover{transform:rotate(calc(var(--r)*.4)) scale(1.03)}
+.it.hold{cursor:grabbing;transform:rotate(0) scale(1.06);transition:transform .15s;filter:drop-shadow(0 18px 14px rgba(0,0,0,.35))}
+.print{background:#fff;padding:.7vw!important;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+.book{filter:drop-shadow(5px 5px 0 #fff) drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+.gen{background:#fff;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+.book b,.gen b{position:absolute;left:50%;bottom:-.7em;transform:translateX(-50%) rotate(-3deg);background:rgba(249,183,196,.94);padding:0 1em;font:400 clamp(.85rem,1.2vw,1.2rem)/1.9 'Yomogi',cursive;white-space:nowrap}
+.book b{background:rgba(225,221,96,.96)}
+.tab{background:#1b1b1d;padding:.9vw!important;border-radius:1vw;filter:drop-shadow(0 5px 5px rgba(0,0,0,.4))}
+.stk{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+.memo{background:#FFF6B8;padding:1.1vw 1.3vw;font:400 clamp(.72rem,.98vw,1rem)/1.6 'Yomogi',cursive;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+.memo::before{content:'';position:absolute;left:32%;top:-.8em;width:36%;height:1.6em;background:rgba(255,255,255,.55);transform:rotate(-2deg)}
+.memo h2{font-size:1.7em;font-weight:400}.memo .links{display:flex;flex-wrap:wrap;gap:0 .9em;margin:.3em 0}
+.memo a{color:#A3262B}
+.ui{position:absolute;right:1rem;bottom:.8rem;z-index:80;display:flex;align-items:center;gap:1rem;color:#fff;font-weight:700;font-size:.875rem;pointer-events:none}
+.ui button{pointer-events:auto;background:#E1DD60;color:#22201a;font-weight:900;font-size:1rem;padding:.6rem 1.4rem}
+.ui button:hover{background:#fff}
+.neko{z-index:60!important}
+@media (max-width:760px),(orientation:portrait){
+  .mat{height:425vw}
+  h1{align-items:flex-start;padding-top:1vw;font-size:33vw;height:40vw;inset:0 0 auto;color:#E1DD60}
+  .it{left:calc(var(--mx)*1%);top:calc(var(--my)*1%);width:calc(var(--mw)*1vw);touch-action:pan-y}
+  .memo{font-size:3.5vw;padding:3vw}.book b,.gen b{font-size:3.6vw}
+  .print{padding:1.6vw!important}
+  .ui{display:none}
+}
+@media (prefers-reduced-motion:reduce){.it{transition:none}}

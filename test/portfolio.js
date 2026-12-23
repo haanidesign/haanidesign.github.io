@@ -1,3 +1,4 @@
+var STILL;
 /* 押した作品を 大きく見る */
 (function(){
   var view = document.getElementById('view'), body = document.getElementById('vBody'), title = document.getElementById('vTitle');
@@ -43,7 +44,7 @@
   }, {passive:true});
 })();
 
-var STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
+STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(STILL) document.querySelectorAll('video[autoplay]').forEach(function(v){ v.removeAttribute('autoplay'); v.pause(); });
 
 /* 最初の画面：絵と 色を きりかえる */

@@ -1,0 +1,67 @@
+body{background:#fff;color:#111;font-family:'Zen Maru Gothic',sans-serif;font-weight:700;line-height:1.8;overflow-x:clip}
+html{scroll-behavior:smooth}
+a{color:inherit}
+h1,h2,.don{font-family:'Dela Gothic One',sans-serif;font-weight:400;line-height:1.15}
+.pg{display:grid;gap:14px;padding:14px 0;overflow:hidden;scroll-margin-top:0}
+.p1{height:100svh;min-height:600px;grid-template-rows:59fr 41fr}
+/* 斜めの コマ。両はしは 紙の外へ にがす */
+.r{--s:-7deg;display:flex;flex-direction:row-reverse;gap:14px;margin:0 -5rem;min-height:0}
+.r:nth-child(even){--s:5deg}
+.r.t{height:min(80svh,46vw)}.r.s{height:min(56svh,33vw)}.r.last{height:auto;min-height:24rem}
+.k{flex:1 1 0;min-width:0;position:relative;overflow:hidden;border:5px solid #111;transform:skewX(var(--s));background:#fff;display:block;text-decoration:none;text-align:left;padding:0}
+.k.w{flex-grow:1.6}
+.in{position:absolute;inset:-1px -3.4rem;transform:skewX(calc(var(--s)*-1));display:block}
+.r>.k:first-child .in{right:0}.r>.k:last-child .in{left:0}
+.cv{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.cv.top{object-position:50% 8%}
+a.k:hover .cv,button.k:hover .cv{transform:scale(1.05)}
+.name{flex-grow:2.3;background:#E1DD60}
+.name h1{position:absolute;right:7.4rem;top:.1em;writing-mode:vertical-rl;font-size:min(17.5svh,13vw);line-height:1;white-space:nowrap}
+.name img{position:absolute;left:5.5rem;top:5%;width:min(52vw,98svh);max-width:none}
+.name .in::before,.face .in::before{content:'';position:absolute;inset:-20%;background:repeating-conic-gradient(from 0deg at 38% 46%,#0000 0 2.2deg,#111 2.3deg 2.9deg,#0000 3deg 5.1deg);-webkit-mask:radial-gradient(circle at 38% 46%,#0000 46%,#000 78%);mask:radial-gradient(circle at 38% 46%,#0000 46%,#000 78%)}
+.face{background:radial-gradient(circle,#b9b3c8 1.6px,#0000 1.8px) 0 0/8px 8px,#fff}
+.face .in::before{background:repeating-conic-gradient(from 0deg at 60% 50%,#0000 0 2deg,#111 2.1deg 3.4deg,#0000 3.5deg 5deg);-webkit-mask:radial-gradient(circle at 60% 50%,#0000 38%,#000 62%);mask:radial-gradient(circle at 60% 50%,#0000 38%,#000 62%)}
+.face img{position:absolute;left:18%;top:9%;width:105%;max-width:none}
+.koto{background:linear-gradient(90deg,#7399FE 50%,#FD98B2 50%)}
+.koto img{position:absolute;left:24%;top:8%;height:190%;width:auto;max-width:none}
+.fuki{position:absolute;background:#fff;border:3.5px solid #111;border-radius:50%;padding:1.5em 1.5em;font-weight:900;writing-mode:vertical-rl;line-height:1.5;font-size:clamp(.85rem,1.25vw,1.25rem);white-space:nowrap}
+.f1{left:4.4rem;bottom:7%}.f2{right:4.6rem;top:9%}.f3{left:2rem;top:1.2rem}
+.don{position:absolute;right:5rem;bottom:.3em;font-size:clamp(2rem,5vw,4.6rem);color:#fff;-webkit-text-stroke:.16em #111;paint-order:stroke fill;transform:rotate(-5deg)}
+.say{display:grid;place-content:center;writing-mode:vertical-rl;font-weight:900;font-size:clamp(1rem,1.7vw,1.7rem);line-height:1.9}
+.yl{background:#E1DD60}.pk{background:#F9B7C4}
+.pk .cv{object-fit:contain;object-position:50% 100%}
+.ink{background:#111;color:#fff}
+.txt{display:flex;flex-direction:column;justify-content:center;gap:.8rem;padding:1.4rem 5.6rem}
+.txt h2{font-size:clamp(1.7rem,3.4vw,3.4rem)}
+.go{display:flex;flex-wrap:wrap;gap:.5rem}
+.go a{background:#E1DD60;color:#111;text-decoration:none;padding:.4rem 1.2rem;font-weight:900}
+.go a:hover{background:#fff}
+.cap{position:absolute;left:5.4rem;bottom:1rem;background:#fff;border:3px solid #111;padding:.1rem .8rem;font-size:clamp(.85rem,1.2vw,1.1rem)}
+.last .k{min-height:24rem}
+.last .pro{position:static;min-height:100%;margin:0 -3.4rem;padding:2rem 8.4rem 2rem 8rem}
+.pro .links{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem}
+.cat img{position:absolute;left:32%;bottom:0;height:62%;width:auto}
+.cat .fuki{writing-mode:horizontal-tb;left:22%}
+/* 右から 順に コマが 出る */
+.p1 .k{animation:koma .45s cubic-bezier(.2,.9,.3,1) both}
+.p1 .b .k{animation-delay:.24s}.p1 .k:nth-child(2){animation-delay:.12s}.p1 .b .k:nth-child(2){animation-delay:.36s}.p1 .b .k:nth-child(3){animation-delay:.48s}
+@keyframes koma{from{opacity:0;transform:skewX(var(--s)) scale(.9)}}
+@media (max-width:760px),(orientation:portrait){
+  .pg{gap:9px;padding:5px 0}
+  .p1{height:auto;grid-template-rows:none}
+  .r{gap:9px;margin:0 -2.4rem;--s:-5deg}
+  .p1 .a{height:118vw;flex-wrap:wrap}.p1 .name{flex:1 0 100%;height:74vw}.p1 .face{flex:1 0 100%;height:42vw}
+  .p1 .a{row-gap:9px}
+  .p1 .b{height:112vw;flex-wrap:wrap;row-gap:9px}.p1 .b .k{flex:1 1 40%;height:52vw}.p1 .b .w{flex:1 0 100%}
+  .p1 .b .k:nth-child(2){order:3}
+  .name h1{right:3.2rem;font-size:21vw}.name img{left:5.4rem;width:62vw;top:18%}
+  .face img{left:34%;width:52%;top:4%}.f1{left:3.6rem;bottom:auto;top:12%;font-size:3.6vw}.f2{right:3rem;font-size:3.1vw;padding:1.2em}
+  .r.t,.r.s{height:auto;flex-wrap:wrap;row-gap:9px}
+  .r.t .k,.r.s .k{flex:1 1 40%;height:58vw}.r.t .w,.r.s .w{flex:1 0 100%}
+  .r.t .ink,.last .k.w{height:auto!important;min-height:58vw}
+  .ink .in,.last .pro{position:static;margin:0;padding:1.6rem 3.6rem 1.6rem 4rem}
+  #manga .t .ink{order:3}
+  .last .k.yl{height:50vw!important;min-height:0}
+  .cap{left:3.4rem}.w .cap{left:5.8rem}.don{right:6.4rem}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

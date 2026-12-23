@@ -1,0 +1,36 @@
+/* 白い壁に 絵だけ。たてに まわすと 横に 歩く */
+body{background:#ECEAE4;color:#2a2826;font-family:'Shippori Mincho',serif;font-weight:500;line-height:1.9}
+a{color:inherit;text-underline-offset:.3em}
+.room{position:sticky;top:0;height:100svh;min-height:480px;overflow:hidden;background:#ECEAE4}
+.track{position:absolute;inset:0 auto 13svh 0;display:flex;align-items:center;gap:11vw;padding:0 14vw 0 9vw;width:max-content;will-change:transform;z-index:1}
+.floor{position:absolute;inset:auto 0 0;height:13svh;background:#B9B1A2;border-top:7px solid #fbfaf6}
+.wall{width:min(84vw,36rem)}
+.intro h1{font-weight:700;font-size:clamp(4.4rem,11vw,10rem);line-height:1.2;letter-spacing:.1em}
+.intro p{font-size:clamp(1.05rem,1.5vw,1.45rem);margin-top:1rem}
+.fr button,.fr a:not(figcaption a){display:block}
+.fr>button,.fr>a{border:10px solid #2a2826;outline:1px solid #2a2826;background:#fff;padding:clamp(10px,2.2svh,26px);filter:drop-shadow(0 14px 12px rgba(60,50,35,.28))}
+.fr img,.fr video{height:var(--h);width:auto;max-width:none}
+.m{--h:50svh}.l{--h:42svh}.xl{--h:54svh}.s{--h:44svh}.w{--h:20svh}
+.m>a{border-color:#A98B4E;outline-color:#A98B4E}.s>button{border-width:5px}
+.lo{transform:translateY(3svh)}.hi{transform:translateY(-3svh)}
+.fr figcaption{margin-top:1.1rem;font-size:.9rem;line-height:1.7}
+.fr figcaption b{display:block;font-weight:700;font-size:1rem}
+.pair{display:flex;gap:4vw}
+.stackv{display:grid;gap:3svh}.stackv figcaption{margin-top:.5rem}.w>button{padding:8px;border-width:6px}
+.who{align-self:flex-end;margin:0 -5vw;height:62svh}
+.who img{height:100%;width:auto;max-width:none}
+.trio{height:66svh;overflow:hidden}.trio img{height:150%}
+.dark{align-self:stretch;margin:0;padding:0 8vw;background:#1c1b1e;color:#eee;display:flex;align-items:center;gap:6vw;position:relative}
+.dark>p{position:absolute;top:2.4rem;left:3rem;font-size:1.2rem}
+.dark .fr>button{padding:0;border-color:#000;outline:0;filter:none}
+.end h2{font-size:2.4rem}.end .links{display:flex;flex-wrap:wrap;gap:.2rem 1.4rem;margin:1rem 0;font-weight:700}.end .work{border-top:1px solid;padding-top:.8rem;margin-bottom:.8rem}
+.neko{position:absolute;z-index:3;bottom:2svh;left:58vw;height:17svh;width:auto;max-width:none;transition:transform .2s}
+@media (max-width:760px),(orientation:portrait){
+  .m{--h:44svh}.xl{--h:36svh}.l{--h:30svh}.s{--h:38svh}.w{--h:18svh}
+  .m img,.s img{max-width:70vw;height:auto}
+  .xl img,.l img,.l video{height:auto;width:128vw}
+  .l img,.l video{width:112vw}.w img{height:auto;width:76vw}
+  .fr>button,.fr>a{border-width:7px}
+  .who{height:52svh}.neko{left:62vw;height:13svh}
+}
+@media (max-width:760px){.neko{bottom:3.4rem}.floor{height:15svh}}
