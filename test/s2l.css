@@ -28,3 +28,9 @@
 .f1{left:4.9rem;bottom:2%;font-size:1.6vw}.face img{object-position:0 30%;left:1.2rem;width:calc(100% - 1.2rem)}
 .face img{left:auto;right:0;width:auto;height:88%}.f1{left:4.8rem}
 .r.t .ink:not(.fa){flex-grow:1.7}.r.t .c1{flex-grow:1.2}.ink .txt{padding:0 3.8rem}.ink .go a{padding:.4rem .5rem;font-size:.8rem}
+.p1 .a{height:max(calc(100svh - 12px),40vw)}.p1 .b{height:29vw}
+.r>.k:last-child:has(.cv) .cap{left:0;white-space:nowrap}
+.ink .txt{padding:0 4.4rem 0 5rem}.ink .txt h2{font-size:3.3vw}
+#illust .gal{flex-grow:.95}#illust .gal .in,#anime .s .yl .in{font-size:2vw}
+#fanart .t+.s .can{flex-grow:.72}
+#manga .s .k:first-child{flex-grow:1.15}#manga .s>.k:first-child .in{left:-.6rem;right:5rem}

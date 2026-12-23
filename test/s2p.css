@@ -1,0 +1,45 @@
+/* パソコン・横むき：顔が 切れないように コマの 形を 絵に あわせる */
+/* 端の コマの 絵は 画面の 中だけに おさめる */
+.r>.k:last-child:has(.cv)>.in{left:5rem}
+.r>.k:first-child:has(.cv)>.in{right:5rem}
+.r>.k:last-child .cap{left:5.7rem}
+.say{font-size:clamp(1.05rem,1.95vw,2.3rem)}
+.txt p{font-size:clamp(1rem,1.25vw,1.5rem)}
+/* 1段目は 3人が 主役 */
+.p1{height:auto;grid-template-rows:none}
+.p1 .a{height:max(70svh,34vw)}.p1 .b{height:max(38svh,19vw)}
+.name{flex-grow:2.75}
+.name img{width:min(54vw,98svh);left:5.8rem;top:4%}
+.name h1{font-size:min(20svh,12.5vw);right:7rem}
+.face img{height:72%;right:.4rem}
+.f1{left:5.2rem;bottom:auto;top:5%;font-size:clamp(.9rem,1.45vw,1.7rem)}
+/* 2段目 */
+.p1 .b .k:last-child{flex-grow:.85}
+.pk .tri{height:225%;left:9%}
+.koto img{left:7%;top:9%;height:150%}
+.f2{font-size:clamp(.85rem,1.3vw,1.5rem)}
+/* 悪役令嬢：表紙を 2枚とも 全部 見せる */
+#manga .t:first-child{height:43vw}
+#manga .t:first-child .k:not(.ink){flex:1.36 1 0}#manga .t:first-child .ink{flex:1.08 1 0}
+#manga .c1 .in{left:-1rem}#manga .c1 .cv,#manga .c37 .cv{object-position:50% 0}
+.ink .txt{padding:0 5.2rem;gap:1vw}
+.ink .txt h2{font-size:min(2.9vw,3.6rem);white-space:nowrap}
+.ink .go{flex-direction:column;gap:.7vw}.ink .go a{text-align:center;padding:.45em 0;font-size:clamp(.95rem,1.25vw,1.5rem)}
+.ink .go a:first-child{background:#fff}
+#manga .t+.t{height:42vw}
+#manga .s{height:35vw}
+#manga .s .k:first-child{flex-grow:1.02}#manga .s .web{flex-grow:1.75}
+/* イラスト・ファンアート */
+#illust .gal{flex-grow:.6}
+#fanart .t+.s{height:39vw}
+#fanart .t+.s .can{flex-grow:.52}#fanart .t+.s .k.w .cv{object-position:50% 30%}
+.can .cv{object-position:50% 30%}
+/* アニメ */
+#anime .t{height:36vw}#anime .t .moon{flex-grow:1.02}.moon .cv{object-position:50% 60%}
+#anime .s:not(.last){height:36vw}#anime .s .yl{flex-grow:.75}
+.r>.k:last-child:has(.cv) .cap{left:.8rem}
+.name img{left:calc(5.4rem + 2.5vw)}
+.pk .tri{height:206%;top:3%}
+#illust .gal .in{left:5rem;right:0}#anime .s .yl .in{left:5rem;right:0}
+.txt p{word-break:auto-phrase;text-wrap:pretty}
+#manga .s>.k:first-child .in{left:-1.2rem}
