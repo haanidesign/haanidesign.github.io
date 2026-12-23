@@ -105,7 +105,7 @@
 .fa h2.in{font-size:min(5vw,42px)}
 #fanart .s .k.can{flex:1.12 1 0}#manga .s .web .cv{object-position:4% 50%!important}
 /* 漫画の 見出し */
-#manga .t:first-child .k.fa{flex:.6 1 0;--h:76vw;background:#111}
+#manga .t:first-child .k.fa{flex:.6 1 0;--h:76vw}
 #manga .t:first-child .k.c37{flex:1.86 1 0;--h:76vw}
 #manga .t:first-child .k.ink:not(.fa){flex:1.05 1 0;--h:76vw;background:#fff;color:#111;border:var(--ln) solid #111}
 #manga .ink:not(.fa) .in.txt{inset:0;padding:0 2vw 0 4.4vw;gap:1.8vw}
@@ -121,9 +121,26 @@
 
 
 /* 見出し */
+#manga .t:first-child .k.fa{flex-grow:.74}#manga .fa h2.in{font-size:11.5vw;letter-spacing:0}
+#manga .fa .in{right:calc(var(--o) - 1vw)}
 #fanart .t .k{--h:60vw}
-#illust .mi{right:3.5vw;top:4.5vw;font-size:11.4vw}
+#illust .mi{right:3vw;top:4.5vw;font-size:12.4vw}
 #fanart .mi{left:2.5vw;top:2.5vw;width:33vw;font-size:3.7vw}
-#anime .mi{height:12vw;font-size:6vw}
-#anime .mi::before,#anime .mi::after{height:1.7vw;background:repeating-linear-gradient(90deg,#fff 0 2.6vw,#0000 2.6vw 5.2vw)}
-#anime .mi::before{top:.9vw}#anime .mi::after{bottom:.9vw}
+#anime .a1 .k.an{--f:1.05;--h:54vw}#anime .a1 .k.w{--h:54vw}
+.an .in{left:var(--o)!important;right:0!important}
+.an h2{font-size:15vw;top:44%}.an a{font-size:min(2.9vw,22px);bottom:2.6vw}
+#anime .a1 .cv{object-position:46% 50%}
+.an a{font-size:min(2.6vw,21px)}
+#manga .ink:not(.fa) .in.txt{padding-right:3.6vw}
+#manga .t:first-child .k.fa{flex-grow:.66}#manga .fa h2.in{font-size:10.4vw}
+#manga .t:first-child .k.ink:not(.fa){flex-grow:1.12}#manga .ink:not(.fa) .in.txt{padding-right:2.6vw;gap:1.6vw}
+
+#manga .fa h2.in{font-size:9.4vw}#manga .fa .in{right:calc(var(--o) - .5vw)}
+.name .in::before{background:url(ami.svg) 0 100%/auto 100% repeat-x;opacity:.62;-webkit-mask:none;mask:none}
+.face .in::before{background:repeating-linear-gradient(118deg,#88C4C5 0 4vw,#A3D5D4 4vw 8vw);-webkit-mask:none;mask:none}
+.p1 .b .k:last-child{background:#fff}
+.an{background:repeating-linear-gradient(0deg,#E1DD60 0 1.8vw,#EBE88A 1.8vw 3.6vw)}
+.k:has(>.cat){background-size:7vw 7vw,7vw 7vw,auto;background-position:0 0,3.5vw 3.5vw,0 0}
+/* 題字の 手前に キャラ */
+.p1{--nh:min(127vw,calc(100svh - 40vw));--w:min(100vw,calc(var(--nh)*.79))}
+.name h1{z-index:0;top:calc(var(--nh)*.075);font-size:calc(var(--w)*.325)}.name img{z-index:2}

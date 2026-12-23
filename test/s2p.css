@@ -45,7 +45,7 @@
 #manga .s>.k:first-child .in{left:-1.2rem}
 /* 漫画の 見出し */
 #manga .t:first-child{height:39.5vw}
-#manga .t:first-child .k.fa{flex:.42 1 0;background:#111}
+#manga .t:first-child .k.fa{flex:.42 1 0}
 #manga .t:first-child .k.c1{flex:1.12 1 0;background:#E1DD60}#manga .t:first-child .k.c37{flex:1.18 1 0}
 #manga .t:first-child .ink:not(.fa){flex:1.02 1 0}
 #manga .c1 .in{left:-1.6rem;right:-1.6rem}
@@ -53,3 +53,28 @@
 #manga .t:first-child .k.fa{flex-grow:.6}#manga .t:first-child .ink:not(.fa){flex-grow:.98}
 #manga .fa h2.in{font-size:min(5vw,6rem);letter-spacing:.06em}
 #illust .gal{flex-grow:.74}
+
+/* 漫画の 字 */
+#manga .t:first-child .k.fa{flex-grow:.74}
+#manga .fa h2.in{font-size:9.6vw}
+/* 題名は コマの 角に つける */
+.cap,.r>.k:last-child:has(.cv) .cap{bottom:0;border-width:4px 4px 0 0;padding:.1em .9em;line-height:1.8}
+.r>.k:not(:last-child) .cap{left:calc(3.4rem + 1.9vw);border-left-width:4px}
+.r>.k:last-child:has(.cv) .cap{left:0}
+#manga .s>.k:first-child .cap{left:calc(1.2rem + 2.4vw)}
+/* アニメ：白い ところを へらす */
+#anime .a1{height:37vw}#anime .a1 .an{flex-grow:.62}#anime .an .in{left:5rem;right:0}
+#anime .a2{height:28vw}#anime .a2 .k.w{flex-grow:1.72}#anime .a2 .moon{flex-grow:1}
+#anime .a2 .moon .cv{object-position:50% 47%}
+/* 走る：人を 大きく */
+#fanart .run{flex-grow:.62}.run .cv{object-fit:cover;transform:scale(1.5);transform-origin:82% 78%}
+button.run:hover .cv{transform:scale(1.55)!important}
+/* 3人の コマは まん中に */
+.pk .tri{left:50%;height:236%;top:2%;translate:-50% 0}
+.p1 .b .pk{flex-grow:1.35}
+#anime .a2{height:30vw}#anime .a2 .moon .cv{object-position:50% 52%}
+.pk .tri{height:200%;top:4%}#anime .a2 .moon .cv{object-position:50% 48%}
+/* 題字の 手前に キャラ */
+.name h1{z-index:0;font-size:min(21.5svh,13.4vw);right:6.6rem}
+.name img{z-index:2;left:auto;right:calc(5rem + 7.6vw);width:min(56vw,102svh)}
+.name img{right:calc(5rem + 10.6vw)}

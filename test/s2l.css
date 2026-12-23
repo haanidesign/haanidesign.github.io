@@ -42,3 +42,10 @@
 #manga .t:first-child .k.c37{flex-grow:1.62}#manga .t:first-child .k.c1{flex-grow:1.24}
 #manga .t:first-child .ink:not(.fa){flex-grow:1.1}#manga .t:first-child .k.fa{flex-grow:.74}
 #manga .ink:not(.fa) .txt{padding:0 4.2rem 0 4.9rem}#manga .ink:not(.fa) h2{font-size:3vw}
+
+.cap,.r>.k:last-child:has(.cv) .cap{border-width:var(--ln) var(--ln) 0 0}.r>.k:not(:last-child) .cap{border-left-width:var(--ln)}
+#manga .t:first-child .k.fa{flex-grow:.95}
+.an a{font-size:1.7vw}.an h2{font-size:10vw}
+.name h1{font-size:min(30svh,14.4vw);right:6rem}
+.name img{width:min(56vw,120svh);left:auto;right:calc(5rem + 7.4vw)}
+.name img{width:min(52vw,112svh);right:calc(5rem + 11vw)}
