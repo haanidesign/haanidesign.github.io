@@ -91,7 +91,7 @@ a.k:hover .cv,button.k:hover .cv{transform:scale(1.05)}
 @media (max-width:760px),(orientation:portrait){
   .r.t .cub{flex:1 0 100%;height:76vw}.r.t .gal{flex:1 0 100%;height:26vw}.gal .say{writing-mode:horizontal-tb;font-size:4.2vw}
   .r.t .fa{flex:1 0 100%;height:auto;min-height:0}.fa h2.in{position:static;writing-mode:horizontal-tb;padding:1rem;font-size:8vw}
-  #fanart .t .k:last-child,.moon{height:110vw!important;flex:1 0 100%!important}
+  .can,.moon{height:110vw!important;flex:1 0 100%!important}
   .run{height:90vw!important}
   #manga .t+.t .k:first-child{flex:1 0 100%;height:96vw}
 }
@@ -102,3 +102,5 @@ a.k:hover .cv,button.k:hover .cv{transform:scale(1.05)}
   .can .cap,.moon .cap{left:5.4rem!important}
 }
 @media (min-width:761px) and (orientation:landscape){.fa h2.in{right:5rem!important;left:0!important}}
+.run{flex-grow:.95}.r.s .can{flex-grow:.75}
+@media (max-width:760px),(orientation:portrait){.run{flex:1 0 100%!important}.run .cap{left:5.4rem!important}#anime a.yl{height:26vw!important;flex:1 0 100%}#anime a.yl .say{writing-mode:horizontal-tb;font-size:4.2vw}}
