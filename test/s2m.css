@@ -119,7 +119,6 @@
 #manga .t:first-child .k.c37{flex-grow:2}
 #manga .fa h2.in{font-size:min(7.4vw,64px)}
 
-
 /* 見出し */
 #manga .t:first-child .k.fa{flex-grow:.74}#manga .fa h2.in{font-size:11.5vw;letter-spacing:0}
 #manga .fa .in{right:calc(var(--o) - 1vw)}
@@ -146,12 +145,23 @@
 .name h1{z-index:0;top:calc(var(--nh)*.075);font-size:calc(var(--w)*.325)}.name img{z-index:2}
 .sns{right:4vw;top:calc(var(--nh)*.345);font-size:min(4.4vw,38px)}
 .sns{top:calc(var(--nh)*.336);right:5vw;font-size:min(3.9vw,33px)}.sns a::after{content:"";position:absolute;inset:-5px}
-/* 足した 絵 */
-#manga .mao{--s:-6deg}#manga .mao .m10{--f:1;--h:46vw}#manga .mao .m11{--f:1.42;--h:46vw}
-.mao .m10 .cv{object-position:60% 40%}.mao .m11 .in{right:-2vw!important}
-#illust .i2{--s:6deg}.i2 .sofa{--f:1.5;--h:46vw}.i2 .sak{--f:1;--h:46vw}.i2 .sofa .cv{object-position:78% 50%}.i2 .sak .cv{object-position:50% 20%}
-#illust .yubi{--s:-6deg}.yubi .aka,.yubi .ao{--f:1;--h:50vw}
-.yubi .aka .in{left:-1vw!important}.yubi .ao .in{right:-1vw!important}
-#illust .yubi .gal{right:auto;left:50%;bottom:3.5vw;translate:-50% 0;z-index:2}
-.aka{background-size:5vw 5vw,5vw 5vw,auto}.ao{background:repeating-linear-gradient(60deg,#F9B7C4 0 3vw,#FCCBD5 3vw 6vw)}
-.mao .m10 .cv{object-position:0 40%}#manga .mao .m10{--f:1.16}#manga .mao .m10 .in{left:-3vw}
+
+/* 並べ直した コマ */
+#manga .t+.t{--s:-6deg}#manga .t+.t .k{--f:1;--h:46vw}#manga .t+.t .mao{--f:1.5;--h:46vw}#manga .t+.t .h36 .cv{object-position:70% 12%!important}
+#illust .san{--s:-6deg}.san .k{--f:1;--h:50vw}
+#fanart .r.s .k{--h:54vw}#fanart .mi{left:auto;right:2vw;top:1.6vw;width:23vw;font-size:2.6vw}
+#anime .a2 .k{--h:52vw}#anime .a2 .k.an{flex:.86 1 0}#anime .a2 .k.moon{flex:1.12 1 0}#anime .a2 .k.w{flex:1.3 1 0}
+.an h2{font-size:12.5vw}.an a{font-size:min(2.3vw,19px)}
+.sb{display:inline}
+.san .k{--h:41vw}.san .cv{object-position:50% 30%}
+#manga .t+.t .k,#manga .t+.t .mao{--h:49vw}#manga .t+.t .mao .cv{object-position:42% 50%}.mao .cap{font-size:min(2.5vw,17px)}
+#anime .a2 .k{--h:44vw}#anime .a2 .k.an{flex:.6 1 0}#anime .a2 .k.moon{flex:1.36 1 0}#anime .a2 .k.w{flex:1.05 1 0}
+.an h2{font-size:9.6vw}.an a{font-size:min(2.5vw,20px);line-height:1.4;text-align:center}
+#anime .a2 .k{--h:41vw}#anime .a2 .k.an{flex:.74 1 0}#anime .a2 .k.moon{flex:1.5 1 0}#anime .a2 .k.w{flex:1.05 1 0}
+#anime .a2 .moon .cv{object-position:12% 50%}
+#anime .a2 .cap{font-size:min(2.4vw,17px);white-space:nowrap}
+.an h2{font-size:9vw;top:41%}.an a{font-size:min(2.3vw,18px);bottom:1.6vw}
+#anime .a2.r{--s:5deg}#anime .a2 .k{--h:48vw}#anime .a2 .k.an{flex:.72 1 0}#anime .a2 .k.moon{flex:1.42 1 0}#anime .a2 .k.w{flex:1.12 1 0}
+#anime .a2 .moon .cv{object-position:50% 12%}
+.an h2{font-size:10.5vw}
+#anime .a2 .moon .cv{object-position:50% 46%}

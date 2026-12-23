@@ -127,9 +127,7 @@ picture{display:contents}
 .sns .sx span{display:none}
 /* 1ページ目の アニメの コマ */
 .jk{background:#A9DCE8}.jk img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:60% 30%}
-/* 足した 絵 */
-.aka{background:linear-gradient(#ffffff66 2px,#0000 2px) 0 0/2.6vw 2.6vw,linear-gradient(90deg,#ffffff66 2px,#0000 2px) 0 0/2.6vw 2.6vw,#88C4C5}
-.ao{background:repeating-linear-gradient(60deg,#F9B7C4 0 1.6vw,#FCCBD5 1.6vw 3.2vw)}
-.yubi .aka .cv,.yubi .ao .cv{object-fit:contain;object-position:50% 100%}
-.mao .k{background:#fff}
-#manga .mao .k:first-child{background:#fff}
+
+/* 並べ直した コマ */
+.san .k,.mao{background:#fff}
+.sb{display:none}

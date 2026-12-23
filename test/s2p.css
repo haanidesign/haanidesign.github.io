@@ -82,19 +82,23 @@ button.run:hover .cv{transform:scale(1.55)!important}
 .sns{right:calc(5rem + 17.6vw)}
 .jk{right:5rem!important;left:-.9rem!important}.jk img{object-position:50% 62%}.jk .f2{right:.8vw;top:5%;width:9.4em;aspect-ratio:878/566;writing-mode:horizontal-tb;background-image:url(fuki_y.webp);font-size:clamp(.8rem,1.15vw,1.4rem);text-align:center}
 #fanart .t+.s .k.w{flex-grow:1.55}#fanart .t+.s .can{flex-grow:.56}#fanart .t+.s .run{flex-grow:.62}
-/* 足した 絵 */
-#manga .s .k:first-child{flex:1.12 1 0}#manga .s .cafe{flex:.86 1 0}#manga .s .web{flex:1.04 1 0}
-#manga .s .cafe .in{left:-.6vw;right:-.6vw}#manga .s .cafe .cv{object-position:50% 0}
-#manga .mao{height:30vw}.mao .m10{flex:.95 1 0}.mao .m09{flex:1.12 1 0}.mao .m11{flex:1.2 1 0}
-.mao .m09 .in{left:-1vw;right:-1vw}.mao .cv{object-position:50% 40%}
-#illust .i2{height:35vw}.i2 .sofa{flex:1.72 1 0}.i2 .sak{flex:1 1 0}.i2 .sak .cv{object-position:50% 20%}.i2 .sofa .cv{object-position:70% 50%}
-#illust .yubi{height:33vw}.yubi .aka,.yubi .ao{flex:1.25 1 0}#illust .yubi .gal{flex:.62 1 0}
-#illust .yubi .gal .in{left:-1rem;right:-1rem}
-#manga .s{height:37vw}#manga .s .k:first-child{flex:1.04 1 0}#manga .s .cafe{flex:.74 1 0}#manga .s .web{flex:1.24 1 0}
-#manga .s .cafe .cv{object-fit:contain;object-position:50% 50%}#manga .s .cafe .in{left:0;right:0;top:.5vw;bottom:.5vw}
-.mao .m10{flex:1.2 1 0}.mao .cv{object-position:0 40%}
-#illust .yubi .gal .in{font-size:min(2.6vw,3rem)}
-.mao .m10{flex:1.08 1 0}.mao .m09{flex:1.04 1 0}.mao .m11{flex:1.36 1 0}#manga .mao .m11 .in{right:-.4rem}#manga .mao{height:31vw}
-.mao .m10{flex:1 1 0}.mao .m09{flex:1.24 1 0}.mao .m11{flex:1.34 1 0}.mao .m09 .in{left:-.6vw;right:.9vw}
+#manga .s .k:first-child{flex:1.12 1 0}#manga .s .web{flex:1.04 1 0}
+
+#manga .s{height:37vw}#manga .s .k:first-child{flex:1.04 1 0}#manga .s .web{flex:1.24 1 0}
+
 .run .cv{object-fit:contain;transform:scale(1.6) translate(-15%,-11%);transform-origin:50% 50%}
 button.run:hover .cv{transform:scale(1.66) translate(-15%,-11%)!important}
+/* 並べ直した コマ */
+.sofa .cv{object-position:70% 45%}
+#manga .t+.t{height:42vw}#manga .t+.t .h36{flex:1 1 0}#manga .t+.t .mao{flex:1.62 1 0}#manga .t+.t .mao .cv{object-position:50% 40%}
+#manga .s{height:35vw}#manga .s .k:first-child{flex:1.02 1 0}#manga .s .web{flex:1.75 1 0}
+#illust .san{height:43vw}.san .aka,.san .ao{flex:1 1 0}
+#fanart .r.s{height:39vw}#fanart .r.s .k.w{flex:1.62 1 0}#fanart .r.s .can{flex:.72 1 0}#fanart .r.s .run{flex:.62 1 0}
+#fanart .r.s .k.w .cv{object-position:50% 40%}
+#fanart .mi{left:auto;right:1.6vw;top:2.2vw;width:13vw;font-size:1.45vw}
+#anime .a2{height:35vw}#anime .a2 .an{flex:.72 1 0}#anime .a2 .moon{flex:.98 1 0}#anime .a2 .k.w{flex:1.3 1 0}
+#anime .a2 .moon .cv{object-position:50% 50%}
+#illust .san{height:36vw}.san .k{flex:1 1 0}.san .cv{object-position:50% 30%}
+#anime .a2{height:32vw}#anime .a2 .an{flex:.66 1 0}#anime .a2 .moon{flex:1 1 0}#anime .a2 .k.w{flex:1.5 1 0}
+.run .cv{transform:scale(2) translate(-13%,-8%)}button.run:hover .cv{transform:scale(2.06) translate(-13%,-8%)!important}
+.san .kin .cv{object-position:50% 12%}
