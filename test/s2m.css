@@ -1,0 +1,106 @@
+/* スマホ・タブレット縦の コマ割り。線は 細く、段ごとに 大きさと 傾きを 変える */
+:root{--o:9vw;--ln:max(2.5px,.55vw);--gp:max(5px,1.3vw)}
+.nosp,.r:not(:has(>.k:not(.nosp))){display:none!important}
+.pg{gap:var(--gp);padding:0 0 var(--gp)}
+.r,.r.t,.r.s{--s:-7deg;gap:var(--gp);margin:0 calc(var(--o)*-1);height:auto}
+.r .k{border-width:var(--ln);flex:var(--f,1) 1 0;height:var(--h,50vw)}
+/* 絵は 画面の はしから、ななめの 線の むこうまで */
+.r>.k .in{inset:-1px calc(var(--o)*-1)}
+.r>.k:not(:has(~.k:not(.nosp))) .in{left:var(--o)}
+.r>.k:not(.k:not(.nosp)~.k) .in{right:var(--o)}
+/* 題名は コマの 角に 小さく */
+.cap{left:0;bottom:0;border:0;border-top:var(--ln) solid #111;border-right:var(--ln) solid #111;padding:0 .7em;font-size:min(3vw,19px);line-height:1.9}
+.k:has(~.k:not(.nosp)) .cap{left:calc(var(--o) + var(--c,2.4vw));border-left:var(--ln) solid #111}
+.k[data-video] .cap::before{content:'▶';font-size:.8em;margin-right:.4em}
+
+/* 1ページ目：表紙みたいに 大きく */
+.p1{height:auto;min-height:0;grid-template-rows:none;position:relative}
+.p1 .k{animation:none}
+.p1{--nh:min(134vw,calc(100svh - 34vw))}
+.p1 .name{--h:var(--nh)}
+.name h1{right:4.5vw;top:5vw;font-size:calc(var(--nh)*.16)}
+.name img{left:-3vw;top:auto;bottom:-1px;width:calc(var(--nh)*.755)}
+.name .in::before{background:repeating-conic-gradient(from 0deg at 40% 56%,#0000 0 2.2deg,#111 2.3deg 2.8deg,#0000 2.9deg 5.1deg);-webkit-mask:radial-gradient(circle at 40% 56%,#0000 48%,#000 88%);mask:radial-gradient(circle at 40% 56%,#0000 48%,#000 88%)}
+/* ひとことは ナレーションの 四角に */
+.p1 .b .k:last-child{position:absolute;z-index:3;top:4vw;left:4vw;height:auto;flex:none;transform:none;border-width:var(--ln)}
+.p1 .b .k:last-child .in{position:static;transform:none;padding:.9em .6em;font-size:min(3.3vw,24px);line-height:1.75}
+/* 2段目：漫画の子と アニメの子 */
+.p1 .b{--s:6deg}
+.p1 .r.a{display:contents}
+.p1 .name{margin:0 calc(var(--o)*-1);--s:0deg;border-left:0;border-right:0}
+.p1 .name .in{inset:0 var(--o)}
+
+@media screen{
+  .p1{display:flex;flex-flow:row-reverse wrap;padding:0 0 var(--gp)}
+  .p1 .r.b{display:contents}
+  .p1 .name{flex:0 0 calc(100% + var(--o)*2)}
+  .p1 .face,.p1 .kt{flex-basis:30%}
+  .p1 .face{--f:1.25;--h:50vw;--s:6deg;margin-right:calc(var(--o)*-1);order:2}
+  .p1 .kt{--f:1;--h:50vw;--s:6deg;margin-left:calc(var(--o)*-1);order:3}
+  .p1 .face .in{inset:-1px var(--o) -1px calc(var(--o)*-1)!important}
+  .p1 .kt .in{inset:-1px calc(var(--o)*-1) -1px var(--o)!important}
+}
+.face{background:#88C4C5}
+.face .in::before{background:repeating-conic-gradient(from 0deg at 68% 56%,#0000 0 2deg,#111 2.1deg 3.2deg,#0000 3.3deg 5deg);-webkit-mask:radial-gradient(circle at 68% 56%,#0000 40%,#000 74%);mask:radial-gradient(circle at 68% 56%,#0000 40%,#000 74%);z-index:0}
+.face img{inset:auto 0 0 auto;width:42vw;height:auto;z-index:1}
+.koto img{left:-3%;top:auto;bottom:-24vw;height:auto;width:46vw}
+.f1,.f2{font-size:min(3vw,22px)}
+.f1{left:calc(var(--o) + 3.5vw);bottom:2.5vw}
+.f2{right:calc(var(--o) + 3.5vw);top:2vw}
+
+/* 漫画 */
+#manga .t:first-child{flex-wrap:wrap;--s:-4deg}
+#manga .t:first-child .k:not(.ink){--h:76vw;flex:1 1 36%}
+#manga .t:first-child .cv{object-position:50%}
+#manga .c37{background:#E1DD60}
+#manga .t:first-child .c37 .in{left:calc(var(--o) + 1vw);right:0}
+#manga .t:first-child .k:first-child .in{left:calc(var(--o)*-.5)}
+.r .k.ink:not(.fa){order:3;flex:1 0 100%;height:auto;transform:none;border:0;background:#fff;color:#111}
+.ink .in.txt{position:static;transform:none;padding:4.5vw calc(var(--o) + 5vw) 5.5vw;gap:.5rem}
+.ink h2{font-size:7.6vw}.ink h2 br{display:none}
+.ink .txt p,.ink small{font-size:min(3.7vw,24px)}.ink small{font-size:min(3vw,19px)}
+.ink .go{flex-wrap:nowrap;gap:2vw;margin-top:.4rem}
+.ink .go a{flex:1;text-align:center;white-space:nowrap;padding:.65em .2em;border:var(--ln) solid #111}
+.ink .go a:first-child{background:#111;color:#E1DD60}
+#manga .s{--s:7deg}
+#manga .s .k:first-child{--f:1.5;--h:47vw}#manga .s .k:first-child .cv{object-position:100% 32%}
+#manga .web{--f:1;--h:47vw}#manga .web .cv{object-position:0 50%}
+
+/* イラスト */
+#illust .cub{--h:79vw;--s:0deg;border-left:0;border-right:0}
+#illust .r{position:relative}
+#illust .gal{position:absolute;right:calc(var(--o) + 4.5vw);bottom:4.5vw;height:auto;flex:none;transform:none;background:#fff;border-width:var(--ln)}
+#illust .gal .in{position:static;transform:none;display:block;writing-mode:horizontal-tb;padding:.45em 1em;font-size:min(3.4vw,22px);line-height:1.6}
+.gal br{display:none}
+
+/* ファンアート */
+#fanart .t{--s:-7deg}
+#fanart .fa{--f:.44;--h:58vw}#fanart .fa~.k{--f:1.9;--h:58vw}
+.fa h2.in{font-size:min(6.2vw,48px)}
+#fanart .s{--s:7deg}
+#fanart .s .k{--f:1.75;--h:47vw}
+#fanart .s .can{--f:1;--h:47vw}.can .cv{object-fit:contain}
+
+/* アニメ */
+#anime .t{--s:-7deg}
+#anime .t .k{--f:1.5;--h:54vw}#anime .t .moon{--f:1;--h:54vw}
+.moon .cv{object-position:50% 62%}#anime [data-video*=diy] .cv{object-position:100% 50%}
+#anime .s:not(.last){--s:6deg}
+#anime .s:not(.last) .k{--f:2.5;--h:52vw}
+#anime .s:not(.last) .yl{--f:.72;--h:52vw}
+#anime a.yl .in{font-size:min(3.4vw,24px);line-height:1.8}
+
+/* おわり */
+.r.last{flex-wrap:wrap;min-height:0;--s:0deg}
+.r.last .k{flex:1 0 100%;height:auto;min-height:0;border-left:0;border-right:0}
+.last .pro.in{position:static;margin:0;min-height:0;padding:6vw calc(var(--o) + 5vw) 7vw;font-size:min(3.9vw,25px)}
+.pro h2{font-size:8.4vw}
+.r.last .k.yl{height:46vw}
+.cat img{left:52%;height:74%}
+.cat .fuki{left:calc(var(--o) + 1vw);top:5vw;font-size:min(3.6vw,26px)}
+
+/* 細い コマの たて文字は まん中に */
+#fanart .fa{--f:.5}#fanart .fa .in{left:0;right:calc(var(--o) - 1vw)}
+#anime .s:not(.last) .yl{--f:.8}#anime .s:not(.last) .yl .in{left:var(--o);right:0}
+#illust .cub .in{inset:-1px var(--o)}
+.can .cap{font-size:min(2.7vw,18px)}

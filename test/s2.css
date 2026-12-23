@@ -51,36 +51,13 @@ a.k:hover .cv,button.k:hover .cv{transform:scale(1.05)}
 .p1 .k{animation:koma .45s cubic-bezier(.2,.9,.3,1) both}
 .p1 .b .k{animation-delay:.24s}.p1 .k:nth-child(2){animation-delay:.12s}.p1 .b .k:nth-child(2){animation-delay:.36s}.p1 .b .k:nth-child(3){animation-delay:.48s}
 @keyframes koma{from{opacity:0;transform:skewX(var(--s)) scale(.9)}}
-@media (max-width:760px),(orientation:portrait){
-  .pg{gap:9px;padding:5px 0}
-  .p1{height:auto;grid-template-rows:none}
-  .r{gap:9px;margin:0 -2.4rem;--s:-5deg}
-  .p1 .a{height:118vw;flex-wrap:wrap}.p1 .name{flex:1 0 100%;height:74vw}.p1 .face{flex:1 0 100%;height:42vw}
-  .p1 .a{row-gap:9px}
-  .p1 .b{height:112vw;flex-wrap:wrap;row-gap:9px}.p1 .b .k{flex:1 1 40%;height:52vw}.p1 .b .w{flex:1 0 100%}
-  .p1 .b .k:nth-child(2){order:3}
-  .name h1{right:3.2rem;font-size:21vw}.name img{left:5.4rem;width:62vw;top:18%}
-  .face img{object-position:50% 34%}.f1{left:3.6rem;bottom:auto;top:12%;font-size:3.6vw}.f2{right:3rem;font-size:3.1vw;padding:1.2em}
-  .r.t,.r.s{height:auto;flex-wrap:wrap;row-gap:9px}
-  .r.t .k,.r.s .k{flex:1 1 40%;height:58vw}.r.t .w,.r.s .w{flex:1 0 100%}
-  .r.t .ink,.last .k.w{height:auto!important;min-height:58vw}
-  .ink .in,.last .pro{position:static;margin:0;padding:1.6rem 3.6rem 1.6rem 4rem}
-  #manga .t .ink{order:3}
-  .last .k.yl{height:50vw!important;min-height:0}
-  .r>.c37:last-child .in{left:2.4rem}
-  .cap{left:3.4rem}.w .cap{left:5.8rem}.don{right:6.4rem}
-}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media (max-width:760px),(orientation:portrait){.r>.k:last-child .cap{left:3.4rem}}
-@media (min-width:761px) and (orientation:portrait){.say{font-size:2.9vw}.txt h2{font-size:5.4vw}.txt{font-size:1.35rem}.txt small{font-size:1rem}.cap{font-size:1.3rem}}
+
 /* 1話の表紙も 題字が 入る 高さに */
-@media (max-width:760px),(orientation:portrait){#manga .t .k:not(.ink){height:75vw}}
-@media (max-width:760px),(orientation:portrait){.cat img{left:50%;height:68%}.cat .fuki{left:15%;top:.9rem;font-size:max(.85rem,2.2vw)}}
-@media (max-width:760px),(orientation:portrait){#manga .t .k:first-child .in{right:2.4rem}}
+
 #manga .t .k:first-child{background:#E1DD60}
 .cat .fuki{width:10.4em;aspect-ratio:878/566;background-image:url(fuki_y.webp)}
-@media (max-width:760px),(orientation:portrait){.f2{padding:0}}
-@media (max-width:760px),(orientation:portrait){.f2{right:2.6rem;top:3%;font-size:2.7vw}.koto img{left:10%;top:14%}}
 
 /* 足した 絵と 動画 */
 .tri{object-position:50% 4%!important;object-fit:cover!important}
@@ -88,50 +65,12 @@ a.k:hover .cv,button.k:hover .cv{transform:scale(1.05)}
 .fa{flex-grow:.42}.fa h2{font-size:clamp(1.7rem,3.2vw,3.2rem);line-height:1;white-space:nowrap}
 .run .cv{object-fit:contain}.run .in{background:#fdfdfd}
 .moon .cv{object-position:50% 62%}
-@media (max-width:760px),(orientation:portrait){
-  .r.t .cub{flex:1 0 100%;height:76vw}.r.t .gal{flex:1 0 100%;height:26vw}.gal .say{writing-mode:horizontal-tb;font-size:4.2vw}
-  .r.t .fa{flex:1 0 100%;height:auto;min-height:0}.fa h2.in{position:static;writing-mode:horizontal-tb;padding:1rem;font-size:8vw}
-  .can,.moon{height:110vw!important;flex:1 0 100%!important}
-  .run{height:90vw!important}
-  #manga .t+.t .k:first-child{flex:1 0 100%;height:96vw}
-}
+
 .can .in{background:#fdfcff}.can .cv{object-fit:contain}
 #fanart .fa{flex-grow:.32}.can{flex-grow:.95}
-@media (max-width:760px),(orientation:portrait){
-  #manga .t+.t .k:first-child{height:112vw}#manga .t+.t .k:first-child .cap{left:5.8rem}
-  .can .cap,.moon .cap{left:5.4rem!important}
-}
+
 @media (min-width:761px) and (orientation:landscape){.fa h2.in{right:5rem!important;left:0!important}}
 .run{flex-grow:.95}.r.s .can{flex-grow:.75}
-@media (max-width:760px),(orientation:portrait){.run{flex:1 0 100%!important}.run .cap{left:5.4rem!important}#anime a.yl{height:26vw!important;flex:1 0 100%}#anime a.yl .say{writing-mode:horizontal-tb;font-size:4.2vw}}
-
-/* ---- スマホ・タブレット縦：コマを 減らして、2つずつ 並べる ---- */
-@media (max-width:760px),(orientation:portrait){
-  .k.nosp,.r:not(:has(>.k:not(.nosp))){display:none!important}
-  .r .k.hf{flex:1 1 40%!important;height:50vw!important;min-height:0}
-  .p1 .a,.p1 .b{height:auto}
-  .p1{display:flex;flex-wrap:wrap;flex-direction:row-reverse;overflow:hidden;gap:9px}
-  .p1 .r{display:contents}
-  .p1 .name{flex:1 0 100%!important;height:74vw;--s:-5deg}
-  .p1 .name{margin:0 -2.4rem}.p1 .hf{--s:-5deg}.p1 .face{margin-right:-2.4rem}.p1 .hf:not(.face){margin-left:-2.4rem}
-  .p1 .k{animation:none}
-  .face .cv,.face img{object-position:50% 30%!important}.f1{left:auto!important;right:2.8rem;top:auto!important;bottom:4%;font-size:2.7vw!important}
-  .r.t .cub{height:62vw}.r.t .gal,#anime a.yl.hf{height:auto}.r.t .gal{height:20vw}
-  #anime a.yl.hf{height:50vw!important}#anime a.yl .say{font-size:3.8vw}
-  .r .k.hf .cap{font-size:max(.72rem,1.6vw);bottom:.6rem;left:2.9rem!important}
-  .r>.k.hf:not(:last-child) .cap{left:3.9rem!important}
-  .last .k.yl{height:40vw!important}
-}
-@media (max-width:760px){.k[data-video] .cap::before{content:'▶';margin-right:.4em;font-size:.85em}}
-@media (max-width:760px),(orientation:portrait){.p1{min-height:0;align-content:flex-start}.f1{right:auto!important;left:3.9rem!important;bottom:3%!important;font-size:2.5vw!important}.face img{transform:translateX(5%)}}
-@media (max-width:760px),(orientation:portrait){.face{background:#86C5C8}}
 
 picture{display:contents}
-/* スマホ：この 3つだけ 少し 引きに */
-@media (max-width:760px),(orientation:portrait){
-  .face .in img{inset:auto 3.3rem 0 auto!important;width:38vw!important;height:auto!important;transform:none!important;object-fit:contain!important}
-  .r.t .cub{height:79vw!important}
-  .cub .in{inset:-1px 2.4rem!important}
-  .r.s>.k.hf:first-child:has([srcset*=tachi]) .in{right:2.3rem!important}.k .cv:is([srcset*=tachi]~*){object-position:100% 35%!important}
-  .p1 .k.face .f1{left:2.9rem!important;bottom:3%!important;font-size:2.2vw!important}
-}
+
