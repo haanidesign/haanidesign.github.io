@@ -146,3 +146,12 @@
 .name h1{z-index:0;top:calc(var(--nh)*.075);font-size:calc(var(--w)*.325)}.name img{z-index:2}
 .sns{right:4vw;top:calc(var(--nh)*.345);font-size:min(4.4vw,38px)}
 .sns{top:calc(var(--nh)*.336);right:5vw;font-size:min(3.9vw,33px)}.sns a::after{content:"";position:absolute;inset:-5px}
+/* 足した 絵 */
+#manga .mao{--s:-6deg}#manga .mao .m10{--f:1;--h:46vw}#manga .mao .m11{--f:1.42;--h:46vw}
+.mao .m10 .cv{object-position:60% 40%}.mao .m11 .in{right:-2vw!important}
+#illust .i2{--s:6deg}.i2 .sofa{--f:1.5;--h:46vw}.i2 .sak{--f:1;--h:46vw}.i2 .sofa .cv{object-position:78% 50%}.i2 .sak .cv{object-position:50% 20%}
+#illust .yubi{--s:-6deg}.yubi .aka,.yubi .ao{--f:1;--h:50vw}
+.yubi .aka .in{left:-1vw!important}.yubi .ao .in{right:-1vw!important}
+#illust .yubi .gal{right:auto;left:50%;bottom:3.5vw;translate:-50% 0;z-index:2}
+.aka{background-size:5vw 5vw,5vw 5vw,auto}.ao{background:repeating-linear-gradient(60deg,#F9B7C4 0 3vw,#FCCBD5 3vw 6vw)}
+.mao .m10 .cv{object-position:0 40%}#manga .mao .m10{--f:1.16}#manga .mao .m10 .in{left:-3vw}
