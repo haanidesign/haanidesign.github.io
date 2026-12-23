@@ -125,3 +125,13 @@ a.k:hover .cv,button.k:hover .cv{transform:scale(1.05)}
 @media (max-width:760px){.k[data-video] .cap::before{content:'▶';margin-right:.4em;font-size:.85em}}
 @media (max-width:760px),(orientation:portrait){.p1{min-height:0;align-content:flex-start}.f1{right:auto!important;left:3.9rem!important;bottom:3%!important;font-size:2.5vw!important}.face img{transform:translateX(5%)}}
 @media (max-width:760px),(orientation:portrait){.face{background:#86C5C8}}
+
+picture{display:contents}
+/* スマホ：この 3つだけ 少し 引きに */
+@media (max-width:760px),(orientation:portrait){
+  .face .in img{inset:auto 3.3rem 0 auto!important;width:38vw!important;height:auto!important;transform:none!important;object-fit:contain!important}
+  .r.t .cub{height:79vw!important}
+  .cub .in{inset:-1px 2.4rem!important}
+  .r.s>.k.hf:first-child:has([srcset*=tachi]) .in{right:2.3rem!important}.k .cv:is([srcset*=tachi]~*){object-position:100% 35%!important}
+  .p1 .k.face .f1{left:2.9rem!important;bottom:3%!important;font-size:2.2vw!important}
+}
