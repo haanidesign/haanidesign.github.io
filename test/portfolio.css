@@ -15,16 +15,18 @@ ul{list-style:none}
 ::selection{background:var(--yellow)}
 h1,h2,h3{font-weight:900;line-height:1.35}
 
-/* はじまり：絵の黄色が そのまま ページになる */
-.open{background:var(--yellow)}
+/* はじまり：3人が 画面の はしから はしまで 立つ */
+.open{position:relative;background:var(--yellow)}
 .head{display:flex;align-items:center;justify-content:space-between;gap:1rem 2rem;padding:1.1rem var(--pad)}
 .head h1{font-size:1.5rem;line-height:1.4}
 .head a{text-decoration:none}
 .head nav{display:flex;gap:clamp(.9rem,2.4vw,2.2rem);font-weight:700}
 .head nav a{white-space:nowrap;padding:.4rem 0}
 .head nav a:hover{text-decoration:underline;text-decoration-color:var(--ink);text-decoration-thickness:3px}
-.open-art{display:block;width:100%;scroll-margin-top:6rem}
-.intro{padding:clamp(1.5rem,3vw,3rem) var(--pad) clamp(3rem,6vw,6rem);font-weight:900;font-size:clamp(1.55rem,4vw,3.4rem);line-height:1.5}
+.open-art{display:block;width:100%;height:min(95.9vw,max(60vw,100svh - 78px));overflow:hidden}
+.open-art img{height:auto}
+/* 右上の あいている所に 言葉を 置く */
+.intro{position:absolute;left:47vw;top:calc(78px + 3.2vw);font-weight:900;font-size:clamp(1.9rem,4.5vw,5.4rem);line-height:1.4}
 
 .sec{padding:clamp(4rem,8vw,8rem) var(--pad) 0;max-width:1760px;margin:0 auto;scroll-margin-top:0}
 .sec>h2{font-size:clamp(2.2rem,5vw,4.2rem);margin-bottom:clamp(1.2rem,2.4vw,2.4rem)}
@@ -86,7 +88,7 @@ h1,h2,h3{font-weight:900;line-height:1.35}
 .v-bar button{padding:.5rem 0;min-height:44px;white-space:nowrap;text-decoration:underline;text-underline-offset:.3em}
 .v-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;align-items:center;justify-content:center;padding:0 5rem 1.2rem}
 .v-body>img,.v-body>video{width:auto;height:auto;max-width:100%;max-height:100%}
-.v-body>img[src$=".png"]{background:var(--yellow)}
+.v-body>img[src$=".png"],.v-body>img[src$=".webp"]{background:var(--yellow)}
 .v-body.pages{display:block}
 .v-body.pages>img{width:min(100%,820px);max-height:none;margin:0 auto 1rem;background:#fff}
 .v-nav{position:absolute;top:50%;width:3.5rem;height:3.5rem;margin-top:-1.75rem;font-size:2.4rem;line-height:1}
@@ -97,8 +99,9 @@ h1,h2,h3{font-weight:900;line-height:1.35}
 @media (max-width:760px){
   .head{flex-wrap:wrap;padding-bottom:.4rem}
   .head nav{width:100%;justify-content:space-between;font-size:.95rem}
-  /* 正方形に 寄せて、並んだ 子たちを 大きく */
-  .open-art img{aspect-ratio:1.1;object-fit:cover;object-position:12% 50%}
+  .intro{position:static;padding:1.6rem var(--pad) 1.8rem;font-size:min(6.1vw,2.4rem)}
+  .intro .w{display:none}
+  .open-art{height:auto}
   .serial{grid-template-columns:repeat(2,minmax(0,1fr))}
   .serial-text{grid-column:1/-1;padding:.6rem 0 0}
   .row{flex-direction:column}
