@@ -43,3 +43,7 @@
 #illust .gal .in{left:5rem;right:0}#anime .s .yl .in{left:5rem;right:0}
 .txt p{word-break:auto-phrase;text-wrap:pretty}
 #manga .s>.k:first-child .in{left:-1.2rem}
+/* アニメの 見出し */
+#anime .t{height:39vw}#anime .t .fa{flex-grow:.36}#anime .t .moon{flex-grow:.95}
+#anime .t .k.w .in{right:-1.5rem;left:-1.5rem}
+#anime .t .fa{flex-grow:.44}

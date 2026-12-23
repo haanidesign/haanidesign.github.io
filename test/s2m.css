@@ -106,3 +106,9 @@
 .ink .txt p{font-size:min(3.1vw,25px)}
 #fanart .fa .in{right:calc(var(--o) - .9vw)}.fa h2.in{font-size:min(5vw,42px)}
 #fanart .s .k.can{flex:1.12 1 0}#manga .s .web .cv{object-position:4% 50%!important}
+/* アニメの 見出し */
+#anime .t .fa{--f:.74}#anime .t .k.w{--f:1.45}#anime .t .moon{--f:1.12}
+#anime .fa .in{left:0;right:calc(var(--o) - .9vw)}
+#anime .t .k.fa{flex:.62 1 0}#anime .t .k.w{flex:1.4 1 0}#anime .t .k.moon{flex:1.22 1 0}
+#anime .fa .in{right:calc(var(--o) - .5vw)}
+#anime .t .k.moon .in{right:-3.6vw}
