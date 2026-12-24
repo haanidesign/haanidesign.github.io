@@ -137,3 +137,6 @@ picture{display:contents}
 .san .k .in{inset:0!important}
 .san .cv{position:absolute;top:0;height:100%;width:52.2vw;max-width:none;left:calc(50% - 26.1vw + var(--x,0px))}
 .san .aka{--x:calc(var(--e)*-.5)}.san .ao{--x:calc(var(--e)*.5)}
+/* 黄色を へらす */
+.k.gal{background:#A3D5D4}
+.k:has(>.cat){background:radial-gradient(circle,#C6E6E5 27%,#0000 29%) 0 0/3.4vw 3.4vw,radial-gradient(circle,#C6E6E5 27%,#0000 29%) 1.7vw 1.7vw/3.4vw 3.4vw,#A3D5D4}
