@@ -117,3 +117,5 @@ button.run:hover .cv{transform:scale(1.66) translate(-15%,-11%)!important}
 #manga .t+.t .mao .alt+.alt{object-position:50% 30%}
 /* 斜めの 向きを 段ごとに 交互に */
 #fanart .r.s.s{--s:5deg}#anime .a2{--s:-7deg}#anime .last{--s:5deg}
+/* 魔王の 段を ひかえめに */
+#manga .t+.t{height:33vw}#manga .t+.t .mao{flex:1.3 1 0}#manga .t+.t .mao .cv:first-child{object-position:50% 62%}
