@@ -1,0 +1,544 @@
+body{background:#fff;color:#111;font-family:'Zen Maru Gothic',sans-serif;font-weight:700;line-height:1.8;overflow-x:clip}
+html{scroll-behavior:smooth}
+a{color:inherit}
+h1,h2,.don{font-family:'Dela Gothic One',sans-serif;font-weight:400;line-height:1.15}
+.pg{display:grid;gap:14px;padding:14px 0;overflow:hidden;scroll-margin-top:0}
+.p1{height:100svh;min-height:600px;grid-template-rows:59fr 41fr}
+/* 斜めの コマ。両はしは 紙の外へ にがす */
+.r{--s:-7deg;display:flex;flex-direction:row-reverse;gap:14px;margin:0 -5rem;min-height:0}
+.r:nth-of-type(even){--s:5deg}
+.r.t{height:min(80svh,46vw)}.r.s{height:min(56svh,33vw)}.r.last{height:auto;min-height:24rem}
+.k{flex:1 1 0;min-width:0;position:relative;overflow:hidden;border:5px solid #111;transform:skewX(var(--s));background:#fff;display:block;text-decoration:none;text-align:left;padding:0}
+.k.w{flex-grow:1.6}
+.in{position:absolute;inset:-1px -3.4rem;transform:skewX(calc(var(--s)*-1));display:block}
+.r>.k:first-child .in{right:0}.r>.k:last-child .in{left:0}
+.cv{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.cv.top{object-position:50% 8%}
+a.k:hover .cv,button.k:hover .cv{transform:scale(1.05)}
+.name{flex-grow:2.3;background:#E1DD60}
+.name h1{position:absolute;right:7.4rem;top:.1em;writing-mode:vertical-rl;font-size:min(17.5svh,13vw);line-height:1;white-space:nowrap}
+.name img{position:absolute;left:5.5rem;top:5%;width:min(52vw,98svh);max-width:none}
+.name .in::before,.face .in::before{content:'';position:absolute;inset:-20%;background:repeating-conic-gradient(from 0deg at 38% 46%,#0000 0 2.2deg,#111 2.3deg 2.9deg,#0000 3deg 5.1deg);-webkit-mask:radial-gradient(circle at 38% 46%,#0000 46%,#000 78%);mask:radial-gradient(circle at 38% 46%,#0000 46%,#000 78%)}
+.face{background:radial-gradient(circle,#b9b3c8 1.6px,#0000 1.8px) 0 0/8px 8px,#fff}
+.face .in::before{z-index:1;background:repeating-conic-gradient(from 0deg at 60% 50%,#0000 0 2deg,#111 2.1deg 3.4deg,#0000 3.5deg 5deg);-webkit-mask:radial-gradient(circle at 60% 50%,#0000 38%,#000 62%);mask:radial-gradient(circle at 60% 50%,#0000 38%,#000 62%)}
+.face img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 30%}
+.koto{background:linear-gradient(90deg,#7399FE 50%,#FD98B2 50%)}
+.koto img{position:absolute;left:24%;top:8%;height:190%;width:auto;max-width:none}
+/* 線は はぁにさんの 漫画の ふきだし から とった もの */
+.fuki{position:absolute;display:grid;place-content:center;width:6.3em;aspect-ratio:566/878;background:url(fuki.webp) 50%/100% 100% no-repeat;font-weight:900;writing-mode:vertical-rl;line-height:1.5;font-size:clamp(.85rem,1.25vw,1.25rem);white-space:nowrap}
+.f1{left:4.4rem;bottom:7%;z-index:2}.f2{right:4.6rem;top:4%}.f3{left:2rem;top:1.2rem}
+.don{position:absolute;right:5rem;bottom:.3em;font-size:clamp(2rem,5vw,4.6rem);color:#fff;-webkit-text-stroke:.16em #111;paint-order:stroke fill;transform:rotate(-5deg)}
+.say{display:grid;place-content:center;writing-mode:vertical-rl;font-weight:900;font-size:clamp(1rem,1.7vw,1.7rem);line-height:1.9}
+.yl{background:#E1DD60}.pk{background:#F9B7C4}
+/* 37話の表紙は 題字を 切らない */
+.k.c37{flex-grow:1.36;background:#E1DD60}.r.t .ink{flex-grow:1.3}
+.r>.c37:last-child .in{left:5rem;right:0}.c37 .cv.top{object-position:50% 0}
+.k.web{flex-grow:2.5}
+.pk .cv{object-fit:contain;object-position:50% 100%}
+.ink{background:#111;color:#fff}
+.txt{display:flex;flex-direction:column;justify-content:center;gap:.8rem;padding:1.4rem 5.6rem}
+.txt h2{font-size:clamp(1.7rem,3.4vw,3.4rem)}
+.go{display:flex;flex-wrap:wrap;gap:.5rem}
+.go a{background:#E1DD60;color:#111;text-decoration:none;padding:.4rem 1.2rem;font-weight:900}
+.go a:hover{background:#fff}
+.cap{position:absolute;left:5.4rem;bottom:1rem;background:#fff;border:3px solid #111;padding:.1rem .8rem;font-size:clamp(.85rem,1.2vw,1.1rem)}
+.last .k{min-height:24rem}
+.last .pro{position:static;min-height:100%;margin:0 -3.4rem;padding:2rem 8.4rem 2rem 8rem}
+.pro .links{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem}
+.cat img{position:absolute;left:32%;bottom:0;height:62%;width:auto}
+.cat .fuki{writing-mode:horizontal-tb;left:22%}
+/* 右から 順に コマが 出る */
+.p1 .k{animation:koma .45s cubic-bezier(.2,.9,.3,1) both}
+.p1 .b .k{animation-delay:.24s}.p1 .k:nth-child(2){animation-delay:.12s}.p1 .b .k:nth-child(2){animation-delay:.36s}.p1 .b .k:nth-child(3){animation-delay:.48s}
+@keyframes koma{from{opacity:0;transform:skewX(var(--s)) scale(.9)}}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* 1話の表紙も 題字が 入る 高さに */
+
+#manga .t .k:first-child{background:#E1DD60}
+.cat .fuki{width:10.4em;aspect-ratio:878/566;background-image:url(fuki_y.webp)}
+
+/* 足した 絵と 動画 */
+.tri{object-position:50% 4%!important;object-fit:cover!important}
+.cub{flex-grow:4}.gal{flex-grow:.9}
+.fa{flex-grow:.42}.fa h2{font-size:clamp(1.7rem,3.2vw,3.2rem);line-height:1;white-space:nowrap}
+.run .cv{object-fit:contain}.run .in{background:#fdfdfd}
+.moon .cv{object-position:50% 62%}
+
+.can .in{background:#fdfcff}.can .cv{object-fit:contain}
+.can{flex-grow:.95}
+
+@media (min-width:761px) and (orientation:landscape){.fa h2.in{right:5rem!important;left:0!important}}
+.run{flex-grow:.95}.r.s .can{flex-grow:.75}
+
+picture{display:contents}
+
+/* ふきだしを 目から はなす・字幕を 切らない・説明を 少し 大きく */
+.koto img{left:9%}
+#anime .cv[data-lz*=kotono]{object-position:50% 100%}
+.txt p{font-size:clamp(1rem,1.15vw,1.35rem)}
+.last .in.pro{padding-right:calc(5rem + 4vw)}
+
+/* 顔の 大きさに 差を つける */
+.face{background:#88C4C5}
+.face img{inset:auto 0 0 auto;width:auto;height:86%;right:0}
+.name img{width:min(50vw,90svh)}
+.pk .tri{position:absolute;left:11%;top:4%;width:auto;height:212%;max-width:none}
+.r.t .c1{flex-grow:1.3}.r.t .ink:not(.fa){flex-grow:1.05}
+.can .cv{object-fit:cover;object-position:50% 24%}
+.r.t .ink:not(.fa){flex-grow:1.35}.k.web{flex-grow:1.75}
+#manga .s>.k:first-child .in{left:-1.8rem;right:4.6rem}
+#manga .s .k .cv{object-position:0 0}#manga .web .cv{object-position:0 50%}
+#fanart .can{flex-grow:.6}.can .cv{object-position:50% 12%}
+.fa h2.in{font-weight:400}
+
+/* 見出しは 絵の 一部に する */
+#illust,#fanart{position:relative}
+.mi{margin:0;pointer-events:none;white-space:nowrap}
+/* 漫画：白い コマ いっぱいの 字 */
+#manga .t:first-child .k.fa{background:#fff;color:#111}
+#manga .fa h2.in{letter-spacing:0;line-height:1}
+/* イラスト：空に 刷った 字 */
+#illust .mi{position:absolute;z-index:3;right:3.5vw;top:3.4vw;font-size:11vw;line-height:1;letter-spacing:-.04em;color:#111;mix-blend-mode:multiply;transform:skewX(-7deg)}
+/* ファンアート：ふきだし */
+#fanart .mi{position:absolute;z-index:3;left:2vw;top:2.4vw;width:19vw;aspect-ratio:878/566;display:grid;place-content:center;background:url(fuki_y.webp) 50%/100% 100% no-repeat;font:900 2vw/1.4 'Zen Maru Gothic',sans-serif}
+/* アニメ：黄色い コマ いっぱいの 字 */
+.an h2{position:absolute;writing-mode:vertical-rl;line-height:1;white-space:nowrap;letter-spacing:-.04em;font-size:10.4vw;left:50%;top:46%;transform:translate(-50%,-50%)}
+.an a{position:absolute;left:0;right:0;bottom:1.3vw;text-align:center;font-weight:900;font-size:max(.8rem,1.15vw);line-height:1.6;text-underline-offset:.25em}
+.an a::before{content:'';position:absolute;inset:-60vw 0 -2vw}
+
+/* 背景は コマごとに 柄を 変える */
+.name .in::before,.face .in::before{-webkit-mask:none;mask:none;inset:0;opacity:1;z-index:0}
+.name .in::before{background:url(ami.svg) 0 100%/auto 100% repeat-x;opacity:.62}
+.name h1,.name img{z-index:1}
+.face .in::before{background:repeating-linear-gradient(118deg,#88C4C5 0 2.1vw,#A3D5D4 2.1vw 4.2vw)}
+.pk .in{background:repeating-conic-gradient(#F9B7C4 0 25%,#FCCBD5 0 50%) 50%/5vw 5vw}
+.an{background:repeating-linear-gradient(0deg,#E1DD60 0 .9vw,#EBE88A .9vw 1.8vw)}
+.k:has(>.cat){background:radial-gradient(circle,#F3F1B4 27%,#0000 29%) 0 0/3.4vw 3.4vw,radial-gradient(circle,#F3F1B4 27%,#0000 29%) 1.7vw 1.7vw/3.4vw 3.4vw,#E1DD60}
+.p1 .b .k:last-child{background:url(yuki.svg) 0 0/11vw,#fff}
+/* X と pixiv */
+.sns{position:absolute;z-index:3;margin:0;display:flex;gap:.55em;font-weight:900;line-height:1}
+.sns a{display:flex;align-items:center;gap:.4em;padding:.62em .9em;border:max(2.5px,.13em) solid #111;background:#fff;color:#111;text-decoration:none;transform:skewX(-7deg) rotate(-3deg);transition:transform .2s}
+.sns .sx{background:#111;color:#fff}.sns .sp{transform:skewX(-7deg) rotate(2deg) translateY(.35em)}
+.sns a>*{transform:skewX(7deg)}
+.sns svg{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sns a:hover,.sns a:focus-visible{transform:skewX(-7deg) scale(1.07)}
+.sns .sx span{display:none}
+/* 1ページ目の アニメの コマ */
+.jk{background:#A9DCE8}.jk img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:60% 30%}
+
+/* 並べ直した コマ */
+.san .k,.mao{background:#fff}
+.sb{display:none}
+/* 3人 */
+
+/* 3人は 指先まで 入れて、体ぜんぶで つりあいを とる */
+.san .k .in{inset:0!important}
+.san .cv{position:absolute;top:0;height:100%;width:52.2vw;max-width:none;left:calc(50% - 26.1vw + var(--x,0px))}
+.san .aka{--x:calc(var(--e)*-.5)}.san .ao{--x:calc(var(--e)*.5)}
+/* 黄色を へらす */
+.k.gal{background:#A3D5D4}
+.k:has(>.cat){background:radial-gradient(circle,#C6E6E5 27%,#0000 29%) 0 0/3.4vw 3.4vw,radial-gradient(circle,#C6E6E5 27%,#0000 29%) 1.7vw 1.7vw/3.4vw 3.4vw,#A3D5D4}
+/* 魔王と 使い魔: 開くたびに 3枚の どれか */
+.mao .cv{display:none}.mao:not([data-n]) .cv:nth-child(1),.mao[data-n="1"] .cv:nth-child(1),.mao[data-n="2"] .cv:nth-child(2),.mao[data-n="3"] .cv:nth-child(3){display:block}
+
+@media (max-width:760px),(orientation:portrait){
+/* スマホ・タブレット縦の コマ割り。線は 細く、段ごとに 大きさと 傾きを 変える */
+:root{--o:9vw;--ln:max(2.5px,.55vw);--gp:max(5px,1.3vw)}
+.nosp,.r:not(:has(>.k:not(.nosp))){display:none!important}
+.pg{gap:var(--gp);padding:0 0 var(--gp)}
+.r,.r.t,.r.s{--s:-7deg;gap:var(--gp);margin:0 calc(var(--o)*-1);height:auto}
+.r .k{border-width:var(--ln);flex:var(--f,1) 1 0;height:var(--h,50vw)}
+/* 絵は 画面の はしから、ななめの 線の むこうまで */
+.r>.k .in{inset:-1px calc(var(--o)*-1)}
+.r>.k:not(:has(~.k:not(.nosp))) .in{left:var(--o)}
+.r>.k:not(.k:not(.nosp)~.k) .in{right:var(--o)}
+/* 題名は コマの 角に 小さく */
+.cap{left:0;bottom:0;border:0;border-top:var(--ln) solid #111;border-right:var(--ln) solid #111;padding:0 .7em;font-size:min(3vw,19px);line-height:1.9}
+.k:has(~.k:not(.nosp)) .cap{left:calc(var(--o) + var(--c,2.4vw));border-left:var(--ln) solid #111}
+.k[data-video] .cap::before{content:'▶';font-size:.8em;margin-right:.4em}
+
+/* 1ページ目：雑誌の 表紙みたいに、題字は 上に 横書き */
+.p1{--nh:min(136vw,calc(100svh - 40vw));--w:min(100vw,calc(var(--nh)*.76));display:block;height:auto;min-height:0;padding:0 0 var(--gp)}
+.p1 .k{animation:none}
+.p1 .r{display:block;margin:0;--s:0deg}
+.p1 .k{transform:none;border-left:0;border-right:0}
+.r.a>.k .in{inset:0!important;transform:none}
+.p1 .name{height:var(--nh)}
+.name h1{writing-mode:horizontal-tb;left:0;right:0;top:calc(var(--nh)*.035);text-align:center;font-size:calc(var(--w)*.31);letter-spacing:-.02em;line-height:1}
+.name img{left:50%;top:auto;bottom:calc(var(--w)*-.02);width:var(--w);transform:translateX(-50%)}
+.name .in::before{background:repeating-conic-gradient(from 0deg at 50% 62%,#0000 0 2.2deg,#111 2.3deg 2.8deg,#0000 2.9deg 5.1deg);-webkit-mask:radial-gradient(circle at 50% 62%,#0000 50%,#000 92%);mask:radial-gradient(circle at 50% 62%,#0000 50%,#000 92%);opacity:.8}
+/* 2段目：横長の 1コマ。右に 顔、左に ひとこと */
+.p1 .face{height:52vw;margin-top:var(--gp)}
+.face .in::before{background:repeating-conic-gradient(from 0deg at 72% 56%,#0000 0 2deg,#111 2.1deg 3deg,#0000 3.1deg 5deg);-webkit-mask:radial-gradient(circle at 72% 56%,#0000 34%,#000 80%);mask:radial-gradient(circle at 72% 56%,#0000 34%,#000 80%);z-index:0}
+.face img{inset:auto 1vw 0 auto;width:49vw;height:auto;z-index:1}
+.f1{left:32vw;bottom:auto;top:4vw;font-size:min(3.9vw,32px)}
+.p1 .b{position:absolute;left:0;top:0;width:0;height:0}
+.p1{position:relative}
+.p1 .b .k:last-child{position:absolute;z-index:3;top:calc(var(--nh) + var(--gp) + 5vw);left:4.5vw;width:max-content;height:auto;border:var(--ln) solid #111}
+.p1 .b .k:last-child .in{position:static;transform:none;padding:.9em .6em;font-size:min(3.4vw,26px);line-height:1.75}
+
+/* 漫画：左に 表紙、右の 黒い コマに 案内 */
+#manga .t:first-child{--s:-5deg}
+#manga .c37{--f:1.42;--h:80vw;background:#E1DD60}
+#manga .c37 .in{left:var(--o)!important;right:-2vw!important}
+#manga .c37 .cv{object-position:0 50%}
+.r .k.ink:not(.fa){--f:1;--h:80vw;background:#111;color:#fff}
+#manga .ink .in.txt{inset:0 var(--o) 0 0;padding:0 3.5vw 0 7.5vw;gap:2.4vw;justify-content:center}
+.ink h2{font-size:min(6.4vw,62px);line-height:1.25}
+.ink .txt p,.ink small{font-size:min(3.3vw,26px);line-height:1.65}.ink small{font-size:min(2.6vw,18px)}
+.ink .go{flex-direction:column;gap:1.8vw}
+.ink .go a{text-align:center;white-space:nowrap;padding:.55em .2em;font-size:min(3.5vw,26px);line-height:1.5}
+.ink .go a:first-child{background:#fff}
+#manga .s{--s:7deg}
+#manga .s .k{--f:1;--h:46vw}#manga .s .k .cv{object-position:50%}
+
+/* イラスト */
+#illust .cub{--h:79vw;--s:0deg;border-left:0;border-right:0}
+#illust .r{position:relative}
+#illust .gal{position:absolute;right:calc(var(--o) + 4.5vw);bottom:4.5vw;height:auto;flex:none;transform:none;background:#fff;border-width:var(--ln)}
+#illust .gal .in{position:static;transform:none;display:block;writing-mode:horizontal-tb;padding:.45em 1em;font-size:min(3.4vw,22px);line-height:1.6}
+.gal br{display:none}
+
+/* ファンアート */
+#fanart .t{--s:-7deg}
+.fa h2.in{font-size:min(6.2vw,48px)}
+#fanart .s{--s:7deg}
+#fanart .s .k{--f:1.75;--h:47vw}
+#fanart .s .can{--f:1;--h:47vw}
+
+/* アニメ */
+#anime .t{--s:-7deg}
+#anime .t .k{--f:1.5;--h:54vw}#anime .t .moon{--f:1;--h:54vw}
+.moon .cv{object-position:50% 62%}#anime [data-video*=diy] .cv{object-position:100% 50%}
+#anime .s:not(.last){--s:6deg}
+#anime .s:not(.last) .k{--f:2.5;--h:52vw}
+#anime .s:not(.last) .yl{--f:.72;--h:52vw}
+#anime a.yl .in{font-size:min(3.4vw,24px);line-height:1.8}
+
+/* おわり */
+.r.last{flex-wrap:wrap;min-height:0;--s:0deg}
+.r.last .k{flex:1 0 100%;height:auto;min-height:0;border-left:0;border-right:0}
+.last .pro.in{position:static;margin:0;min-height:0;padding:6vw calc(var(--o) + 5vw) 7vw;font-size:min(3.9vw,25px)}
+.pro h2{font-size:8.4vw}
+.r.last .k.yl{height:46vw}
+.cat img{left:52%;height:74%}
+.cat .fuki{left:calc(var(--o) + 1vw);top:5vw;font-size:min(3.6vw,26px)}
+
+/* 細い コマの たて文字は まん中に */
+#anime .s:not(.last) .yl{--f:.8}#anime .s:not(.last) .yl .in{left:var(--o);right:0}
+#illust .cub .in{inset:-1px var(--o)}
+.can .cap{font-size:min(2.7vw,18px)}
+
+.fa h2.in{font-size:min(5.6vw,46px)}
+#fanart .s .can{--f:1.1}.can .cv{object-position:50% 20%}
+#anime .t .k{--f:1.2;--h:50vw}#anime .t .moon{--f:1.1;--h:50vw}
+#anime [data-video] .cv,#anime .moon .cv,#anime [data-video*=diy] .cv{object-position:50%}
+#anime .s:not(.last) .k{--h:46vw}#anime .s:not(.last) .yl{--h:46vw}
+.ink small{white-space:nowrap;font-size:min(2.35vw,18px)!important}
+#manga .s .k:first-child{--f:1.42}#manga .s .web{--f:1}
+#manga .s>.k:first-child .in{left:-3vw;right:calc(var(--o) - 1px)}#manga .s .web .cv{object-position:22% 50%!important}
+#anime .t .k{--f:1.5}#anime .t .moon{--f:1.05}
+.p1 .b .k:last-child{left:3.5vw}.f1{left:33vw}
+#manga .t .k.ink:not(.fa){flex:1 1 0}#manga .t .k.c37{flex:1.42 1 0}
+#manga .s>.k:first-child .cv{object-position:0 0}
+.fa h2.in{font-size:min(5.2vw,44px)}
+#manga .t .k.c37{flex-grow:1.34}
+.ink h2{font-size:min(5.3vw,54px);white-space:nowrap}
+#manga .ink .in.txt{padding:0 3.5vw 0 6.6vw;gap:2vw}
+.ink .txt p{font-size:min(3.1vw,25px)}
+.fa h2.in{font-size:min(5vw,42px)}
+#fanart .s .k.can{flex:1.12 1 0}#manga .s .web .cv{object-position:4% 50%!important}
+/* 漫画の 見出し */
+#manga .t:first-child .k.fa{flex:.6 1 0;--h:76vw}
+#manga .t:first-child .k.c37{flex:1.86 1 0;--h:76vw}
+#manga .t:first-child .k.ink:not(.fa){flex:1.05 1 0;--h:76vw;background:#fff;color:#111;border:var(--ln) solid #111}
+#manga .ink:not(.fa) .in.txt{inset:0;padding:0 2vw 0 4.4vw;gap:1.8vw}
+#manga .ink:not(.fa) h2{font-size:min(4.9vw,50px)}
+#manga .ink .txt p{font-size:min(2.9vw,24px)}#manga .ink small{white-space:normal;line-height:1.4}
+#manga .ink .go a{color:#111;border:var(--ln) solid #111;font-size:min(3.2vw,25px)}#manga .ink .go a:first-child{background:#111;color:#fff}
+#manga .fa .in{left:0;right:calc(var(--o) - .7vw)}
+#manga .fa h2.in{font-size:min(8.4vw,72px);letter-spacing:.06em}
+#manga .ink:not(.fa) .in.txt{padding-right:3vw}
+#manga .ink small{word-break:auto-phrase}
+#manga .t:first-child .k.c37{flex-grow:2}
+#manga .fa h2.in{font-size:min(7.4vw,64px)}
+
+/* 見出し */
+#manga .t:first-child .k.fa{flex-grow:.74}#manga .fa h2.in{font-size:11.5vw;letter-spacing:0}
+#manga .fa .in{right:calc(var(--o) - 1vw)}
+#fanart .t .k{--h:60vw}
+#illust .mi{right:3vw;top:4.5vw;font-size:12.4vw}
+#fanart .mi{left:2.5vw;top:2.5vw;width:33vw;font-size:3.7vw}
+#anime .a1 .k.an{--f:1.05;--h:54vw}#anime .a1 .k.w{--h:54vw}
+.an .in{left:var(--o)!important;right:0!important}
+.an h2{font-size:15vw;top:44%}.an a{font-size:min(2.9vw,22px);bottom:2.6vw}
+#anime .a1 .cv{object-position:46% 50%}
+.an a{font-size:min(2.6vw,21px)}
+#manga .ink:not(.fa) .in.txt{padding-right:3.6vw}
+#manga .t:first-child .k.fa{flex-grow:.66}#manga .fa h2.in{font-size:10.4vw}
+#manga .t:first-child .k.ink:not(.fa){flex-grow:1.12}#manga .ink:not(.fa) .in.txt{padding-right:2.6vw;gap:1.6vw}
+
+#manga .fa h2.in{font-size:9.4vw}#manga .fa .in{right:calc(var(--o) - .5vw)}
+.name .in::before{background:url(ami.svg) 0 100%/auto 100% repeat-x;opacity:.62;-webkit-mask:none;mask:none}
+.face .in::before{background:repeating-linear-gradient(118deg,#88C4C5 0 4vw,#A3D5D4 4vw 8vw);-webkit-mask:none;mask:none}
+.p1 .b .k:last-child{background:#fff}
+.an{background:repeating-linear-gradient(0deg,#E1DD60 0 1.8vw,#EBE88A 1.8vw 3.6vw)}
+.k:has(>.cat){background-size:7vw 7vw,7vw 7vw,auto;background-position:0 0,3.5vw 3.5vw,0 0}
+/* 題字の 手前に キャラ */
+.p1{--nh:min(127vw,calc(100svh - 40vw));--w:min(100vw,calc(var(--nh)*.79))}
+.name h1{z-index:0;top:calc(var(--nh)*.075);font-size:calc(var(--w)*.325)}.name img{z-index:2}
+.sns{right:4vw;top:calc(var(--nh)*.345);font-size:min(4.4vw,38px)}
+.sns{top:calc(var(--nh)*.336);right:5vw;font-size:min(3.9vw,33px)}.sns a::after{content:"";position:absolute;inset:-5px}
+
+/* 並べ直した コマ */
+#manga .t+.t{--s:-6deg}#manga .t+.t .k{--f:1;--h:46vw}#manga .t+.t .mao{--f:1.5;--h:46vw}#manga .t+.t .h36 .cv{object-position:70% 12%!important}
+#illust .san{--s:-6deg}.san .k{--f:1;--h:50vw}
+#fanart .r.s .k{--h:54vw}#fanart .mi{left:auto;right:2vw;top:1.6vw;width:23vw;font-size:2.6vw}
+#anime .a2 .k{--h:52vw}#anime .a2 .k.an{flex:.86 1 0}#anime .a2 .k.moon{flex:1.12 1 0}#anime .a2 .k.w{flex:1.3 1 0}
+.an h2{font-size:12.5vw}.an a{font-size:min(2.3vw,19px)}
+.sb{display:inline}
+#manga .t+.t .k,#manga .t+.t .mao{--h:49vw}#manga .t+.t .mao .cv{object-position:42% 50%}.mao .cap{font-size:min(2.5vw,17px)}
+#anime .a2 .k{--h:44vw}#anime .a2 .k.an{flex:.6 1 0}#anime .a2 .k.moon{flex:1.36 1 0}#anime .a2 .k.w{flex:1.05 1 0}
+.an h2{font-size:9.6vw}.an a{font-size:min(2.5vw,20px);line-height:1.4;text-align:center}
+#anime .a2 .k{--h:41vw}#anime .a2 .k.an{flex:.74 1 0}#anime .a2 .k.moon{flex:1.5 1 0}#anime .a2 .k.w{flex:1.05 1 0}
+#anime .a2 .moon .cv{object-position:12% 50%}
+#anime .a2 .cap{font-size:min(2.4vw,17px);white-space:nowrap}
+.an h2{font-size:9vw;top:41%}.an a{font-size:min(2.3vw,18px);bottom:1.6vw}
+#anime .a2.r{--s:5deg}#anime .a2 .k{--h:48vw}#anime .a2 .k.an{flex:.72 1 0}#anime .a2 .k.moon{flex:1.42 1 0}#anime .a2 .k.w{flex:1.12 1 0}
+#anime .a2 .moon .cv{object-position:50% 12%}
+.an h2{font-size:10.5vw}
+#anime .a2 .moon .cv{object-position:50% 46%}
+.san .k{--h:38vw}
+#illust .san .aka,#illust .san .ao{flex:0 0 calc((100% - var(--o)*2)/3 + var(--o) - var(--gp)*.6)}#illust .san .kin{flex:1 1 0}
+.san .k{--h:36vw}
+/* 全部の 画面を 見なおした */
+#manga .t:first-child .k.fa{flex-grow:.7}#manga .fa h2.in{font-size:8.6vw}#manga .fa .in{right:calc(var(--o) + .2vw)}
+#fanart .mi{right:auto;left:37.5vw;top:1.6vw}#fanart .r.s{position:relative}#fanart .r.s .k.w .cv{object-position:62% 50%}
+@media (min-width:600px){.last .pro.in p{font-size:21px;word-break:auto-phrase}}
+#manga .t:first-child .k.c37{flex:2.12 1 0;--h:76vw}#manga .t:first-child .k.ink:not(.fa){flex:1.1 1 0}#manga .t:first-child .k.fa{flex:.68 1 0}
+#manga .ink:not(.fa) .in.txt{padding:0 3.5vw 0 3.6vw;gap:1.6vw}
+#manga .ink:not(.fa) .go a{font-size:min(2.9vw,24px)}#manga .ink small{font-size:min(2.3vw,17px)!important}
+/* 上の あきを つめる */
+.p1{--n0:min(127vw,calc(100svh - 40vw));--w:min(100vw,calc(var(--n0)*.79));--nh:calc(var(--n0) - 5.5vw)}
+.name h1{top:calc(var(--n0)*.075 - 5.5vw)}
+/* 「漫画」は 案内の コマの 中に 大きく */
+#manga .t:first-child{position:relative}
+#manga .t:first-child .k.fa{position:absolute;z-index:3;right:calc(var(--o) + .4vw);top:3vw;width:32.6vw;height:14vw;flex:none;transform:none;background:none;border:0;overflow:visible}
+#manga .t:first-child .fa .in,#manga .t:first-child .fa h2.in{inset:0;right:0;left:0;transform:none;writing-mode:horizontal-tb;display:block;font-size:14vw;line-height:1;letter-spacing:-.02em;text-align:left;padding:0}
+#manga .t:first-child .k.c37{flex:1.76 1 0;--h:87vw}
+#manga .t:first-child .k.ink:not(.fa){flex:1.2 1 0;--h:87vw}
+#manga .t:first-child .ink:not(.fa) .in.txt{right:var(--o);padding:18.4vw 3.4vw 0 5vw;gap:1.55vw;justify-content:flex-start}
+#manga .ink:not(.fa) .txt p .sb:last-child{display:none}
+#manga .ink:not(.fa) .go a{font-size:min(3.3vw,27px)}#manga .ink small{font-size:min(2.5vw,18px)!important;white-space:nowrap}
+.sns{top:calc(var(--nh)*.336 - 1.8vw)}
+#illust .san{--e:var(--o)}.san .k.k{--h:32.6vw;height:32.6vw}
+.san .ao{--x:calc(var(--e)*.5 - .8vw)}
+#manga .t+.t .mao .cv{object-position:50% 72%}#manga .t+.t .mao .alt{object-position:50% 12%}
+#manga .t+.t .mao .alt+.alt{object-position:50% 30%}
+/* 36話・魔王・橘先輩の 3コマ */
+#manga .t+.t .k,#manga .t+.t .mao{--h:36vw}#manga .t+.t .h36{--f:1.12}#manga .t+.t .mao{--f:0.92}#manga .t+.t .tachi{--f:1.12}
+#manga .t+.t .mao .cv:first-child{object-position:48% 50%}#manga .t+.t .mao .alt{object-position:44% 12%}#manga .t+.t .mao .alt+.alt{object-position:50% 10%}#manga .tachi .cv{object-position:50% 30%}
+/* スマホは 36話と 魔王の 2コマ */
+@media (max-width:760px){#manga .t+.t .tachi{display:none}#manga .t+.t .k,#manga .t+.t .mao{--h:42vw}#manga .t+.t .mao{--f:1;flex:1 1 0}#manga .t+.t .h36{--f:1.05;flex:1.05 1 0}#manga .t+.t .mao .in{left:calc(var(--o) - 1px)}#manga .t+.t .mao .alt+.alt{object-position:18% 6%}}
+
+}
+@media (orientation:landscape) and (min-width:761px){
+/* パソコン・横むき：顔が 切れないように コマの 形を 絵に あわせる */
+/* 端の コマの 絵は 画面の 中だけに おさめる */
+.r>.k:last-child:has(.cv)>.in{left:5rem}
+.r>.k:first-child:has(.cv)>.in{right:5rem}
+.r>.k:last-child .cap{left:5.7rem}
+.say{font-size:clamp(1.05rem,1.95vw,2.3rem)}
+.txt p{font-size:clamp(1rem,1.25vw,1.5rem)}
+/* 1段目は 3人が 主役 */
+.p1{height:auto;grid-template-rows:none}
+.p1 .a{height:max(70svh,34vw)}.p1 .b{height:max(38svh,19vw)}
+.name{flex-grow:2.75}
+.name img{width:min(54vw,98svh);left:5.8rem;top:4%}
+.name h1{font-size:min(20svh,12.5vw);right:7rem}
+.face img{height:72%;right:.4rem}
+.f1{left:5.2rem;bottom:auto;top:5%;font-size:clamp(.9rem,1.45vw,1.7rem)}
+/* 2段目 */
+.p1 .b .k:last-child{flex-grow:.85}
+.pk .tri{height:225%;left:9%}
+.koto img{left:7%;top:9%;height:150%}
+.f2{font-size:clamp(.85rem,1.3vw,1.5rem)}
+/* 悪役令嬢：表紙を 2枚とも 全部 見せる */
+#manga .t:first-child{height:43vw}
+#manga .t:first-child .k:not(.ink){flex:1.36 1 0}#manga .t:first-child .ink{flex:1.08 1 0}
+#manga .c1 .in{left:-1rem}#manga .c1 .cv,#manga .c37 .cv{object-position:50% 0}
+.ink .txt{padding:0 5.2rem;gap:1vw}
+.ink .txt h2{font-size:min(2.9vw,3.6rem);white-space:nowrap}
+.ink .go{flex-direction:column;gap:.7vw}.ink .go a{text-align:center;padding:.45em 0;font-size:clamp(.95rem,1.25vw,1.5rem)}
+.ink .go a:first-child{background:#fff}
+#manga .t+.t{height:42vw}
+#manga .s{height:35vw}
+#manga .s .k:first-child{flex-grow:1.02}#manga .s .web{flex-grow:1.75}
+/* イラスト・ファンアート */
+#illust .gal{flex-grow:.6}
+#fanart .t+.s{height:39vw}
+#fanart .t+.s .can{flex-grow:.52}#fanart .t+.s .k.w .cv{object-position:50% 30%}
+.can .cv{object-position:50% 30%}
+/* アニメ */
+#anime .t{height:36vw}#anime .t .moon{flex-grow:1.02}.moon .cv{object-position:50% 60%}
+#anime .s:not(.last){height:36vw}#anime .s .yl{flex-grow:.75}
+.r>.k:last-child:has(.cv) .cap{left:.8rem}
+.name img{left:calc(5.4rem + 2.5vw)}
+.pk .tri{height:206%;top:3%}
+#illust .gal .in{left:5rem;right:0}#anime .s .yl .in{left:5rem;right:0}
+.txt p{word-break:auto-phrase;text-wrap:pretty}
+#manga .s>.k:first-child .in{left:-1.2rem}
+/* 漫画の 見出し */
+#manga .t:first-child{height:39.5vw}
+#manga .t:first-child .k.fa{flex:.42 1 0}
+#manga .t:first-child .k.c1{flex:1.12 1 0;background:#E1DD60}#manga .t:first-child .k.c37{flex:1.18 1 0}
+#manga .t:first-child .ink:not(.fa){flex:1.02 1 0}
+#manga .c1 .in{left:-1.6rem;right:-1.6rem}
+#manga .t:first-child{height:38vw}
+#manga .t:first-child .k.fa{flex-grow:.6}#manga .t:first-child .ink:not(.fa){flex-grow:.98}
+#manga .fa h2.in{font-size:min(5vw,6rem);letter-spacing:.06em}
+#illust .gal{flex-grow:.74}
+
+/* 漫画の 字 */
+#manga .t:first-child .k.fa{flex-grow:.74}
+#manga .fa h2.in{font-size:9.6vw}
+/* 題名は コマの 角に つける */
+.cap,.r>.k:last-child:has(.cv) .cap{bottom:0;border-width:4px 4px 0 0;padding:.1em .9em;line-height:1.8}
+.r>.k:not(:last-child) .cap{left:calc(3.4rem + 1.9vw);border-left-width:4px}
+.r>.k:last-child:has(.cv) .cap{left:0}
+#manga .s>.k:first-child .cap{left:calc(1.2rem + 2.4vw)}
+/* アニメ：白い ところを へらす */
+#anime .a1{height:37vw}#anime .a1 .an{flex-grow:.62}#anime .an .in{left:5rem;right:0}
+#anime .a2{height:28vw}#anime .a2 .k.w{flex-grow:1.72}#anime .a2 .moon{flex-grow:1}
+#anime .a2 .moon .cv{object-position:50% 47%}
+/* 走る：人を 大きく */
+#fanart .run{flex-grow:.62}.run .cv{object-fit:cover;transform:scale(1.5);transform-origin:82% 78%}
+button.run:hover .cv{transform:scale(1.55)!important}
+/* 3人の コマは まん中に */
+.pk .tri{left:50%;height:236%;top:2%;translate:-50% 0}
+.p1 .b .pk{flex-grow:1.35}
+#anime .a2{height:30vw}#anime .a2 .moon .cv{object-position:50% 52%}
+.pk .tri{height:200%;top:4%}#anime .a2 .moon .cv{object-position:50% 48%}
+/* 題字の 手前に キャラ */
+.name h1{z-index:0;font-size:min(21.5svh,13.4vw);right:6.6rem}
+.name img{z-index:2;left:auto;right:calc(5rem + 7.6vw);width:min(56vw,102svh)}
+.name img{right:calc(5rem + 10.6vw)}
+.sns{right:calc(5rem + 14.6vw);top:15%;font-size:min(2.5vw,4.2svh)}
+.sns{right:calc(5rem + 17.6vw)}
+.jk{right:5rem!important;left:-.9rem!important}.jk img{object-position:50% 62%}.jk .f2{right:.8vw;top:5%;width:9.4em;aspect-ratio:878/566;writing-mode:horizontal-tb;background-image:url(fuki_y.webp);font-size:clamp(.8rem,1.15vw,1.4rem);text-align:center}
+#fanart .t+.s .k.w{flex-grow:1.55}#fanart .t+.s .can{flex-grow:.56}#fanart .t+.s .run{flex-grow:.62}
+#manga .s .k:first-child{flex:1.12 1 0}#manga .s .web{flex:1.04 1 0}
+
+#manga .s{height:37vw}#manga .s .k:first-child{flex:1.04 1 0}#manga .s .web{flex:1.24 1 0}
+
+.run .cv{object-fit:contain;transform:scale(1.6) translate(-15%,-11%);transform-origin:50% 50%}
+button.run:hover .cv{transform:scale(1.66) translate(-15%,-11%)!important}
+/* 並べ直した コマ */
+.sofa .cv{object-position:70% 45%}
+#manga .t+.t{height:42vw}#manga .t+.t .h36{flex:1 1 0}#manga .t+.t .mao{flex:1.62 1 0}#manga .t+.t .mao .cv{object-position:50% 40%}
+#manga .s{height:35vw}#manga .s .k:first-child{flex:1.02 1 0}#manga .s .web{flex:1.75 1 0}
+#fanart .r.s{height:39vw}#fanart .r.s .k.w{flex:1.62 1 0}#fanart .r.s .can{flex:.72 1 0}#fanart .r.s .run{flex:.62 1 0}
+#fanart .r.s .k.w .cv{object-position:50% 40%}
+#fanart .mi{left:auto;right:1.6vw;top:2.2vw;width:13vw;font-size:1.45vw}
+#anime .a2{height:35vw}#anime .a2 .an{flex:.72 1 0}#anime .a2 .moon{flex:.98 1 0}#anime .a2 .k.w{flex:1.3 1 0}
+#anime .a2 .moon .cv{object-position:50% 50%}
+#anime .a2{height:32vw}#anime .a2 .an{flex:.66 1 0}#anime .a2 .moon{flex:1 1 0}#anime .a2 .k.w{flex:1.5 1 0}
+.run .cv{transform:scale(2) translate(-13%,-8%)}button.run:hover .cv{transform:scale(2.06) translate(-13%,-8%)!important}
+#illust .san{height:35vw;--e:5rem}.san .k{flex:1 1 0}.san .aka,.san .ao{flex:0 0 calc((100% - 10rem)/3 + 5rem - 6px)}
+
+/* 全部の 画面を 見なおした */
+#fanart .r.s{--s:-4deg}#fanart .r.s .can{flex:.8 1 0}#fanart .r.s .k.w{flex:1.56 1 0}#fanart .r.s .can .in{inset:-1px -1.5vw}
+#anime .a2{--s:5deg;height:31vw}#anime .a2 .an{flex:.68 1 0}#anime .a2 .moon{flex:.92 1 0}#anime .a2 .k.w{flex:1.62 1 0}
+#anime .a2 .moon .in{inset:-1px -1.4vw}#anime .a2 .k.w .in{left:-1.4vw}
+#anime .a2 .k.w .cap{left:2.6vw}#anime .a2 .moon .cap{left:2.6vw}#fanart .r.s .can .cap{left:2.8vw}
+.an h2{font-size:9vw;top:43%}.an a{font-size:max(.85rem,1.2vw)}
+.r.last{--s:-6deg}
+#illust .gal .in{font-size:min(1.9vw,2.2rem)}
+#illust .gal .in{display:grid;place-content:center;padding:0;font-size:min(2.3vw,2.8rem);line-height:1.7}
+#illust .san{height:32.6vw;--e:5rem}
+.k[data-video] .cap::before{content:'▶';font-size:.8em;margin-right:.4em}
+.run .cv{transform:scale(1.7) translate(-21%,-9%)}button.run:hover .cv{transform:scale(1.7) translate(-17%,-9%)!important}
+#manga .t+.t .mao .cv{object-position:50% 72%}#manga .t+.t .mao .alt{object-position:50% 12%}
+#manga .t+.t .mao .alt+.alt{object-position:50% 30%}
+/* 斜めの 向きを 段ごとに 交互に */
+#fanart .r.s.s{--s:5deg}#anime .a2{--s:-7deg}#anime .last{--s:5deg}
+/* 36話・魔王・橘先輩の 3コマ */
+#manga .t+.t{height:31vw}#manga .t+.t .h36{flex:1.12 1 0}#manga .t+.t .mao{flex:0.92 1 0}#manga .t+.t .tachi{flex:1.12 1 0}
+#manga .t+.t .mao .cv:first-child{object-position:48% 50%}#manga .t+.t .mao .alt{object-position:44% 12%}#manga .t+.t .mao .alt+.alt{object-position:50% 10%}#manga .tachi .cv{object-position:50% 30%}
+
+}
+@media (orientation:landscape) and (max-height:520px){
+/* 横むきの スマホ：パソコンの コマ割りを 小さい 画面の 太さと 高さに */
+:root{--ln:2.5px}
+.pg{gap:6px;padding:6px 0 0}
+.p1{height:auto;min-height:0;grid-template-rows:none}
+.r,.r.t,.r.s{gap:6px;height:auto}
+.r .k{border-width:var(--ln)}
+.p1 .a{height:max(calc(100svh - 12px),40vw)}
+.p1 .b{height:29vw}
+.r.t{height:45vw}.r.s{height:32vw}
+.name h1{font-size:min(29svh,14vw);right:6rem;top:.12em}
+.name img{width:min(52vw,112svh);left:4.6rem;top:auto;bottom:-6vw}
+.koto img{left:4%;height:165%}
+.f1,.f2{font-size:1.75vw}.f2{right:5.4rem}
+.say{font-size:2vw}.don{font-size:5.4vw}
+.ink .txt{padding:0 4.6rem;gap:.5rem}
+.txt h2{font-size:3.7vw}.txt p{font-size:max(.8rem,1.7vw)}.txt small{font-size:.75rem}
+.ink .go{flex-wrap:nowrap;gap:.4rem}.ink .go a{padding:.4rem .7rem;white-space:nowrap}
+/* 題名は コマの 角に */
+.cap{bottom:0;left:4.9rem;padding:0 .6rem;font-size:.75rem;line-height:1.9;border-width:var(--ln) var(--ln) 0 0}
+.r>.k:not(:last-child) .cap{left:6.6rem;border-left-width:var(--ln)}
+.k[data-video] .cap::before{content:'▶';font-size:.8em;margin-right:.4em}
+/* 長く なりすぎない ように */
+#fanart .r:has(>.nosp:first-child){display:none}
+.r.last{height:auto;min-height:0}.last .k{min-height:17rem}
+.last .pro{padding:1.2rem 7.6rem 1.2rem 7.4rem}
+.last .pro.in{padding:1.4rem 9.6rem 1.4rem 7.4rem}
+#anime .cv[data-lz*=kotono]{object-position:50% 12%}
+.f1{left:4.9rem;bottom:2%;font-size:1.6vw}.face img{object-position:0 30%;left:1.2rem;width:calc(100% - 1.2rem)}
+.face img{left:auto;right:0;width:auto;height:88%}.f1{left:4.8rem}
+.r.t .ink:not(.fa){flex-grow:1.7}.r.t .c1{flex-grow:1.2}.ink .txt{padding:0 3.8rem}.ink .go a{padding:.4rem .5rem;font-size:.8rem}
+.p1 .a{height:max(calc(100svh - 12px),40vw)}.p1 .b{height:29vw}
+.r>.k:last-child:has(.cv) .cap{left:0;white-space:nowrap}
+.ink .txt{padding:0 4.4rem 0 5rem}.ink .txt h2{font-size:3.3vw}
+#illust .gal{flex-grow:.95}#illust .gal .in,#anime .s .yl .in{font-size:2vw}
+#fanart .t+.s .can{flex-grow:.72}
+#manga .s .k:first-child{flex-grow:1.15}#manga .s>.k:first-child .in{left:-.6rem;right:5rem}
+#manga .t:first-child{height:37vw}
+#manga .t:first-child .k.fa{flex:.85 1 0}#manga .t:first-child .k.c1,#manga .t:first-child .k.c37{flex:1.3 1 0}#manga .t:first-child .ink:not(.fa){flex:1.25 1 0}
+#manga .t:first-child .ink:not(.fa) .txt{gap:.3rem}
+#manga .t:first-child{height:41.5vw}
+#manga .t:first-child{height:39.5vw}
+#manga .t:first-child .k.c37{flex-grow:1.62}#manga .t:first-child .k.c1{flex-grow:1.24}
+#manga .t:first-child .ink:not(.fa){flex-grow:1.1}#manga .t:first-child .k.fa{flex-grow:.74}
+#manga .ink:not(.fa) .txt{padding:0 4.2rem 0 4.9rem}#manga .ink:not(.fa) h2{font-size:3vw}
+
+.cap,.r>.k:last-child:has(.cv) .cap{border-width:var(--ln) var(--ln) 0 0}.r>.k:not(:last-child) .cap{border-left-width:var(--ln)}
+#manga .t:first-child .k.fa{flex-grow:.95}
+.an a{font-size:1.7vw}.an h2{font-size:10vw}
+.name h1{font-size:min(30svh,14.4vw);right:6rem}
+.name img{width:min(56vw,120svh);left:auto;right:calc(5rem + 7.4vw)}
+.name img{width:min(52vw,112svh);right:calc(5rem + 11vw)}
+.sns{right:calc(5rem + 14.6vw);top:13%;font-size:2.4vw}
+.sns{right:calc(5rem + 18vw);font-size:2.3vw}
+.jk .f2{font-size:1.45vw}
+.jk img{object-position:50% 45%}
+
+#manga .s{height:38vw}
+.run .cv{transform:scale(1.5) translate(-17%,-11%)}#fanart .t+.s .run{flex-grow:.7}
+#anime .a2{height:36vw}#anime .a2 .an{flex:.72 1 0}#anime .a2 .moon{flex:1 1 0}#anime .a2 .moon .cv{object-position:50% 42%}
+.an .sb{display:inline}.an a{line-height:1.35;text-align:center}.an h2{top:42%}
+
+#manga .t+.t .h36{flex:1.12 1 0}#anime .a2{height:35vw}#anime .a2 .moon{flex:.96 1 0}#anime .a2 .k.w{flex:1.5 1 0}
+.an h2{font-size:9.4vw;top:41%}.an a{font-size:1.7vw}#illust .gal .in{font-size:2.2vw}
+.ink p:not(.go) .sb:first-child{display:inline}#anime .a2 .k.w{flex-grow:1.7}
+.face img{height:74%;right:1rem}
+.p1 .b .k:last-child .in.say{left:5rem;right:0;display:grid;place-content:center;padding:0}
+.run .cv{transform:scale(1.55) translate(-24%,-9%)}
+#illust .gal .in{font-size:2.5vw}
+
+}
+/* 最後の コマの 案内 */
+.pro .go a{border:3px solid #111;padding:.3rem 1.1rem}.pro .go a:hover,.pro .go a:focus-visible{background:#111;color:#fff}.pro .go a:first-child{background:#111;color:#fff}.pro .go a:first-child:hover{background:#E1DD60;color:#111}

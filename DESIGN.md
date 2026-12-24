@@ -3,7 +3,17 @@
 新しくツールやページを作るときは「**はぁにデザインで**」と言えばこれ。
 Claude Code にはこのファイルのパスを渡せば伝わる → `C:/ai/haanidesign.github.io/DESIGN.md`
 
-実物のお手本: サイトの `index.html`・`price.html` と `site.css`・`site.js`（2026-11 版）。迷ったらこれを見る。
+実物のお手本: `schedule.html` と `site.css`・`site.js`（2026-11 版）。迷ったらこれを見る。
+
+**サイト本体（トップ・料金・流れ・ご依頼・ギャラリー）は 2026-12 から コマ割りの 見た目。** 部品は `koma/` にある。
+
+- `koma/base.css` 共通、`koma/top.css` トップ、`koma/sub.css` 下のページ、`koma/view.js` 大きく見る・動画・魔王のコマ
+- コマは 太い黒枠＋ななめ（`--s` を `skewX`、中身は 逆に もどす）。段ごとに 向きを 変える。HTML の 最初の 子が 右はし
+- 色は 黄 `#E1DD60`・水色 `#A3D5D4`・黒 `#111`・白。見出しは Dela Gothic One、文は Zen Maru Gothic
+- スマホ・縦画面の 下のページは ななめに せず 1列
+- css・js を 直したら `?v=` を 1つ 上げる
+
+ツールを 作るときは 下の 決まりの まま。
 
 ## ひとことで言うと
 
