@@ -193,3 +193,16 @@ form .bt{justify-self:start;min-width:14rem;min-height:3.8rem;font-size:1.25rem}
 /* 料金: 人物が 左、題字が 右 */
 .hd .lf img{right:auto;left:calc(var(--o) + var(--side)*.6)}.hd .lf h1{left:auto;right:7.5%}
 @media (max-width:760px),(orientation:portrait){.hd .lf img{left:-1vw}.hd .lf h1{right:5vw;top:50%}}
+/* 例の コマ */
+.rei{--s:-5deg;height:clamp(13rem,25vw,30rem)}
+.rei .pic{height:auto;max-height:none}
+.rei .pic .in{inset:-1px -2.4rem}.rei>.pic:first-child .in{right:calc(var(--o) - 1rem)}.rei>.pic:last-child .in{left:calc(var(--o) - 1rem)}
+.rei b{position:absolute;bottom:1.1rem;left:4.2rem;background:#111;color:#fff;font:400 clamp(.95rem,1.35vw,1.5rem)/1 'Dela Gothic One',sans-serif;padding:.6em .8em;transform:rotate(-2deg)}
+.rei .r3 b{left:2.2rem}.rei .r2 img{object-position:72% 50%}.rei .r3 img{object-position:45% 50%}
+@media (max-width:760px),(orientation:portrait){
+  .r.rei{--s:-5deg;flex-direction:row-reverse;height:52vw;max-height:30rem;margin:0 -1.5rem}
+  .rei .r2{display:none}.r.rei>.pic{border:var(--ln) solid #111;order:0;flex:1 1 0;width:auto;height:auto;max-height:none;transform:skewX(var(--s))}
+  .r.rei>.pic .in{inset:-1px -1.6rem;transform:skewX(calc(var(--s)*-1))}.r.rei>.pic:first-child .in{right:.6rem}.r.rei>.pic:last-child .in{left:.6rem}
+  .rei b{left:2.7rem;bottom:.8rem;font-size:min(3.5vw,1.4rem);padding:.55em .7em}.rei .r3 b{left:1.7rem}
+  .r.rei .r1 img{object-position:50% 50%}.r.rei .r3 img{object-position:45% 50%}
+}

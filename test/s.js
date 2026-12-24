@@ -29,7 +29,9 @@ var show = (function(){
   it.forEach(function(e, i){ e.addEventListener('click', function(){ if(e._moved) return; var b = e.getBoundingClientRect(); d.style.setProperty('--px', b.left + b.width / 2 - innerWidth / 2 + 'px'); d.style.setProperty('--py', b.top + b.height / 2 - innerHeight / 2 + 'px'); go(i); }); });
   d.addEventListener('close', function(){ if(d.open) return; body.textContent = ''; document.documentElement.style.overflow = ''; });
   d.querySelector('.sv-bar button').onclick = function(){ d.close(); };
-  function step(n){ d.style.setProperty('--px', n * 40 + 'vw'); d.style.setProperty('--py', '0px'); go(at + n); }
+  function step(n){ d.style.setProperty('--px', n * 40 + 'vw'); d.style.setProperty('--py', '0px'); var k = 1, L = it.length, src = it[at].dataset.src;
+    while(src && k < L && it[(at + n * k + L * 2) % L].dataset.src === src) k++;   // 同じ 絵が 続く ときは とばす
+    go(at + n * k); }
   d.querySelector('.p').onclick = function(){ step(-1); }; d.querySelector('.n').onclick = function(){ step(1); };
   body.onclick = function(e){ if(e.target === body) d.close(); };
   d.addEventListener('keydown', function(e){ e.stopPropagation(); if(e.target.tagName === 'VIDEO') return; if(e.key === 'ArrowLeft') step(-1); if(e.key === 'ArrowRight') step(1); });
