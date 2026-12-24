@@ -157,6 +157,15 @@ picture{display:contents}
 /* 最後の コマの 案内 */
 .pro .go a{border:3px solid #111;padding:.3rem 1.1rem}.pro .go a:hover,.pro .go a:focus-visible{background:#111;color:#fff}.pro .go a:first-child{background:#111;color:#fff}.pro .go a:first-child:hover{background:#E1DD60;color:#111}
 
+/* X・pixiv の 隣に メール */
+.sns .sm{position:relative;display:flex;align-items:center;gap:.4em;padding:.62em .9em;border:max(2.5px,.13em) solid #111;background:#A3D5D4;color:#111;font:inherit;line-height:1;text-decoration:none;white-space:nowrap;transform:skewX(-7deg) rotate(-2deg);transition:transform .2s}
+.sns .sm>*{transform:skewX(7deg)}
+.sns .sm:hover,.sns .sm:focus-visible{transform:skewX(-7deg) scale(1.07)}
+/* 3つ 並べても 顔に かからない 大きさ */
+.name .sns{font-size:min(1.95vw,3.3svh);right:calc(5rem + 15.4vw);gap:.45em}
+@media (max-width:760px),(orientation:portrait){.name .sns{font-size:min(3.55vw,31px);right:3.2vw;gap:.4em}.name .sns>*::after{content:"";position:absolute;inset:-8px -4px}}
+@media (max-height:520px) and (orientation:landscape){.name .sns{font-size:1.72vw;right:calc(5rem + 15.4vw)}.name .sns>*::after{content:"";position:absolute;inset:-6px -4px}}
+
 /* 押した とき: 水玉の 上に 白い 枠で ぽんっと 出す。下から 猫 */
 button.k{transition:scale .18s}button.k:active{scale:.965}
 .sv{background:radial-gradient(circle,#C6E6E5 27%,#0000 29%) 0 0/3.4rem 3.4rem,radial-gradient(circle,#C6E6E5 27%,#0000 29%) 1.7rem 1.7rem/3.4rem 3.4rem,#A3D5D4;color:#111;overflow:hidden;--cat:min(24svh,13rem)}

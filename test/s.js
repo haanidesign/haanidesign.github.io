@@ -63,7 +63,7 @@ if(STILL) document.querySelectorAll('video[autoplay]').forEach(function(v){ v.re
 
 /* メール: 押すと ふきだしで 開く。アドレスは その時に 組み立てる */
 (function(){
-  var b = document.querySelector('.ml'); if(!b) return;
+  var b = document.querySelectorAll('.ml'); if(!b.length) return;
   var d, t, ad;
   function make(){
     ad = ['haanidesign', 'gmail.com'].join(String.fromCharCode(64));
@@ -78,5 +78,5 @@ if(STILL) document.querySelectorAll('video[autoplay]').forEach(function(v){ v.re
     d.querySelector('.mx').onclick = function(){ d.close(); };
     d.onclick = function(e){ if(e.target === d) d.close(); };
   }
-  b.onclick = function(){ if(!d) make(); d.showModal(); };
+  b.forEach(function(x){ x.onclick = function(){ if(!d) make(); d.showModal(); }; });
 })();
