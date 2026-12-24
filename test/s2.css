@@ -144,7 +144,7 @@ picture{display:contents}
 .mao .cv{display:none}.mao:not([data-n]) .cv:nth-child(1),.mao[data-n="1"] .cv:nth-child(1),.mao[data-n="2"] .cv:nth-child(2),.mao[data-n="3"] .cv:nth-child(3){display:block}
 
 /* 1ページ目の お知らせ */
-.osi{text-align:center}.osi em{font-style:normal}.osi i{font-style:normal;text-combine-upright:all}.osi b{font:400 1.5em/1.4 'Dela Gothic One',sans-serif}
-.face .osi.f1{writing-mode:horizontal-tb;width:15.4em;aspect-ratio:878/520;background-image:url(fuki_y.webp);font-size:min(1.32vw,2.5svh);line-height:1.5;left:5rem;top:3%;bottom:auto}
+.osi{text-align:center}.osi i{font-style:normal;text-combine-upright:all}.osi b{font:400 1.5em/1.45 'Dela Gothic One',sans-serif}
+.face .osi.f1{writing-mode:horizontal-tb;width:15.8em;aspect-ratio:878/540;background-image:url(fuki_y.webp);font-size:min(1.32vw,2.5svh);line-height:1.6;left:4.9rem;top:3%;bottom:auto}
 .face.osf .in img{height:62%}
-@media (max-width:760px),(orientation:portrait){.osi em{display:none}.face .osi.f1{writing-mode:vertical-rl;background-image:url(fuki.webp);width:9.4em;aspect-ratio:566/900;font-size:min(2.95vw,32px);left:31.5vw;top:2.4vw}.face.osf .in img{width:43vw;height:auto;right:-1.5vw}}
+@media (max-width:760px),(orientation:portrait){.face .osi.f1{writing-mode:vertical-rl;text-orientation:upright;background-image:url(fuki.webp);width:10.6em;aspect-ratio:566/900;font-size:min(2.75vw,30px);left:31.5vw;top:2.4vw}.face.osf .in img{width:41vw;height:auto;right:-1.5vw}}
