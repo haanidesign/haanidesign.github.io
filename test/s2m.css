@@ -166,7 +166,7 @@
 #anime .a2 .moon .cv{object-position:50% 46%}
 .san .k{--h:38vw}
 #illust .san .aka,#illust .san .ao{flex:0 0 calc((100% - var(--o)*2)/3 + var(--o) - var(--gp)*.6)}#illust .san .kin{flex:1 1 0}
-.san .k{--h:36vw}.san .aka .cv{translate:1vw}.san .ao .cv{translate:-1vw}
+.san .k{--h:36vw}
 /* 全部の 画面を 見なおした */
 #manga .t:first-child .k.fa{flex-grow:.7}#manga .fa h2.in{font-size:8.6vw}#manga .fa .in{right:calc(var(--o) + .2vw)}
 #fanart .mi{right:auto;left:37.5vw;top:1.6vw}#fanart .r.s{position:relative}#fanart .r.s .k.w .cv{object-position:62% 50%}
@@ -187,3 +187,5 @@
 #manga .ink:not(.fa) .txt p .sb:last-child{display:none}
 #manga .ink:not(.fa) .go a{font-size:min(3.3vw,27px)}#manga .ink small{font-size:min(2.5vw,18px)!important;white-space:nowrap}
 .sns{top:calc(var(--nh)*.336 - 1.8vw)}
+#illust .san{--e:var(--o)}.san .k.k{--h:32.6vw;height:32.6vw}
+.san .ao{--x:calc(var(--e)*.5 - .8vw)}

@@ -132,5 +132,8 @@ picture{display:contents}
 .san .k,.mao{background:#fff}
 .sb{display:none}
 /* 3人 */
-.san .aka .cv{translate:calc(var(--e)*-.5)}.san .ao .cv{translate:calc(var(--e)*.5)}
-.san .cv{width:130%;max-width:none;margin-left:-15%}
+
+/* 3人は 指先まで 入れて、体ぜんぶで つりあいを とる */
+.san .k .in{inset:0!important}
+.san .cv{position:absolute;top:0;height:100%;width:52.2vw;max-width:none;left:calc(50% - 26.1vw + var(--x,0px))}
+.san .aka{--x:calc(var(--e)*-.5)}.san .ao{--x:calc(var(--e)*.5)}
