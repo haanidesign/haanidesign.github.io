@@ -13,7 +13,7 @@ var show = (function(){
     at = (i + it.length) % it.length; var x = it[at].dataset; body.textContent = ''; body.scrollTop = 0;
     body.classList.toggle('pages', !!x.pages); d.querySelector('p').textContent = x.title;
     if(x.pages) x.pages.split(',').forEach(function(s, k){ body.appendChild(pic(s, (k + 1) + 'ページ目')); });
-    else if(x.video){ var v = pop(document.createElement('video'), 'loadedmetadata'); v.src = x.video; v.controls = v.playsInline = true; body.appendChild(v); v.play().catch(function(){}); }
+    else if(x.video){ var v = pop(document.createElement('video'), 'loadedmetadata'); v.src = x.video; v.controls = v.playsInline = v.muted = true; body.appendChild(v); v.play().catch(function(){}); }
     else body.appendChild(pic(x.src, x.title));
     if(!d.open){ d.showModal(); document.documentElement.style.overflow = 'hidden'; }
   }

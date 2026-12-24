@@ -298,7 +298,7 @@
       boxImg.hidden = true;
       boxVid.hidden = false;
       boxVid.poster = m.thumb || '';
-      boxVid.muted = false;
+      boxVid.muted = true;   // 音は 自分で 出す
       boxHls = attach(boxVid, m.playlist, function(why){
         caption('動画を 流せません（' + why + '）', m);
       });
