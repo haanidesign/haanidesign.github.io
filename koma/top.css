@@ -540,5 +540,3 @@ button.run:hover .cv{transform:scale(1.66) translate(-15%,-11%)!important}
 #illust .gal .in{font-size:2.5vw}
 
 }
-/* 最後の コマの 案内 */
-.pro .go a{border:3px solid #111;padding:.3rem 1.1rem}.pro .go a:hover,.pro .go a:focus-visible{background:#111;color:#fff}.pro .go a:first-child{background:#111;color:#fff}.pro .go a:first-child:hover{background:#E1DD60;color:#111}
