@@ -191,5 +191,6 @@
 .san .ao{--x:calc(var(--e)*.5 - .8vw)}
 #manga .t+.t .mao .cv{object-position:50% 72%}#manga .t+.t .mao .alt{object-position:50% 12%}
 #manga .t+.t .mao .alt+.alt{object-position:50% 30%}
-/* 魔王の 段を ひかえめに */
-#manga .t+.t .k,#manga .t+.t .mao{--h:39vw}#manga .t+.t .mao{--f:1.3}#manga .t+.t .mao .cv:first-child{object-position:50% 62%}
+/* 36話・魔王・橘先輩の 3コマ */
+#manga .t+.t .k,#manga .t+.t .mao{--h:36vw}#manga .t+.t .h36{--f:1.12}#manga .t+.t .mao{--f:0.92}#manga .t+.t .tachi{--f:1.12}
+#manga .t+.t .mao .cv:first-child{object-position:48% 50%}#manga .t+.t .mao .alt{object-position:44% 12%}#manga .t+.t .mao .alt+.alt{object-position:50% 10%}#manga .tachi .cv{object-position:50% 30%}
