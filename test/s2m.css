@@ -194,5 +194,5 @@
 /* 36話・魔王・橘先輩の 3コマ */
 #manga .t+.t .k,#manga .t+.t .mao{--h:36vw}#manga .t+.t .h36{--f:1.12}#manga .t+.t .mao{--f:0.92}#manga .t+.t .tachi{--f:1.12}
 #manga .t+.t .mao .cv:first-child{object-position:48% 50%}#manga .t+.t .mao .alt{object-position:44% 12%}#manga .t+.t .mao .alt+.alt{object-position:50% 10%}#manga .tachi .cv{object-position:50% 30%}
-/* スマホは 魔王と 橘先輩の 2コマ */
-@media (max-width:760px){#manga .t+.t .h36{display:none}#manga .t+.t .k,#manga .t+.t .mao{--h:42vw}#manga .t+.t .mao{--f:1;flex:1 1 0}#manga .t+.t .mao .in{right:calc(var(--o) - 1px)}#manga .t+.t .tachi .cv{object-position:60% 30%}#manga .t+.t .mao .alt+.alt{object-position:12% 6%}#manga .t+.t .tachi{--f:1.1;flex:1.1 1 0}}
+/* スマホは 36話と 魔王の 2コマ */
+@media (max-width:760px){#manga .t+.t .tachi{display:none}#manga .t+.t .k,#manga .t+.t .mao{--h:42vw}#manga .t+.t .mao{--f:1;flex:1 1 0}#manga .t+.t .h36{--f:1.05;flex:1.05 1 0}#manga .t+.t .mao .in{left:calc(var(--o) - 1px)}#manga .t+.t .mao .alt+.alt{object-position:18% 6%}}
