@@ -167,3 +167,10 @@
 .san .k{--h:38vw}
 #illust .san .aka,#illust .san .ao{flex:0 0 calc((100% - var(--o)*2)/3 + var(--o) - var(--gp)*.6)}#illust .san .kin{flex:1 1 0}
 .san .k{--h:36vw}.san .aka .cv{translate:1vw}.san .ao .cv{translate:-1vw}
+/* 全部の 画面を 見なおした */
+#manga .t:first-child .k.fa{flex-grow:.7}#manga .fa h2.in{font-size:8.6vw}#manga .fa .in{right:calc(var(--o) + .2vw)}
+#fanart .mi{right:auto;left:37.5vw;top:1.6vw}#fanart .r.s{position:relative}#fanart .r.s .k.w .cv{object-position:62% 50%}
+@media (min-width:600px){.last .pro.in p{font-size:21px;word-break:auto-phrase}}
+#manga .t:first-child .k.c37{flex:2.12 1 0;--h:76vw}#manga .t:first-child .k.ink:not(.fa){flex:1.1 1 0}#manga .t:first-child .k.fa{flex:.68 1 0}
+#manga .ink:not(.fa) .in.txt{padding:0 3.5vw 0 3.6vw;gap:1.6vw}
+#manga .ink:not(.fa) .go a{font-size:min(2.9vw,24px)}#manga .ink small{font-size:min(2.3vw,17px)!important}

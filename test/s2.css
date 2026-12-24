@@ -133,3 +133,4 @@ picture{display:contents}
 .sb{display:none}
 /* 3人 */
 .san .aka .cv{translate:calc(var(--e)*-.5)}.san .ao .cv{translate:calc(var(--e)*.5)}
+.san .cv{width:130%;max-width:none;margin-left:-15%}

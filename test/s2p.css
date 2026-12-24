@@ -101,3 +101,11 @@ button.run:hover .cv{transform:scale(1.66) translate(-15%,-11%)!important}
 .run .cv{transform:scale(2) translate(-13%,-8%)}button.run:hover .cv{transform:scale(2.06) translate(-13%,-8%)!important}
 #illust .san{height:35vw;--e:5rem}.san .k{flex:1 1 0}.san .aka,.san .ao{flex:0 0 calc((100% - 10rem)/3 + 5rem - 6px)}
 .san .aka .cv{translate:0}.san .ao .cv{translate:1.2rem}
+/* 全部の 画面を 見なおした */
+#fanart .r.s{--s:-4deg}#fanart .r.s .can{flex:.8 1 0}#fanart .r.s .k.w{flex:1.56 1 0}#fanart .r.s .can .in{inset:-1px -1.5vw}
+#anime .a2{--s:5deg;height:31vw}#anime .a2 .an{flex:.68 1 0}#anime .a2 .moon{flex:.92 1 0}#anime .a2 .k.w{flex:1.62 1 0}
+#anime .a2 .moon .in{inset:-1px -1.4vw}#anime .a2 .k.w .in{left:-1.4vw}
+#anime .a2 .k.w .cap{left:2.6vw}#anime .a2 .moon .cap{left:2.6vw}#fanart .r.s .can .cap{left:2.8vw}
+.an h2{font-size:9vw;top:43%}.an a{font-size:max(.85rem,1.2vw)}
+.r.last{--s:-6deg}
+#illust .gal .in{font-size:min(1.9vw,2.2rem)}
