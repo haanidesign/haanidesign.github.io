@@ -49,3 +49,11 @@ if(STILL) document.querySelectorAll('video[autoplay]').forEach(function(v){ v.re
   });
   set(); [small, tate].forEach(function(m){ m.addEventListener && m.addEventListener('change', set); });
 })();
+
+/* 魔王の コマ: 開くたびに 3枚の どれか。続けて 同じのは 出さない */
+(function(){
+  var m = document.querySelector('.mao'), old = 0, n; if(!m) return;
+  try{ old = +sessionStorage.getItem('mao') || 0; }catch(e){}
+  do{ n = 1 + Math.floor(Math.random() * 3); }while(n === old);
+  m.dataset.n = n; try{ sessionStorage.setItem('mao', n); }catch(e){}
+})();

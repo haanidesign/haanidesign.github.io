@@ -189,3 +189,5 @@
 .sns{top:calc(var(--nh)*.336 - 1.8vw)}
 #illust .san{--e:var(--o)}.san .k.k{--h:32.6vw;height:32.6vw}
 .san .ao{--x:calc(var(--e)*.5 - .8vw)}
+#manga .t+.t .mao .cv{object-position:50% 72%}#manga .t+.t .mao .alt{object-position:50% 12%}
+#manga .t+.t .mao .alt+.alt{object-position:50% 30%}

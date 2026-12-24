@@ -140,3 +140,5 @@ picture{display:contents}
 /* 黄色を へらす */
 .k.gal{background:#A3D5D4}
 .k:has(>.cat){background:radial-gradient(circle,#C6E6E5 27%,#0000 29%) 0 0/3.4vw 3.4vw,radial-gradient(circle,#C6E6E5 27%,#0000 29%) 1.7vw 1.7vw/3.4vw 3.4vw,#A3D5D4}
+/* 魔王と 使い魔: 開くたびに 3枚の どれか */
+.mao .cv{display:none}.mao:not([data-n]) .cv:nth-child(1),.mao[data-n="1"] .cv:nth-child(1),.mao[data-n="2"] .cv:nth-child(2),.mao[data-n="3"] .cv:nth-child(3){display:block}

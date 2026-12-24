@@ -113,3 +113,5 @@ button.run:hover .cv{transform:scale(1.66) translate(-15%,-11%)!important}
 #illust .san{height:32.6vw;--e:5rem}
 .k[data-video] .cap::before{content:'▶';font-size:.8em;margin-right:.4em}
 .run .cv{transform:scale(1.7) translate(-21%,-9%)}button.run:hover .cv{transform:scale(1.7) translate(-17%,-9%)!important}
+#manga .t+.t .mao .cv{object-position:50% 72%}#manga .t+.t .mao .alt{object-position:50% 12%}
+#manga .t+.t .mao .alt+.alt{object-position:50% 30%}
