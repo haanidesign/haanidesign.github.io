@@ -190,3 +190,6 @@ form .bt{justify-self:start;min-width:14rem;min-height:3.8rem;font-size:1.25rem}
 @media (orientation:landscape){.ga .ti img{right:7%;height:52%}}
 @media (max-height:520px) and (orientation:landscape){.hd{height:62svh}.hd h1{--fs:14vw}.hd .co h1{--fs:11vw}.ga h1{--fs:8.4vw}.hd .co img{right:1%}.bt{padding:.4rem 1rem;white-space:nowrap;font-size:1rem}}
 .or{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.2rem;margin-bottom:1.4rem}.or .bt{background:#A3D5D4;flex:none}.or .bt:hover{background:#E1DD60}
+/* 料金: 人物が 左、題字が 右 */
+.hd .lf img{right:auto;left:calc(var(--o) + var(--side)*.6)}.hd .lf h1{left:auto;right:7.5%}
+@media (max-width:760px),(orientation:portrait){.hd .lf img{left:-1vw}.hd .lf h1{right:5vw;top:50%}}
