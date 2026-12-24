@@ -5,13 +5,10 @@ name: Notion sync
 # 受け口が常時起きているサーバーである必要があり、GitHub Pages にはそれが無いため。
 
 on:
-  schedule:
-    # 毎朝1回。cron は UTC なので 21:00 UTC = 翌 6:00 JST。
-    # （日本は夏時間が無いので年中ずれない）
-    # 時刻を変えたいときはこの数字だけ直す。JST から9を引いた値が UTC。
-    # 例: 7:00 JST → "0 22 * * *" / 8:00 JST → "0 23 * * *"
-    - cron: "0 21 * * *"
-  workflow_dispatch: # 手動でも回せる
+  # 毎朝の 自動は 2026-12 に 止めた。もどす ときは 下の 2行の # を 外す（21:00 UTC = 6:00 JST）
+  # schedule:
+  #   - cron: "0 21 * * *"
+  workflow_dispatch: # 手動だけ
 
 permissions:
   contents: write
