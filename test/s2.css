@@ -154,3 +154,5 @@ picture{display:contents}
 .ren{left:33vw;top:2.4vw;width:20.30em;height:8.85em;background-image:url(ren_s.webp)}.ren span:nth-child(1){left:30.0%;top:29.9%}.ren span:nth-child(2){left:75.9%;top:39.5%}.ren span:nth-child(3){left:25.1%;top:76.3%}
 .osh{left:34.5vw;bottom:6.5vw;font-size:min(5.4vw,58px)}
 .face.osf .in img{width:41vw;height:auto;right:-1vw}}
+/* 最後の コマの 案内 */
+.pro .go a{border:3px solid #111;padding:.3rem 1.1rem}.pro .go a:hover,.pro .go a:focus-visible{background:#111;color:#fff}.pro .go a:first-child{background:#111;color:#fff}.pro .go a:first-child:hover{background:#E1DD60;color:#111}
