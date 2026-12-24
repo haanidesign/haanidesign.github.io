@@ -131,3 +131,5 @@ picture{display:contents}
 /* 並べ直した コマ */
 .san .k,.mao{background:#fff}
 .sb{display:none}
+/* 3人 */
+.san .aka .cv{translate:calc(var(--e)*-.5)}.san .ao .cv{translate:calc(var(--e)*.5)}

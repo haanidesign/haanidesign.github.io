@@ -58,3 +58,4 @@
 .run .cv{transform:scale(1.5) translate(-17%,-11%)}#fanart .t+.s .run{flex-grow:.7}
 #anime .a2{height:36vw}#anime .a2 .an{flex:.72 1 0}#anime .a2 .moon{flex:1 1 0}#anime .a2 .moon .cv{object-position:50% 42%}
 .an .sb{display:inline}.an a{line-height:1.35;text-align:center}.an h2{top:42%}
+.san .aka .cv{translate:1.5vw}.san .ao .cv{translate:-1vw}

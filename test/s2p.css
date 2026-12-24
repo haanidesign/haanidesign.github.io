@@ -92,13 +92,12 @@ button.run:hover .cv{transform:scale(1.66) translate(-15%,-11%)!important}
 .sofa .cv{object-position:70% 45%}
 #manga .t+.t{height:42vw}#manga .t+.t .h36{flex:1 1 0}#manga .t+.t .mao{flex:1.62 1 0}#manga .t+.t .mao .cv{object-position:50% 40%}
 #manga .s{height:35vw}#manga .s .k:first-child{flex:1.02 1 0}#manga .s .web{flex:1.75 1 0}
-#illust .san{height:43vw}.san .aka,.san .ao{flex:1 1 0}
 #fanart .r.s{height:39vw}#fanart .r.s .k.w{flex:1.62 1 0}#fanart .r.s .can{flex:.72 1 0}#fanart .r.s .run{flex:.62 1 0}
 #fanart .r.s .k.w .cv{object-position:50% 40%}
 #fanart .mi{left:auto;right:1.6vw;top:2.2vw;width:13vw;font-size:1.45vw}
 #anime .a2{height:35vw}#anime .a2 .an{flex:.72 1 0}#anime .a2 .moon{flex:.98 1 0}#anime .a2 .k.w{flex:1.3 1 0}
 #anime .a2 .moon .cv{object-position:50% 50%}
-#illust .san{height:36vw}.san .k{flex:1 1 0}.san .cv{object-position:50% 30%}
 #anime .a2{height:32vw}#anime .a2 .an{flex:.66 1 0}#anime .a2 .moon{flex:1 1 0}#anime .a2 .k.w{flex:1.5 1 0}
 .run .cv{transform:scale(2) translate(-13%,-8%)}button.run:hover .cv{transform:scale(2.06) translate(-13%,-8%)!important}
-.san .kin .cv{object-position:50% 12%}
+#illust .san{height:35vw;--e:5rem}.san .k{flex:1 1 0}.san .aka,.san .ao{flex:0 0 calc((100% - 10rem)/3 + 5rem - 6px)}
+.san .aka .cv{translate:0}.san .ao .cv{translate:1.2rem}

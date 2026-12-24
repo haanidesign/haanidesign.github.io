@@ -153,7 +153,6 @@
 #anime .a2 .k{--h:52vw}#anime .a2 .k.an{flex:.86 1 0}#anime .a2 .k.moon{flex:1.12 1 0}#anime .a2 .k.w{flex:1.3 1 0}
 .an h2{font-size:12.5vw}.an a{font-size:min(2.3vw,19px)}
 .sb{display:inline}
-.san .k{--h:41vw}.san .cv{object-position:50% 30%}
 #manga .t+.t .k,#manga .t+.t .mao{--h:49vw}#manga .t+.t .mao .cv{object-position:42% 50%}.mao .cap{font-size:min(2.5vw,17px)}
 #anime .a2 .k{--h:44vw}#anime .a2 .k.an{flex:.6 1 0}#anime .a2 .k.moon{flex:1.36 1 0}#anime .a2 .k.w{flex:1.05 1 0}
 .an h2{font-size:9.6vw}.an a{font-size:min(2.5vw,20px);line-height:1.4;text-align:center}
@@ -165,3 +164,6 @@
 #anime .a2 .moon .cv{object-position:50% 12%}
 .an h2{font-size:10.5vw}
 #anime .a2 .moon .cv{object-position:50% 46%}
+.san .k{--h:38vw}
+#illust .san .aka,#illust .san .ao{flex:0 0 calc((100% - var(--o)*2)/3 + var(--o) - var(--gp)*.6)}#illust .san .kin{flex:1 1 0}
+.san .k{--h:36vw}.san .aka .cv{translate:1vw}.san .ao .cv{translate:-1vw}
