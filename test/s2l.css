@@ -62,3 +62,7 @@
 #manga .t+.t .h36{flex:1.12 1 0}#anime .a2{height:35vw}#anime .a2 .moon{flex:.96 1 0}#anime .a2 .k.w{flex:1.5 1 0}
 .an h2{font-size:9.4vw;top:41%}.an a{font-size:1.7vw}#illust .gal .in{font-size:2.2vw}
 .ink p:not(.go) .sb:first-child{display:inline}#anime .a2 .k.w{flex-grow:1.7}
+.face img{height:74%;right:1rem}
+.p1 .b .k:last-child .in.say{left:5rem;right:0;display:grid;place-content:center;padding:0}
+.run .cv{transform:scale(1.55) translate(-24%,-9%)}
+#illust .gal .in{font-size:2.5vw}

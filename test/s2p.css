@@ -109,3 +109,4 @@ button.run:hover .cv{transform:scale(1.66) translate(-15%,-11%)!important}
 .an h2{font-size:9vw;top:43%}.an a{font-size:max(.85rem,1.2vw)}
 .r.last{--s:-6deg}
 #illust .gal .in{font-size:min(1.9vw,2.2rem)}
+#illust .gal .in{display:grid;place-content:center;padding:0;font-size:min(2.3vw,2.8rem);line-height:1.7}

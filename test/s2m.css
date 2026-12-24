@@ -174,3 +174,16 @@
 #manga .t:first-child .k.c37{flex:2.12 1 0;--h:76vw}#manga .t:first-child .k.ink:not(.fa){flex:1.1 1 0}#manga .t:first-child .k.fa{flex:.68 1 0}
 #manga .ink:not(.fa) .in.txt{padding:0 3.5vw 0 3.6vw;gap:1.6vw}
 #manga .ink:not(.fa) .go a{font-size:min(2.9vw,24px)}#manga .ink small{font-size:min(2.3vw,17px)!important}
+/* 上の あきを つめる */
+.p1{--n0:min(127vw,calc(100svh - 40vw));--w:min(100vw,calc(var(--n0)*.79));--nh:calc(var(--n0) - 5.5vw)}
+.name h1{top:calc(var(--n0)*.075 - 5.5vw)}
+/* 「漫画」は 案内の コマの 中に 大きく */
+#manga .t:first-child{position:relative}
+#manga .t:first-child .k.fa{position:absolute;z-index:3;right:calc(var(--o) + .4vw);top:3vw;width:32.6vw;height:14vw;flex:none;transform:none;background:none;border:0;overflow:visible}
+#manga .t:first-child .fa .in,#manga .t:first-child .fa h2.in{inset:0;right:0;left:0;transform:none;writing-mode:horizontal-tb;display:block;font-size:14vw;line-height:1;letter-spacing:-.02em;text-align:left;padding:0}
+#manga .t:first-child .k.c37{flex:1.76 1 0;--h:87vw}
+#manga .t:first-child .k.ink:not(.fa){flex:1.2 1 0;--h:87vw}
+#manga .t:first-child .ink:not(.fa) .in.txt{right:var(--o);padding:18.4vw 3.4vw 0 5vw;gap:1.55vw;justify-content:flex-start}
+#manga .ink:not(.fa) .txt p .sb:last-child{display:none}
+#manga .ink:not(.fa) .go a{font-size:min(3.3vw,27px)}#manga .ink small{font-size:min(2.5vw,18px)!important;white-space:nowrap}
+.sns{top:calc(var(--nh)*.336 - 1.8vw)}
