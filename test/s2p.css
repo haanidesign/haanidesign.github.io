@@ -115,3 +115,5 @@ button.run:hover .cv{transform:scale(1.66) translate(-15%,-11%)!important}
 .run .cv{transform:scale(1.7) translate(-21%,-9%)}button.run:hover .cv{transform:scale(1.7) translate(-17%,-9%)!important}
 #manga .t+.t .mao .cv{object-position:50% 72%}#manga .t+.t .mao .alt{object-position:50% 12%}
 #manga .t+.t .mao .alt+.alt{object-position:50% 30%}
+/* 斜めの 向きを 段ごとに 交互に */
+#fanart .r.s.s{--s:5deg}#anime .a2{--s:-7deg}#anime .last{--s:5deg}
