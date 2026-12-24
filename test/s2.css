@@ -143,14 +143,14 @@ picture{display:contents}
 /* 魔王と 使い魔: 開くたびに 3枚の どれか */
 .mao .cv{display:none}.mao:not([data-n]) .cv:nth-child(1),.mao[data-n="1"] .cv:nth-child(1),.mao[data-n="2"] .cv:nth-child(2),.mao[data-n="3"] .cv:nth-child(3){display:block}
 
-/* 1ページ目の お知らせ: 1つずつ ふきだしに */
-.osf{--u:min(1.28vw,2.35svh)}
-.osf .osi{z-index:2;writing-mode:horizontal-tb;text-align:center;background-image:url(fuki_y.webp);font-size:var(--u);line-height:1.4;width:10em;aspect-ratio:878/580}
-.osf .o1{left:4.7rem;top:2.5%}.osf .o2{left:calc(4.7rem + var(--u)*9.4);top:9%;width:9.6em;aspect-ratio:878/500}.osf .o3{left:calc(4.7rem + var(--u)*.6);top:calc(2.5% + var(--u)*6.7);width:9em;aspect-ratio:878/440}
-.osh{position:absolute;z-index:3;left:calc(5rem + var(--u));bottom:calc(var(--u)*1);font:400 calc(var(--u)*1.7)/1 'Dela Gothic One',sans-serif;background:#111;color:#fff;padding:.45em .6em;transform:rotate(-4deg)}
-.face.osf .in img{height:57%;right:.6rem}
+/* 1ページ目の お知らせ: 連なった ふきだし */
+.osf{--u:min(1.34vw,2.45svh)}
+.ren{position:absolute;z-index:2;left:4.9rem;top:2%;width:15.60em;height:11.25em;background:url(ren.webp) 50%/100% 100% no-repeat;font-size:var(--u);font-weight:900;line-height:1.45;text-align:center;white-space:nowrap}
+.ren span{position:absolute;transform:translate(-50%,-50%)}.ren span:nth-child(1){left:39.1%;top:23.6%}.ren span:nth-child(2){left:68.6%;top:55.6%}.ren span:nth-child(3){left:36.5%;top:81.3%}
+.osh{position:absolute;z-index:3;left:calc(5rem + var(--u));bottom:var(--u);font:400 calc(var(--u)*1.7)/1 'Dela Gothic One',sans-serif;background:#111;color:#fff;padding:.45em .6em;transform:rotate(-4deg)}
+.face.osf .in img{height:55%;right:.6rem}
 @media (max-width:760px),(orientation:portrait){
 .osf{--u:min(3.05vw,33px)}.p1 .face.osf{height:63vw}
-.osf .o1{left:33.6vw;top:2vw}.osf .o2{left:66vw;top:3.5vw;width:10.6em}.osf .o3{left:33.5vw;top:24vw}
+.ren{left:33vw;top:2.4vw;width:20.30em;height:8.85em;background-image:url(ren_s.webp)}.ren span:nth-child(1){left:30.0%;top:29.9%}.ren span:nth-child(2){left:75.9%;top:39.5%}.ren span:nth-child(3){left:25.1%;top:76.3%}
 .osh{left:34.5vw;bottom:6.5vw;font-size:min(5.4vw,58px)}
 .face.osf .in img{width:41vw;height:auto;right:-1vw}}
