@@ -183,3 +183,18 @@ button.k{transition:scale .18s}button.k:active{scale:.965}
 @media (max-height:520px) and (orientation:landscape){.sv-bar{position:absolute;inset:0 0 auto;padding:.5rem .8rem}.sv-body{padding:.9rem 6.4rem 1rem}.sv-bar p{font-size:.8rem;max-width:5.6rem;line-height:1.4;padding:.2rem .5rem}.sv{--cat:26svh}.sv-n.p{left:.8rem}.sv-n.n{right:.8rem}}
 @media (prefers-reduced-motion:reduce){.sv,.sv::after{animation:none!important}}
 .sv button:focus-visible{outline:3px solid #111;outline-offset:3px}
+
+/* メールの ふきだし */
+.ml{font:inherit;color:inherit;text-decoration:underline;padding:0}
+.mlb{position:fixed;inset:0;margin:auto;width:min(94vw,31rem);height:fit-content;max-width:none;max-height:none;border:0;padding:0;background:none;color:#111;overflow:visible;font-weight:900}
+.mlb::backdrop{background:rgba(163,213,212,.82)}
+.mlb[open] .mlf{animation:fuwa .45s cubic-bezier(.3,1.6,.5,1) both}
+.mlf{position:relative;aspect-ratio:878/540;background:url(fuki_y.webp) 50%/100% 100% no-repeat;display:grid;place-content:center;justify-items:center;gap:1rem}
+.mlf p{font-size:clamp(1.05rem,4.9vw,1.5rem);line-height:1.4;user-select:all;-webkit-user-select:all}
+.mlf div{display:flex;gap:.6rem}
+.mlf div>*{display:grid;place-items:center;min-height:44px;min-width:7.4em;padding:.2rem 1rem;border:3px solid #111;background:#E1DD60;color:#111;font:inherit;font-weight:900;text-decoration:none;white-space:nowrap;transition:scale .15s}
+.mlf div>a{background:#111;color:#fff}.mlf div>*:active,.mx:active{scale:.94}
+.mlf div>*:hover{background:#A3D5D4;color:#111}
+.mx{position:absolute;right:1%;top:-4%;width:3rem;height:3rem;border:3.5px solid #111;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6L6 18M18 18L6 6'/%3E%3C/svg%3E") 50%/1.5rem no-repeat}
+.mlb :focus-visible{outline:3px solid #111;outline-offset:3px}
+@keyframes fuwa{from{opacity:0;transform:scale(.4) rotate(-6deg)}}
