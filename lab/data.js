@@ -364,6 +364,17 @@ const TOOLS = [
     thumb: "thumbs/akuyaku-chara.jpg",
     url: "tools/akuyaku-soukanzu/chara/index.html",
     status: "live"
+  },
+  {
+    no: 34,
+    slug: "ugoku-haikei",
+    title: "うごく背景",
+    desc: "ループで動く背景を作る。15のセットと118の部品を組み合わせて、色を変え、自分の絵を足し、つまんで動かす。動画と透過の連番PNGで書き出せる。",
+    tags: ["動く背景", "ループ", "動画書き出し"],
+    cat: "anime",
+    thumb: "thumbs/ugoku-haikei.jpg",
+    url: "tools/ugoku-haikei/index.html",
+    status: "live"
   }
 ];
 

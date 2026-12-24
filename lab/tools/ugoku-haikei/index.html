@@ -5,204 +5,200 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>うごく背景</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
 :root{
   --main:#E1DD60; --main-deep:#B8B43F; --main-soft:#F2F0BE; --cream:#FBFAEC; --paper:#FFFEF7;
-  --ink:#1E1C14; --ink-2:#4F4A3B; --gray:#6E6857; --pink:#F2A0B8; --rule:rgba(30,28,20,.22);
-  --bd:2.5px solid var(--ink); --r:12px;
+  --ink:#1E1C14; --ink-2:#4F4A3B; --gray:#6E6857; --pink:#F2A0B8; --line:rgba(30,28,20,.16);
+  --en:'Unbounded',sans-serif; --ja:'Zen Maru Gothic','M PLUS Rounded 1c',sans-serif; --ease:cubic-bezier(.2,.8,.2,1);
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow-x:clip}
-body{background:var(--cream);color:var(--ink);font:500 1rem/1.6 'M PLUS Rounded 1c',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--cream);color:var(--ink);font:500 1rem/1.6 var(--ja);-webkit-tap-highlight-color:transparent}
 ::selection{background:var(--main);color:var(--ink)}
 button,select,input,textarea{font:inherit;color:inherit}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh}
-.bar{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:8px 16px;background:var(--main);border-bottom:var(--bd)}
-.bar a{color:var(--ink);text-decoration:none;font-weight:700}
-.bar a:hover{text-decoration:underline;text-decoration-thickness:2.5px;text-underline-offset:.3em}
-.bar h1{font-size:1.15rem;font-weight:800;margin:0}
-.stage{position:relative;display:flex;align-items:center;justify-content:center;padding:16px;min-height:0;
-  background:radial-gradient(circle,rgba(30,28,20,.13) 1.5px,transparent 1.6px) 0 0/16px 16px}
-.stage canvas{max-width:100%;max-height:100%;border:var(--bd);border-radius:var(--r);
+.app{display:grid;grid-template-columns:minmax(0,1fr) 372px;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh}
+.bar{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--main);border-bottom:1.5px solid var(--ink)}
+.bar a{color:var(--ink);text-decoration:none;font-weight:700;padding:6px 4px}
+.bar h1{font-size:1.05rem;font-weight:900;margin:0 4px 0 2px;white-space:nowrap}
+.bar .wname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:var(--ink-2)}
+.left{display:grid;grid-template-rows:minmax(0,1fr) auto auto;min-height:0;min-width:0}
+.stage{position:relative;display:flex;align-items:center;justify-content:center;padding:12px;min-height:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage canvas{max-width:100%;max-height:100%;border-radius:14px;touch-action:none;
   background:repeating-conic-gradient(#d9d6c4 0 25%,#f4f2e4 0 50%) 0 0/24px 24px}
-.side{overflow:auto;border-left:var(--bd);background:var(--paper);padding:10px 16px 48px;scrollbar-width:thin;scrollbar-color:var(--ink) transparent}
-h2{font-size:1.05rem;font-weight:800;margin:22px 0 8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-h2:first-child{margin-top:6px}
-h2 small{font-weight:500;font-size:.85rem;color:var(--gray)}
-.row{display:grid;grid-template-columns:88px minmax(0,1fr) 44px;align-items:center;gap:8px;min-height:36px}
-.row label{color:var(--ink-2);font-size:.9rem;font-weight:700}
-.row output{font-size:.85rem;text-align:right;color:var(--gray);font-variant-numeric:tabular-nums}
+.pick{position:absolute;left:0;top:0;border:2px solid var(--ink);outline:2px solid var(--main);border-radius:6px;pointer-events:none;will-change:transform}
+.pick i{position:absolute;right:-20px;bottom:-20px;width:40px;height:40px;border-radius:50%;background:var(--main);border:2px solid var(--ink);pointer-events:auto;cursor:grab;touch-action:none;display:grid;place-items:center;font:900 1.1rem/1 var(--ja)}
+.tools{display:flex;gap:6px;align-items:center;padding:6px 12px;border-top:1px solid var(--line);overflow-x:auto;scrollbar-width:none;min-height:50px}
+.tools .nm{font-weight:900;white-space:nowrap;margin-right:4px;max-width:9em;overflow:hidden;text-overflow:ellipsis;flex:none}
+.tools .hint{color:var(--gray);font-size:.9rem}
+.shelf{border-top:1.5px solid var(--ink);background:var(--paper);min-width:0}
+.cats{display:flex;gap:6px;padding:8px 12px 6px;overflow-x:auto;scrollbar-width:none}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px;height:188px;overflow-y:auto;padding:2px 12px 12px;align-content:start;scrollbar-width:thin;scrollbar-color:var(--ink) transparent}
+.items.sets{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
+.it{align-self:start;border:0;background:none;padding:0;cursor:pointer;text-align:center;font-size:.78rem;font-weight:700;line-height:1.35;border-radius:12px}
+.it .pv{display:block;width:100%;aspect-ratio:1;border-radius:12px;background:#cfd6da center/cover no-repeat;transition:transform .25s var(--ease)}
+.sets .it .pv{aspect-ratio:16/9}
+.it.add .pv{display:grid;place-items:center;background:var(--ink);color:var(--main);font:900 1.6rem/1 var(--en)}
+.it:hover .pv{transform:scale(1.04)}
+.it:active .pv{transform:scale(.95)}
+.items .wide{grid-column:1/-1}
+.side{overflow:auto;border-left:1.5px solid var(--ink);background:var(--paper);padding:0 16px 60px;scrollbar-width:thin;scrollbar-color:var(--ink) transparent;min-width:0}
+.jump{position:sticky;top:0;z-index:4;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;background:var(--paper);margin:0 -16px;padding:8px 16px;border-bottom:1px solid var(--line)}
+section{scroll-margin-top:58px;padding-top:4px}
+h2{font-size:1.05rem;font-weight:900;margin:20px 0 8px;padding-bottom:5px;border-bottom:1.5px solid var(--ink);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+h2 b{font:800 .72rem/1.5 var(--en);border:1.5px solid var(--ink);border-radius:100px;padding:0 .55rem}
+h2 small{font-weight:500;font-size:.82rem;color:var(--gray)}
+.row{display:grid;grid-template-columns:84px minmax(0,1fr) 46px;align-items:center;gap:8px;min-height:40px}
+.row label{color:var(--ink-2);font-size:.9rem;font-weight:700;line-height:1.3}
+.row output{font-size:.82rem;text-align:right;color:var(--gray);font-variant-numeric:tabular-nums}
 .row2{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
-.btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;border:var(--bd);background:var(--paper);border-radius:var(--r);padding:.45rem 1rem;font-weight:700;font-size:.95rem;cursor:pointer;white-space:nowrap;transition:background-color .15s}
-.btn:hover{background:var(--main)}
-.btn.on,.btn.main{background:var(--main)}
-.btn.main:hover{background:var(--main-deep)}
-.btn:disabled{opacity:.55;cursor:default}
-.btn.s{padding:.2rem .7rem;font-size:.85rem;border-width:2px;border-radius:100px}
-select,input[type=text],input[type=number],textarea{border:2px solid var(--ink);border-radius:10px;background:var(--paper);padding:5px 9px;min-width:0;width:100%}
+.btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid var(--ink);background:var(--paper);border-radius:100px;padding:.5rem 1.1rem;font-weight:700;font-size:.95rem;line-height:1.4;cursor:pointer;white-space:nowrap;flex:none;transition:background-color .25s,color .25s}
+.btn:hover{background:var(--main-soft)}
+.btn.on,.btn.main{background:var(--ink);color:var(--main)}
+.btn.main:hover{background:var(--main);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.s{padding:.25rem .8rem;font-size:.86rem;min-height:36px}
+.bar .btn{background:transparent}.bar .btn:hover,.bar .btn.main{background:var(--ink);color:var(--main)}
+select,input[type=text],textarea{border:1.5px solid var(--ink);border-radius:12px;background:var(--paper);padding:6px 10px;min-width:0;width:100%;min-height:38px}
 select:focus,input[type=text]:focus,textarea:focus{background:var(--main-soft)}
 textarea{resize:vertical;min-height:60px}
-input[type=color]{width:38px;height:32px;border:2px solid var(--ink);border-radius:8px;padding:0;background:none;cursor:pointer}
-input[type=checkbox]{accent-color:var(--ink);width:1.05em;height:1.05em;vertical-align:-.15em}
-:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.layers{display:flex;flex-direction:column}
-.layer{display:flex;align-items:center;gap:8px;border-bottom:2.5px dotted var(--rule);padding:6px;cursor:pointer;border-radius:8px}
+input[type=color]{width:40px;height:36px;border:1.5px solid var(--ink);border-radius:10px;padding:0;background:none;cursor:pointer}
+input[type=checkbox]{accent-color:var(--ink);width:1.15em;height:1.15em;vertical-align:-.18em}
+.ck{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.9rem;min-height:36px;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.colr{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px 6px;margin:8px 0}
+.colr div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.76rem;font-weight:700;line-height:1.25;text-align:center;color:var(--ink-2)}
+.layer{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:4px 2px;cursor:pointer;min-height:44px}
 .layer:hover{background:var(--main-soft)}
 .layer.sel{background:var(--main)}
-.layer .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
-.layer .ic{width:30px;height:30px;border-radius:7px;border:2px solid var(--ink);background:#eee center/contain no-repeat;flex:none}
-.layer button{border:0;background:none;cursor:pointer;padding:2px 6px;color:var(--ink);font-weight:700;border-radius:6px}
-.layer button:hover{background:var(--paper)}
-.layer.off .nm{opacity:.45;text-decoration:line-through}
-.empty{color:var(--gray);font-size:.9rem;padding:6px 0}
-.thumbs{display:flex;gap:4px;flex-wrap:wrap}
-.thumbs img{width:44px;height:44px;object-fit:contain;border-radius:8px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/10px 10px;border:2px solid var(--ink)}
-.note{font-size:.85rem;color:var(--gray);margin:4px 0}
+.layer .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:.92rem}
+.layer .ic{width:34px;height:34px;border-radius:9px;background:#cfd6da center/cover no-repeat;flex:none}
+.layer button{border:0;background:none;cursor:pointer;width:36px;height:36px;padding:0;font-weight:900;border-radius:100px;flex:none}
+.layer button:hover{background:var(--ink);color:var(--main)}
+.layer.off .nm{opacity:.5;text-decoration:line-through}
+.empty,.note{color:var(--gray);font-size:.86rem;margin:4px 0}
+.thumbs{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.thumbs img{width:44px;height:44px;object-fit:contain;border-radius:10px;background:#dfe3e4}
 .status{font-size:.9rem;min-height:20px;margin-top:4px;font-weight:700}
 .status.err{color:#A8432F}
-hr{border:0;border-top:2.5px dotted var(--rule);margin:20px 0}
-.full{position:fixed;inset:0;background:#000;z-index:10;display:flex;align-items:center;justify-content:center;cursor:none}
+.full{position:fixed;inset:0;background:#000;z-index:9999;display:flex;align-items:center;justify-content:center}
 .full canvas{max-width:100vw;max-height:100vh}
+.full button{position:absolute;right:14px;top:14px;opacity:.7}
+dialog{border:1.5px solid var(--ink);border-radius:20px;background:var(--cream);color:var(--ink);padding:18px 20px;max-width:min(880px,calc(100vw - 24px));width:100%}
+dialog.small{max-width:400px}
+dialog::backdrop{background:rgba(30,28,20,.45)}
+dialog h2{margin-top:0}
+.works{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;max-height:62vh;overflow:auto}
+.work{position:relative}
+.work>button:first-child{border:0;background:none;padding:0;width:100%;text-align:left;cursor:pointer;font-weight:700}
+.work img,.work .no{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:var(--ink);border-radius:14px;color:var(--main);font-size:.8rem;text-align:center;padding-top:0}
+.work .x{position:absolute;right:6px;top:6px;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);cursor:pointer;font-weight:900}
+.work small{display:block;color:var(--gray);font-weight:500}
+/* 色えらびと 配色見本を この 画面の 見た目に */
+.side .hc-btn{width:44px!important;height:38px!important;border-width:1.5px!important}
+.side .hs-cat{min-height:36px;border-width:1.5px!important}
+/* もどす・やり直すは 上の 帯に 置く（浮かせない） */
+.bar .obo{position:static;gap:4px}
+.bar .obo button{width:38px;height:38px;border:1.5px solid var(--ink);border-radius:100px;background:transparent}
+.obo-t{border-width:1.5px!important;font-family:var(--ja)!important}
 /* つまみ（触っただけでは動かない） */
-.rs{position:relative;height:32px;touch-action:none;cursor:ew-resize;min-width:60px}
-.rs-track{position:absolute;left:0;right:0;top:50%;height:10px;margin-top:-5px;background:var(--cream);border:2px solid var(--ink);border-radius:100px;overflow:hidden}
-.rs-fill{position:absolute;left:0;top:0;bottom:0;background:var(--main)}
-.rs-knob{position:absolute;top:50%;width:18px;height:24px;margin:-12px 0 0 -9px;background:var(--paper);border:2px solid var(--ink);border-radius:7px}
-.rs.drag .rs-knob{background:var(--main)}
+.rs{position:relative;height:36px;touch-action:none;cursor:ew-resize;min-width:60px}
+.rs-track{position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;background:var(--line);border-radius:100px;overflow:hidden}
+.rs-fill{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.rs-knob{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;background:var(--main);border:1.5px solid var(--ink);border-radius:50%}
+.rs.drag .rs-knob{background:var(--ink)}
+@media (pointer:coarse){.btn,select,input[type=text]{min-height:40px}input[type=color]{height:40px;width:44px}}
+@media (max-width:980px){.bar h1{display:none}}
 @media (max-width:820px){
-  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr;height:auto;min-height:100dvh}
-  .stage{position:sticky;top:0;z-index:5;padding:12px 16px;max-height:50vh;background-color:var(--cream);border-bottom:var(--bd)}
-  .side{border-left:0}
+  .bar{flex-wrap:wrap}.bar .wname{order:9;flex-basis:100%}
+  .app{display:block;height:auto}
+  .left{display:block}
+  .stage{position:sticky;top:0;z-index:5;height:min(56vw + 24px,46vh);background:var(--cream)}
+  .items{height:230px}
+  .side{border-left:0;border-top:1.5px solid var(--ink);overflow:visible}
+  .jump{position:static}
 }
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="bar"><a href="../../index.html">← LAB</a><h1>うごく背景</h1></div>
-  <div class="stage" id="stage">
-    <canvas id="view"></canvas>
+  <div class="bar"><a href="../../index.html">← LAB</a><h1>うごく背景</h1><span class="wname" id="wname"></span>
+    <button class="btn s" id="wNew">新規</button><button class="btn s" id="wSave">保存</button><button class="btn s" id="wSaveAs">別名で保存</button><button class="btn s" id="wList">作品一覧</button></div>
+  <div class="left">
+    <div class="stage" id="stage"><canvas id="view"></canvas><div class="pick" id="pick" hidden><i id="grip" title="大きさ・向き">⤡</i></div></div>
+    <div class="tools" id="tools"></div>
+    <div class="shelf"><div class="cats" id="cats"></div><div class="items" id="items"></div></div>
   </div>
 
-  <div class="side">
-    <h2>おまかせ</h2>
-    <div class="row2" id="presets"></div>
+  <div class="side" id="side">
+    <div class="jump" id="jump"></div>
+    <section id="s-edit" data-j="えらんだ物"><div id="edit"></div></section>
 
-    <h2>配色 <small>えらぶと 背景・下地・つぶの 色が かわる</small></h2>
-    <div id="haishoku"></div>
+    <section id="s-list" data-j="ならび"><h2><b>01</b>ならび <small>上ほど手前</small></h2><div id="layers"></div></section>
 
-    <h2>大きさ・長さ</h2>
-    <div class="row"><label>形</label>
-      <select id="size">
-        <option value="1920x1080">よこ 1920×1080</option>
-        <option value="1080x1920">たて 1080×1920</option>
-        <option value="1080x1080">ましかく 1080×1080</option>
-        <option value="1280x720">よこ 1280×720</option>
-      </select><span></span></div>
-    <div class="row"><label>1周の秒</label><input type="range" id="loop" min="2" max="20" step="1" value="6"><output></output></div>
+    <section id="s-color" data-j="色"><h2><b>02</b>全体の色</h2>
+      <div class="row"><label>色あい</label><input type="range" id="tHue" min="-180" max="180" step="1" value="0"><output></output></div>
+      <div class="row"><label>あざやかさ</label><input type="range" id="tSat" min="-100" max="100" step="1" value="0"><output></output></div>
+      <div class="row"><label>明るさ</label><input type="range" id="tBri" min="-60" max="60" step="1" value="0"><output></output></div>
+      <p class="note">見本をえらぶと、背景・しき物・降るもの・きらきらの色がかわる</p>
+      <div id="haishoku"></div></section>
 
-    <h2>背景</h2>
+    <section id="s-bg" data-j="背景"><h2><b>03</b>背景</h2>
     <div class="row2">
-      <button class="btn s" data-bgmode="solid">単色</button>
-      <button class="btn s" data-bgmode="grad">グラデ</button>
-      <button class="btn s" data-bgmode="img">画像</button>
-      <button class="btn s" data-bgmode="none">透明</button>
-      <label class="btn s">画像をえらぶ<input type="file" id="bgFile" accept="image/*" hidden></label>
+      <button class="btn s" data-bgmode="solid">単色</button><button class="btn s" data-bgmode="grad">グラデ</button><button class="btn s" data-bgmode="img">画像</button><button class="btn s" data-bgmode="none">透明</button>
+      <button class="btn s" id="bgPick">画像をえらぶ</button>
     </div>
-    <div class="row2" id="gradBox">
-      <input type="color" id="c1" value="#c9d8ff"><input type="color" id="c2" value="#ffe1f0"><input type="color" id="c3" value="#ffffff">
-      <span class="note" id="gradNote">上・下・まんなか</span>
-    </div>
+    <div class="row2" id="gradBox"><input type="color" id="c1" value="#c9d8ff"><input type="color" id="c2" value="#ffe1f0"><input type="color" id="c3" value="#ffffff"><span class="note" id="gradNote">上・下・まんなか</span></div>
     <div id="imgBox">
       <div class="row"><label>ぼかし</label><input type="range" id="bgBlur" min="0" max="20" step="1" value="0"><output></output></div>
       <div class="row"><label>明るさ</label><input type="range" id="bgBright" min="40" max="160" step="1" value="100"><output></output></div>
       <div class="row"><label>ゆっくり寄る</label><input type="range" id="bgZoom" min="0" max="20" step="1" value="6"><output></output></div>
       <div class="row"><label>ゆれ</label><input type="range" id="bgPan" min="0" max="20" step="1" value="4"><output></output></div>
     </div>
-
     <h2>下地の動き</h2>
     <div class="row2" id="baseBtns">
-      <button class="btn s" data-base="none">なし</button>
-      <button class="btn s" data-base="sunburst">サンバースト</button>
-      <button class="btn s" data-base="smoke">ダークもや</button>
-      <button class="btn s" data-base="fire">炎</button>
-      <button class="btn s" data-base="stripe">斜めストライプ</button>
-      <button class="btn s" data-base="light">光の筋</button>
-      <button class="btn s" data-base="swirl">うず</button>
-      <button class="btn s" data-base="dots">ドット</button>
+      <button class="btn s" data-base="none">なし</button><button class="btn s" data-base="sunburst">サンバースト</button><button class="btn s" data-base="smoke">ダークもや</button><button class="btn s" data-base="fire">炎</button><button class="btn s" data-base="stripe">斜めストライプ</button><button class="btn s" data-base="light">光の筋</button><button class="btn s" data-base="swirl">うず</button><button class="btn s" data-base="dots">ドット</button>
     </div>
     <div id="baseBox">
-      <div class="row2"><span class="note" style="width:88px">色</span><input type="color" id="b1"><input type="color" id="b2"></div>
+      <div class="row2"><span class="note" style="width:84px">色</span><input type="color" id="b1"><input type="color" id="b2"></div>
       <div class="row"><label>速さ</label><input type="range" id="bLaps" min="1" max="4" step="1" value="1"><output></output></div>
       <div class="row"><label>強さ</label><input type="range" id="bPower" min="0" max="100" step="1" value="70"><output></output></div>
       <div class="row"><label>量・大きさ</label><input type="range" id="bAmount" min="0" max="100" step="1" value="50"><output></output></div>
-    </div>
+    </div></section>
 
-    <h2>散らすもの <small>上ほど手前</small></h2>
-    <div class="row2">
-      <select id="addShape" style="width:auto">
-        <option value="">＋ 形を足す…</option>
-        <option value="sparkle">キラッ</option><option value="star">ほし</option><option value="heart">ハート</option>
-        <option value="bokeh">玉ボケ</option><option value="ring">わっか</option><option value="dot">つぶ</option>
-        <option value="shard">かけら</option><option value="petal">花びら</option><option value="snow">ゆき</option>
-        <option value="text">文字・絵文字</option>
-      </select>
-      <label class="btn s">＋ 絵を足す<input type="file" id="spFile" accept="image/*" multiple hidden></label>
-    </div>
-    <label class="note"><input type="checkbox" id="cutWhite" checked> 絵の白い背景をぬく</label>
-    <div class="layers" id="layers"></div>
-
-    <div id="edit"></div>
-
-    <h2>仕上げ</h2>
+    <section id="s-fx" data-j="仕上げ"><h2><b>04</b>仕上げ</h2>
     <div class="row"><label>光もれ</label><input type="range" id="leak" min="0" max="100" step="1" value="35"><output></output></div>
     <div class="row"><label>光が走る</label><input type="range" id="sweep" min="0" max="100" step="1" value="0"><output></output></div>
     <div class="row"><label>ふちを暗く</label><input type="range" id="vig" min="0" max="100" step="1" value="15"><output></output></div>
     <div class="row"><label>ざらざら</label><input type="range" id="grain" min="0" max="100" step="1" value="8"><output></output></div>
     <div class="row"><label>色ずれ</label><input type="range" id="rgb" min="0" max="100" step="1" value="0"><output></output></div>
     <div class="row"><label>わく</label><input type="range" id="frame" min="0" max="60" step="1" value="0"><output></output></div>
-    <div class="row2"><span class="note">わくの色</span><input type="color" id="frameCol" value="#ffffff"></div>
+    <div class="row2"><span class="note" style="width:84px">わくの色</span><input type="color" id="frameCol" value="#ffffff"></div>
+    <h2>仮置き <small>見るだけ。書き出しには入らない</small></h2>
+    <div class="row2"><label class="btn s">人物を置く<input type="file" id="ghostFile" accept="image/*" hidden></label><button class="btn s" id="ghostClear">はずす</button></div>
+    <div class="row"><label>テロップ</label><input type="text" id="telop" data-oboeru="off" placeholder="字幕の仮の文字"><span></span></div></section>
 
-    <h2>仮置き <small>見るだけ。書き出しには 入らない</small></h2>
-    <div class="row2">
-      <label class="btn s">人物を 置く<input type="file" id="ghostFile" accept="image/*" hidden></label>
-      <button class="btn s" id="ghostClear">はずす</button>
-    </div>
-    <div class="row"><label>テロップ</label><input type="text" id="telop" placeholder="字幕の 仮の 文字"><span></span></div>
-
-    <h2>お気に入り</h2>
-    <div class="row2">
-      <select id="favSel" style="width:auto;flex:1"></select>
-      <button class="btn s" id="favLoad">よみこむ</button>
-      <button class="btn s" id="favDel">けす</button>
-    </div>
-    <div class="row2"><button class="btn s" id="favSave">今の 設定を 保存</button><span class="note">このブラウザに 残る（絵・画像は のぞく）</span></div>
-
-    <hr>
-    <h2>画像を作ってもらう</h2>
+    <section id="s-gen" data-j="絵を作る"><h2><b>05</b>絵を作ってもらう</h2>
     <textarea id="genPrompt" placeholder="例: 夜空と雲、パステル、アニメ背景 / 例: ピンクのリボン"></textarea>
-    <div class="row2">
-      <select id="genUse" style="width:auto">
-        <option value="bg">背景にする</option>
-        <option value="sprite">散らす絵にする</option>
-      </select>
-    </div>
-    <div class="row2"><button class="btn main" id="genGo">作る</button><span class="note" id="genNote"></span></div>
-    <div class="status" id="genStatus"></div>
+    <div class="row2"><select id="genUse" style="width:auto"><option value="pic">1つ置く</option><option value="sprite">散らす絵にする</option><option value="bg">背景にする</option></select><button class="btn main s" id="genGo">作る</button></div>
+    <span class="note" id="genNote"></span><div class="status" id="genStatus"></div></section>
 
-    <hr>
-    <h2>書き出し</h2>
+    <section id="s-out" data-j="書き出し"><h2><b>06</b>大きさ・書き出し</h2>
+    <div class="row"><label>形</label><select id="size"><option value="1920x1080">よこ 1920×1080</option><option value="1080x1920">たて 1080×1920</option><option value="1080x1080">ましかく 1080×1080</option><option value="1280x720">よこ 1280×720</option></select><span></span></div>
+    <div class="row"><label>1周の秒</label><input type="range" id="loop" min="2" max="20" step="1" value="6"><output></output></div>
     <div class="row"><label>くり返し</label><input type="range" id="reps" min="1" max="10" step="1" value="1"><output></output></div>
-    <div class="row2">
-      <button class="btn main" id="recGo">動画で保存</button>
-      <button class="btn" id="seqGo">PNG連番 (ZIP)</button>
-      <button class="btn" id="pngGo">今の絵を PNG</button>
-      <button class="btn" id="fullGo">全画面で流す</button>
-    </div>
+    <div class="row2"><button class="btn main" id="recGo">動画で保存</button><button class="btn" id="seqGo">PNG連番 (ZIP)</button><button class="btn" id="pngGo">今の絵を PNG</button><button class="btn" id="fullGo">全画面で流す</button></div>
     <div class="status" id="recStatus"></div>
-    <p class="note">ループの切れ目は つながるように 作ってある。透明で 使う ときは PNG連番（30fps で 読み込む）。全画面は Esc で もどる。</p>
+    <p class="note">切れ目がつながるように作ってある。透明で使うときは、背景を「透明」にして PNG連番（30fps で読み込む）。</p></section>
   </div>
 </div>
+<!-- 素材の棚から 入れる 口（画面の ボタンは 別に ある） -->
+<input type="file" id="picFile" accept="image/*" multiple hidden><input type="file" id="spFile" accept="image/*" multiple hidden><input type="file" id="bgFile" accept="image/*" hidden>
+<dialog id="dName" class="small"><h2>名前をつけて保存</h2><form method="dialog"><input type="text" id="nameIn" data-oboeru="off" autocomplete="off"><div class="row2" style="justify-content:flex-end;margin-top:12px"><button class="btn s" value="no" formnovalidate>やめる</button><button class="btn main s" value="ok" id="nameOk">保存</button></div></form></dialog>
+<dialog id="dAsk" class="small"><p id="askTx" style="margin:0 0 12px;font-weight:700"></p><form method="dialog" class="row2" style="justify-content:flex-end"><button class="btn s" value="no">やめる</button><button class="btn main s" value="ok" id="askOk">はい</button></form></dialog>
+<dialog id="dWorks"><h2>作品一覧 <small id="wWhere"></small></h2><div class="works" id="works"></div><form method="dialog" class="row2" style="justify-content:flex-end;margin-top:12px"><button class="btn s">とじる</button></form></dialog>
 
 <script src="lib/mp4-muxer.js"></script>
 <script src="../skin/oboeru.js"></script>
@@ -210,19 +206,21 @@ hr{border:0;border-top:2.5px dotted var(--rule);margin:20px 0}
 import { watchRanges } from '../oekaki-kobo/js/rslider.js';
 import { watchColors } from '../../haani-color.js';
 import { haishokuPicker } from '../skin/haishoku.js';
+import { PARTS, SETS, CATS, makePal, setEnv, endEnv } from './parts.js';
 
 const $ = s => document.querySelector(s);
-const TAU = Math.PI * 2;
+const TAU = Math.PI * 2; // 1まわり
 const frac = v => v - Math.floor(v);
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 /* ---------- 状態 ---------- */
 const S = {
   W: 1920, H: 1080, loop: 6,
-  bg: { mode: 'grad', c1: '#c9d8ff', c2: '#ffe1f0', c3: '#ffffff', img: null, blur: 0, bright: 100, zoom: 6, pan: 4 },
+  tone: { hue: 0, sat: 0, bri: 0 },
+  bg: { mode: 'grad', c1: '#c9d8ff', c2: '#ffe1f0', c3: '#ffffff', key: '', img: null, blur: 0, bright: 100, zoom: 6, pan: 4 },
   base: { type: 'none', c1: '#ffe36b', c2: '#ffb13b', laps: 1, power: 70, amount: 50 },
   fx: { leak: 35, sweep: 0, vig: 15, grain: 8, rgb: 0, frame: 0, frameCol: '#ffffff' },
-  layers: [], sel: -1,
+  layers: [], sel: 0, // sel は id
 };
 
 const SHAPE_NAMES = { sparkle: 'キラッ', star: 'ほし', heart: 'ハート', bokeh: '玉ボケ', ring: 'わっか', dot: 'つぶ', shard: 'かけら', petal: '花びら', snow: 'ゆき', text: '文字', image: '絵' };
@@ -342,7 +340,7 @@ function drawLayer(c, L, p, W, H) {
       const k = L.twinkle / 100; sc *= 1 - k + k * (.3 + .7 * tw); a *= 1 - k + k * tw;
     }
     const rot = pt.rot + TAU * Math.round(L.spin * (.5 + pt.z * .5)) * p * pt.dir;
-    const col = L.colors[pt.ci % L.colors.length];
+    const col = tone(L.colors[pt.ci % L.colors.length]);
     c.globalAlpha = L.opacity / 100 * a * (.45 + .55 * pt.z);
     if (c.globalAlpha <= .005 || size * sc < .3) continue;
     c.setTransform(1, 0, 0, 1, x * W, y * H); c.rotate(rot); c.scale(sc, sc);
@@ -363,6 +361,107 @@ for (let n = 0; n < 4; n++) {
 }
 let tmp = document.createElement('canvas');
 
+/* ---------- 置く パーツ・絵 ----------
+   位置は 0〜1（形を 変えても ずれない）。大きさの ものさしは 短い 辺 = 1080 */
+const LW = (W, H) => { const k = Math.min(W, H) / 1080; return [W / k, H / k, k]; };
+const MOVES = { none: '動かない', float: 'ふわふわ', walk: '左右にゆっくり', sway: 'ゆらゆら傾く', bounce: 'はねる', pulse: 'ふくらむ', circle: '小さく回る', orbit: '画面を1周', spin: '右回転', spinL: '左回転', crossR: '右へ横切る', crossL: '左へ横切る', up: '上へ流れる', down: '下へ流れる', blink: 'ちかちか', jitter: 'ぶるぶる' };
+const isPlaced = L => L.shape === 'pic' || (L.shape === 'part' && PARTS[L.pid] && !PARTS[L.pid].full);
+const isPart = L => L.shape === 'part' && PARTS[L.pid];
+function newPart(pid, o = {}) {
+  const P = PARTS[pid];
+  return Object.assign({ id: uid++, on: true, shape: 'part', pid, x: .5, y: .5, s: 1, rot: 0, ph: 0, flip: 0, op: P.op || 100, blend: 'source-over', cols: [], hue: 0, sat: 0, bri: 0,
+    inner: 1, line: 100, edge: 1, edgeCol: '#fffdf6', mv: 'none', amp: 30, sp: 1, face: 0, lock: 0, ...(P.n ? { n: P.n } : {}), ...(P.tx != null ? { tx: P.tx } : {}) }, o);
+}
+const newPic = (key, name, o = {}) => ({ id: uid++, on: true, shape: 'pic', key, name, x: .5, y: .5, s: 1, rot: 0, ph: 0, flip: 0, op: 100, blend: 'source-over', edge: 0, edgeCol: '#fffdf6', mv: 'float', amp: 30, sp: 1, face: 0, lock: 0, ...o });
+const picSize = im => { const k = 460 / Math.max(im.width, im.height); return [im.width * k, im.height * k]; };
+
+/* どの 動きも 1周で もとに もどる（sp は 整数） */
+function pose(L, p, W, H, steps) {
+  let x = L.x * W, y = L.y * H, rot = L.rot * Math.PI / 180, sc = L.s, a = 1; const q = TAU * (p * L.sp + L.ph), A = L.amp;
+  const B = L.mv === 'crossR' || L.mv === 'crossL' || L.mv === 'up' || L.mv === 'down' ? boxOf(L) : null;
+  const go = (v, len, half, d) => { const m = half + 40, R = len + m * 2; return (((v + d * p * L.sp * R + m) % R) + R) % R - m; };
+  switch (L.mv) {
+    case 'float': y += Math.sin(q) * A; x += Math.cos(q) * A * .25; break;
+    case 'walk': x += Math.sin(q) * A; break;
+    case 'sway': rot += Math.sin(q) * A / 3 * Math.PI / 180; break;
+    case 'bounce': y -= Math.abs(Math.sin(q / 2 - L.ph * Math.PI)) * A * 2; break;
+    case 'pulse': sc *= 1 + Math.sin(q) * A / 300; break;
+    case 'circle': x += Math.cos(q) * A * 2; y += Math.sin(q) * A * 2; break;
+    case 'orbit': { const e = TAU * p * L.sp, dx = L.x - .5, dy = L.y - .5, X = dx * Math.cos(e) - dy * Math.sin(e), Yy = dx * Math.sin(e) + dy * Math.cos(e); x = (.5 + X) * W; y = (.5 + Yy) * H;
+      if (L.face) rot += Math.atan2(X * H, -Yy * W) + ((PARTS[L.pid] || {}).dir || 0); break; }
+    case 'spin': rot += TAU * p * L.sp; break;
+    case 'spinL': rot -= TAU * p * L.sp; break;
+    case 'crossR': case 'crossL': x = go(x, W, Math.hypot(B[2], B[3]) / 2 * L.s, L.mv === 'crossR' ? 1 : -1); y += Math.sin(TAU * (p * 2 + L.ph)) * A * .6; break;
+    case 'up': case 'down': y = go(y, H, Math.hypot(B[2], B[3]) / 2 * L.s, L.mv === 'down' ? 1 : -1); x += Math.sin(TAU * (p * 2 + L.ph)) * A * .6; break;
+    case 'blink': a = frac(p * L.sp + L.ph) < .5 ? 1 : 0; break;
+    case 'jitter': { const i = Math.floor(p * steps + 1e-6); x += Math.sin(i * 12.9 + L.id) * A / 4; y += Math.sin(i * 78.2 + L.id) * A / 4; break; }
+  }
+  return { x, y, rot, sc, a };
+}
+/* さわる 範囲。小さく 描いて 絵の ある 所を はかる */
+const boxes = new Map();
+function boxOf(L) {
+  if (L.shape === 'pic') { const im = IMG.get(L.key); const [w, h] = im ? picSize(im) : [300, 300]; return [-w / 2, -h / 2, w, h]; }
+  const P = PARTS[L.pid]; if (P.box) return P.box;
+  const key = L.pid + '|' + (L.tx || ''); if (boxes.has(key)) return boxes.get(key);
+  const R = 1000, n = 200, cv = document.createElement('canvas'); cv.width = cv.height = n; const c = cv.getContext('2d', { willReadFrequently: true }), k = n / (R * 2);
+  for (const q of [0, .3, .65]) { c.setTransform(k, 0, 0, k, n / 2, n / 2); setEnv({ ctx: c, W: 1920, H: 1080, k, t: q, h: q, b: 0, line: 1, edge: { on: false } }); c.save(); P.d({ ph: 0, tx: L.tx, n: P.n }); c.restore(); } endEnv();
+  const d = c.getImageData(0, 0, n, n).data; let x0 = n, y0 = n, x1 = 0, y1 = 0;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (d[(y * n + x) * 4 + 3] > 60) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const B = x1 < x0 ? [-80, -80, 160, 160] : [(x0 - n / 2) / k, (y0 - n / 2) / k, (x1 - x0 + 1) / k, (y1 - y0 + 1) / k];
+  boxes.set(key, B); return B;
+}
+const lays = new Map();
+function layCanvas(W, H) { const k = W + 'x' + H; let c = lays.get(k); if (!c) { if (lays.size > 3) lays.clear(); c = document.createElement('canvas'); c.width = W; c.height = H; lays.set(k, c); } return c; }
+const pals = new Map();
+function palOf(L) {
+  const T = S.tone, key = [L.pid, L.cols.join(), L.hue + T.hue, L.sat + T.sat, L.bri + T.bri].join('|'); let p = pals.get(key);
+  if (!p) { if (pals.size > 300) pals.clear(); p = makePal(PARTS[L.pid].cols, L.cols, L.hue + T.hue, L.sat + T.sat, L.bri + T.bri); pals.set(key, p); } return p;
+}
+let tonePal = null, toneKey = '';
+function tone(col) { const T = S.tone, k = [T.hue, T.sat, T.bri].join(); if (k === '0,0,0') return col; if (k !== toneKey) { tonePal = makePal([], [], T.hue, T.sat, T.bri); toneKey = k; } return tonePal(col); }
+// 線の コマ止め。1秒に 8回、3の 倍数で 1周
+const stepsOf = () => Math.max(3, Math.round(S.loop * 8 / 3) * 3);
+
+function drawPlaced(c0, L, p, W, H) {
+  if (!L.on) return;
+  const P = L.shape === 'part' ? PARTS[L.pid] : null, im = P ? null : IMG.get(L.key); if (!P && !im) return;
+  const [w, h, k] = LW(W, H), steps = stepsOf(), po = pose(L, p, w, h, steps); if (!po.a) return;
+  const sep = P && (L.op < 100 || L.blend !== 'source-over'), cv = sep ? layCanvas(W, H) : null, c = sep ? cv.getContext('2d') : c0;
+  if (sep) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H); }
+  c.save(); c.shadowBlur = 0; c.shadowColor = 'transparent'; c.setTransform(k, 0, 0, k, 0, 0); c.translate(po.x, po.y); c.rotate(po.rot); c.scale(L.flip ? -po.sc : po.sc, po.sc);
+  if (P) {
+    if (P.full) c.translate(-w / 2, -h / 2);
+    const st = Math.floor(p * steps + 1e-6), hh = st / steps;
+    setEnv({ ctx: c, W: w, H: h, k, t: frac(p * L.inner + 1e-9), h: frac(hh * L.inner + 1e-9), b: st % 3, line: L.line / 100, edge: { on: !!L.edge, col: tone(L.edgeCol) }, pal: palOf(L) });
+    try { P.d({ ph: L.ph, n: L.n, tx: L.tx }); } finally { endEnv(); }
+  } else {
+    const [a, b] = picSize(im); c.globalAlpha = L.op / 100; c.globalCompositeOperation = L.blend;
+    const e = L.edge ? edged(L, im) : null;
+    if (e) { const q = a / im.width; c.drawImage(e.cv, -a / 2 - e.m * q / e.k, -b / 2 - e.m * q / e.k, e.cv.width * q / e.k, e.cv.height * q / e.k); }
+    c.drawImage(im, -a / 2, -b / 2, a, b);
+  }
+  c.restore();
+  if (sep) { c0.save(); c0.setTransform(1, 0, 0, 1, 0, 0); c0.globalAlpha = L.op / 100; c0.globalCompositeOperation = L.blend; c0.drawImage(cv, 0, 0); c0.restore(); }
+}
+/* 自分の 絵に シールの 白ふちを つける */
+const edges = new Map();
+function edged(L, im) {
+  const key = L.key + L.edgeCol; if (edges.has(key)) return edges.get(key);
+  const k = Math.min(1, 700 / Math.max(im.width, im.height)), w = Math.round(im.width * k), h = Math.round(im.height * k), r = Math.max(4, Math.max(w, h) * .026), m = Math.ceil(r + 2);
+  const cv = document.createElement('canvas'); cv.width = w + m * 2; cv.height = h + m * 2; const c = cv.getContext('2d');
+  for (let i = 0; i < 28; i++) { const a = i / 28 * TAU; c.drawImage(im, m + Math.cos(a) * r, m + Math.sin(a) * r, w, h); }
+  c.globalCompositeOperation = 'source-in'; c.fillStyle = L.edgeCol; c.fillRect(0, 0, cv.width, cv.height);
+  if (edges.size > 30) edges.clear(); const e = { cv, m, k }; edges.set(key, e); return e;
+}
+
+/* ---------- 前に 作った 15本を セットに ---------- */
+function setState(name) {
+  const D = SETS[name];
+  const layers = D.parts.map(([pid, x, y, s, rot, ph, o]) => { const { c, y: dy, ...q } = o || {}; const full = PARTS[pid].full; return newPart(pid, { x: full ? .5 : x / 1920, y: full ? .5 + (dy || 0) / 1080 : y / 1080, s, rot, ph, cols: (c || []).slice(), ...q }); }).reverse();
+  return { bg: { mode: 'grad', c1: D.bg[0], c2: D.bg[1], c3: D.bg[2] }, base: 'none', fx: { leak: 0, sweep: 0, vig: 0, grain: 0, rgb: 0 }, layers };
+}
+
 function drawBg(c, p, W, H) {
   const B = S.bg;
   if (B.mode === 'img' && B.img) {
@@ -378,10 +477,10 @@ function drawBg(c, p, W, H) {
   } else if (B.mode === 'none') {
     c.clearRect(0, 0, W, H);
   } else if (B.mode === 'solid') {
-    c.fillStyle = B.c1; c.fillRect(0, 0, W, H);
+    c.fillStyle = tone(B.c1); c.fillRect(0, 0, W, H);
   } else {
     const g = c.createLinearGradient(0, 0, W * .2, H);
-    g.addColorStop(0, B.c1); g.addColorStop(.55, B.c3); g.addColorStop(1, B.c2);
+    g.addColorStop(0, tone(B.c1)); g.addColorStop(.55, tone(B.c3)); g.addColorStop(1, tone(B.c2));
     c.fillStyle = g; c.fillRect(0, 0, W, H);
   }
 }
@@ -563,7 +662,7 @@ function drawFire(c, p, W, H, B) {
 }
 
 function drawBase(c, p, W, H) {
-  const B = S.base; if (B.type === 'none') return;
+  const B = { ...S.base, c1: tone(S.base.c1), c2: tone(S.base.c2) }; if (B.type === 'none') return;
   const D = Math.hypot(W, H), pw = B.power / 100, am = B.amount / 100, L = B.laps;
   const r = rng(77);
   c.save();
@@ -647,18 +746,20 @@ function render(c, t) {
   c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.shadowBlur = 0; c.filter = 'none';
   drawBg(c, p, W, H);
   drawBase(c, p, W, H);
-  for (let i = S.layers.length - 1; i >= 0; i--) drawLayer(c, S.layers[i], p, W, H);
+  for (let i = S.layers.length - 1; i >= 0; i--) { const L = S.layers[i]; if (L.shape === 'part' || L.shape === 'pic') drawPlaced(c, L, p, W, H); else drawLayer(c, L, p, W, H); }
   c.setTransform(1, 0, 0, 1, 0, 0); c.shadowBlur = 0;
   drawFx(c, p, t, W, H);
 }
 
 /* ---------- 画面 ---------- */
 const view = $('#view'), vc = view.getContext('2d');
+let quality = 1; // 重い 時は 見る 絵だけ あらく する（書き出しは いつも きれい）
 function sizeView() {
-  const k = Math.min(1, 1280 / Math.max(S.W, S.H)) * Math.min(2, devicePixelRatio || 1) / 1.2;
-  view.width = Math.round(S.W * k); view.height = Math.round(S.H * k);
-  view.style.aspectRatio = `${S.W}/${S.H}`;
+  const k = Math.min(1, 1280 / Math.max(S.W, S.H)) * quality;
+  view.width = Math.round(S.W * k); view.height = Math.round(S.H * k); view.style.aspectRatio = `${S.W}/${S.H}`; fitView();
 }
+function fitView() { const s = $('#stage'), w = s.clientWidth - 24, h = s.clientHeight - 24, q = Math.min(w / S.W, h / S.H); if (q > 0) { view.style.width = S.W * q + 'px'; view.style.height = S.H * q + 'px'; } }
+new ResizeObserver(fitView).observe($('#stage'));
 sizeView();
 let t0 = performance.now();
 const ghost = { img: null };
@@ -672,26 +773,29 @@ function drawGhost(c) {
   const tx = $('#telop').value.trim();
   if (tx) {
     const fs = Math.round(Math.min(W, H) * .055);
-    c.font = `800 ${fs}px 'M PLUS Rounded 1c', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = `900 ${fs}px 'Zen Maru Gothic', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.lineJoin = 'round'; c.lineWidth = fs * .22; c.strokeStyle = '#1E1C14'; c.fillStyle = '#fff';
     c.strokeText(tx, W / 2, H - fs * 1.4); c.fillText(tx, W / 2, H - fs * 1.4);
   }
 }
+let exporting = 0, cost = 0, lastDraw = 0, slow = 0;
 function tick(now) {
-  render(vc, (now - t0) / 1000);
-  drawGhost(vc);
   requestAnimationFrame(tick);
+  if (exporting || document.querySelector('.full') || now - lastDraw < Math.max(30, cost * 1.25)) return;
+  lastDraw = now; const a = performance.now();
+  render(vc, (now - t0) / 1000); drawGhost(vc); drawPick(frac((now - t0) / 1000 / S.loop));
+  cost = cost * .85 + (performance.now() - a) * .15;
+  slow = cost > 45 ? slow + 1 : 0; if (slow > 12 && quality > .45) { quality *= .75; slow = 0; cost *= .7; sizeView(); }
 }
 requestAnimationFrame(tick);
-
 /* ---------- 画像 ---------- */
 function loadImg(src) {
   return new Promise((ok, ng) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => ok(im); im.onerror = () => ng(new Error('画像を読めませんでした')); im.src = src; });
 }
 function fileToImg(f) { return loadImg(URL.createObjectURL(f)); }
 // まわりから つながった 白っぽい ところを 透明に する
-function cutWhite(im) {
-  const max = 512, k = Math.min(1, max / Math.max(im.width, im.height));
+function cutWhite(im, max = 512) {
+  const k = Math.min(1, max / Math.max(im.width, im.height));
   const w = Math.round(im.width * k), h = Math.round(im.height * k);
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   const c = cv.getContext('2d'); c.drawImage(im, 0, 0, w, h);
@@ -716,11 +820,101 @@ function cutWhite(im) {
   }
   c.putImageData(d, 0, 0); return cv;
 }
-async function addSpriteImages(ims, name) {
-  const imgs = ims.map(im => $('#cutWhite').checked ? cutWhite(im) : im);
-  const L = newLayer('image', { imgs, count: 12, size: 4, sizeVar: 50, motion: 'float', sway: 40, twinkle: 0, glow: 15, spin: 0, name });
-  S.layers.unshift(L); S.sel = 0; refresh();
+/* ---------- 絵の 置き場所（IndexedDB。PC で 開いた ときは サーバーにも） ---------- */
+const IMG = new Map(), BLOB = new Map();
+const idb = new Promise(ok => { try { const r = indexedDB.open('ugoku-haikei', 1); r.onupgradeneeded = () => { r.result.createObjectStore('img'); r.result.createObjectStore('works', { keyPath: 'id' }); }; r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); } catch (_) { ok(null); } });
+async function db(store, fn, mode = 'readonly') { const d = await idb; if (!d) return null; return new Promise((ok, ng) => { const t = d.transaction(store, mode), r = fn(t.objectStore(store)); if (mode === 'readonly') { r.onsuccess = () => ok(r.result); r.onerror = () => ng(r.error); } else { t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => ng(t.error || new Error('保存できませんでした')); } }); }
+const newKey = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+async function putImg(im) {
+  const k = Math.min(1, 2560 / Math.max(im.width, im.height)); let cv = im;
+  if (!(im instanceof HTMLCanvasElement) || k < 1) { cv = document.createElement('canvas'); cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); }
+  const key = newKey(); IMG.set(key, cv); const b = await new Promise(ok => cv.toBlob(ok, 'image/webp', .95)); BLOB.set(key, b);
+  try { await db('img', s => s.put(b, key), 'readwrite'); } catch (e) { console.warn('[うごく背景] 絵を しまえない', e); } return key;
 }
+async function getImg(key) {
+  if (IMG.has(key)) return IMG.get(key);
+  let b = await db('img', s => s.get(key)).catch(() => null);
+  if (!b && await api) { const r = await fetch(API + '/img/' + key); if (r.ok) { b = await r.blob(); db('img', s => s.put(b, key), 'readwrite').catch(() => {}); } }
+  if (!b) return null;
+  const im = await loadImg(URL.createObjectURL(b)); BLOB.set(key, b); IMG.set(key, im); return im;
+}
+const keysIn = d => [d.bg && d.bg.key, ...(d.layers || []).flatMap(L => L.shape === 'pic' ? [L.key] : L.shape === 'image' ? L.keys || [] : [])].filter(Boolean);
+async function fillImgs() {
+  await Promise.all(keysIn(S).map(k => getImg(k).catch(() => null)));
+  if (S.bg.key) S.bg.img = IMG.get(S.bg.key) || null;
+  for (const L of S.layers) if (L.shape === 'image') { L.imgs = (L.keys || []).map(k => IMG.get(k)).filter(Boolean); L._key = ''; }
+}
+
+/* ---------- 作品 ---------- */
+const API = '/api/ugoku';
+const api = /github\.io$/.test(location.hostname) ? Promise.resolve(false) : fetch(API + '/works').then(r => r.ok && /json/.test(r.headers.get('content-type') || '')).catch(() => false);
+const J = async r => { if (!r.ok) throw new Error('サーバーが 返事を しません（' + r.status + '）'); return r.json(); };
+const store = {
+  list: async () => (await api) ? J(await fetch(API + '/works')) : ((await db('works', s => s.getAll())) || []),
+  get: async id => (await api) ? J(await fetch(API + '/works/' + id)) : db('works', s => s.get(id)),
+  put: async w => {
+    if (!(await api)) return db('works', s => s.put(w), 'readwrite');
+    for (const k of new Set(keysIn(w.data))) { await getImg(k); const b = BLOB.get(k); if (b) await J(await fetch(API + '/img/' + k, { method: 'PUT', body: b })); }
+    return J(await fetch(API + '/works/' + w.id, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(w) }));
+  },
+  del: async id => (await api) ? J(await fetch(API + '/works/' + id, { method: 'DELETE' })) : db('works', s => s.delete(id), 'readwrite'),
+};
+const pack = () => { const { img, ...bg } = S.bg; return { W: S.W, H: S.H, loop: S.loop, bg, base: S.base, fx: S.fx, tone: S.tone, layers: S.layers.map(({ _pts, _key, imgs, ...L }) => L) }; };
+function unpack(d) {
+  S.W = d.W; S.H = d.H; S.loop = d.loop; $('#size').value = `${S.W}x${S.H}`; sizeView();
+  Object.assign(S.bg, { key: '', img: null }, d.bg); Object.assign(S.base, d.base); Object.assign(S.fx, d.fx); Object.assign(S.tone, { hue: 0, sat: 0, bri: 0 }, d.tone);
+  S.bg.img = S.bg.key ? IMG.get(S.bg.key) || null : null;
+  if (S.bg.mode === 'img' && !S.bg.key) S.bg.mode = 'grad';
+  S.layers = (d.layers || []).filter(L => L.shape === 'part' ? PARTS[L.pid] : L.shape === 'image' ? L.keys && L.keys.length : true)
+    .map(L => L.shape === 'part' ? { ...newPart(L.pid), ...L, cols: [...(L.cols || [])] } : L.shape === 'pic' ? { ...L } : { ...L, colors: [...L.colors], imgs: (L.keys || []).map(k => IMG.get(k)).filter(Boolean), _key: '', _pts: null });
+  for (const L of S.layers) uid = Math.max(uid, L.id + 1);
+  if (!S.layers.some(L => L.id === S.sel)) S.sel = 0;
+  syncInputs(); refresh();
+  if (keysIn(S).some(k => !IMG.has(k))) fillImgs().then(refresh);
+}
+const cur = { id: '', name: '', saved: '' };
+const CUR = 'ugoku-haikei:cur';
+const keepCur = () => { try { localStorage.setItem(CUR, JSON.stringify(cur)); } catch (_) {} };
+const dirty = () => JSON.stringify(pack()) !== cur.saved;
+function showName() { const t = (cur.name || '名前なし') + (dirty() ? ' ●' : ''); if ($('#wname').textContent !== t) $('#wname').textContent = t; }
+setInterval(showName, 700);
+function dialog(sel) { const d = $(sel); d.returnValue = ''; d.showModal(); return new Promise(ok => d.addEventListener('close', () => ok(d.returnValue === 'ok'), { once: true })); }
+function ask(tx, yes = 'はい') { $('#askTx').textContent = tx; $('#askOk').textContent = yes; return dialog('#dAsk'); }
+function thumb(w = 384) { const cv = document.createElement('canvas'); cv.width = w; cv.height = Math.round(w * S.H / S.W); render(cv.getContext('2d'), S.loop * .3); return cv.toDataURL('image/jpeg', .8); }
+async function saveWork(as) {
+  try {
+    if (as || !cur.id) { $('#nameIn').value = cur.name ? cur.name + (as ? ' のコピー' : '') : ''; const p = dialog('#dName'); $('#nameIn').select(); if (!await p) return false; cur.name = $('#nameIn').value.trim() || '名前なし'; cur.id = newKey(); }
+    const data = pack(), str = JSON.stringify(data); await store.put({ id: cur.id, name: cur.name, at: Date.now(), thumb: thumb(), data }); cur.saved = str; keepCur(); showName(); toast('保存しました'); return true;
+  } catch (e) { console.error(e); toast('保存できませんでした: ' + (e.message || e)); return false; }
+}
+let toastT = 0; function toast(t) { let e = $('#toast'); if (!e) { e = document.createElement('div'); e.id = 'toast'; e.className = 'obo-t'; e.setAttribute('role', 'status'); e.style.cssText = 'position:fixed;left:50%;right:auto;top:64px;bottom:auto;transform:translateX(-50%);z-index:9999;background:#1E1C14;color:#E1DD60;border-radius:100px;padding:6px 16px;font-weight:700;pointer-events:none'; document.body.append(e); } e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, 2200); }
+const okToLeave = async () => !dirty() || ask('保存していない変更があります。このまま進みますか。', '進む');
+function fresh(d, c) { unpack(d); Object.assign(cur, c); cur.saved = JSON.stringify(pack()); keepCur(); showName(); Oboeru.cut(); }
+const BLANK = () => ({ W: S.W, H: S.H, loop: 6, bg: { mode: 'grad', c1: '#ffd6ec', c2: '#c9d8ff', c3: '#fff4fb', key: '', blur: 0, bright: 100, zoom: 6, pan: 4 }, base: { ...S.base, type: 'none' }, fx: { leak: 0, sweep: 0, vig: 0, grain: 0, rgb: 0, frame: 0, frameCol: '#ffffff' }, tone: { hue: 0, sat: 0, bri: 0 }, layers: [] });
+$('#wNew').onclick = async () => { if (await okToLeave()) fresh(BLANK(), { id: '', name: '' }); };
+$('#wSave').onclick = () => saveWork(false);
+$('#wSaveAs').onclick = () => saveWork(true);
+const favs = () => { try { return JSON.parse(localStorage.getItem('ugoku-haikei-fav')) || {}; } catch (_) { return {}; } };
+async function listWorks() {
+  const box = $('#works'); box.innerHTML = '<p class="note">読んでいます…</p>'; $('#wWhere').textContent = (await api) ? 'PC にしまう。タブレットからも開ける' : 'このブラウザにしまう';
+  let L = []; try { L = await store.list(); } catch (e) { box.textContent = '読めませんでした: ' + e.message; return; }
+  L.sort((a, b) => b.at - a.at); const old = favs(); box.innerHTML = '';
+  for (const [n, d] of Object.entries(old)) L.push({ id: 'fav:' + n, name: n, at: 0, fav: d });
+  if (!L.length) box.innerHTML = '<p class="note">まだありません。「保存」でここに並びます。</p>';
+  for (const w of L) {
+    const d = document.createElement('div'); d.className = 'work'; const o = document.createElement('button'), x = document.createElement('button');
+    if (w.thumb && /^data:image\//.test(w.thumb)) { const i = new Image(); i.src = w.thumb; i.alt = ''; o.append(i); } else { const s = document.createElement('span'); s.className = 'no'; o.append(s); }
+    o.append(w.name); const sm = document.createElement('small'); sm.textContent = w.fav ? '前のお気に入り' : new Date(w.at).toLocaleString('ja-JP', { dateStyle: 'short', timeStyle: 'short' }); o.append(sm);
+    o.onclick = async () => { $('#dWorks').close(); if (!await okToLeave()) return; try { const q = w.fav ? { data: w.fav } : await store.get(w.id); fresh(q.data, w.fav ? { id: '', name: w.name } : { id: w.id, name: w.name }); } catch (e) { toast('開けませんでした: ' + e.message); } };
+    x.className = 'x'; x.textContent = '✕'; x.title = 'けす'; x.setAttribute('aria-label', w.name + 'をけす');
+    x.onclick = async () => { if (!await ask(`「${w.name}」をけします。もとに戻せません。`, 'けす')) return; if (w.fav) { const f = favs(); delete f[w.name]; localStorage.setItem('ugoku-haikei-fav', JSON.stringify(f)); } else await store.del(w.id); if (cur.id === w.id) { cur.id = ''; cur.saved = ''; keepCur(); } listWorks(); };
+    d.append(o, x); box.append(d);
+  }
+}
+$('#wList').onclick = () => { $('#dWorks').showModal(); listWorks(); };
+addEventListener('beforeunload', e => { if (dirty()) e.preventDefault(); });
+// どこからも 使われて いない 絵を かたづける（開いた とき だけ。もどすの 履歴が まだ ない）
+async function sweepImgs() { if (await api) return; const all = await db('img', s => s.getAllKeys()), W = await db('works', s => s.getAll()); if (!all || !W) return; const use = new Set([...keysIn(S), ...W.flatMap(w => keysIn(w.data))]); for (const k of all) if (!use.has(k) && !IMG.has(k)) await db('img', s => s.delete(k), 'readwrite'); }
 
 /* ---------- おまかせ ---------- */
 const PRESETS = {
@@ -767,64 +961,91 @@ const PRESETS = {
       newLayer('ring', { count: 12, size: 4, motion: 'out', speed: 1, twinkle: 0, glow: 60, blend: 'lighter', colors: ['#3bd9ff', '#ff3bd4'] }),
       newLayer('sparkle', { count: 16, size: 3, motion: 'float', twinkle: 100, glow: 80, colors: ['#ffffff', '#ffb8f2'] })] }),
 };
-function applyPreset(name) {
-  const P = PRESETS[name]();
-  const keepImgs = S.layers.filter(L => L.shape === 'image');
-  Object.assign(S.bg, P.bg, S.bg.img && S.bg.mode === 'img' ? { mode: 'img' } : {});
-  Object.assign(S.fx, P.fx);
-  if (P.base) Object.assign(S.base, P.base); else S.base.type = 'none';
-  S.layers = [...keepImgs, ...P.layers]; S.sel = S.layers.length ? 0 : -1;
-  syncInputs(); refresh();
+/* ---------- 絵を えらぶ（画面の ボタン から） ---------- */
+function choose(multiple, fn) { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = multiple; i.onchange = () => i.files.length && fn([...i.files]); i.click(); }
+let cutOn = true;
+const clean = (im, max) => cutOn ? cutWhite(im, max) : im;
+function front(L) { let i = 0; if (isPart(L) && PARTS[L.pid].cat === 'しき物') { i = S.layers.findIndex(q => isPart(q) && PARTS[q.pid].cat === 'しき物'); if (i < 0) i = S.layers.length; } S.layers.splice(i, 0, L); S.sel = L.id; refresh(); }
+let dropN = 0; const spot = () => { const a = dropN++ * 2.4; return { x: .5 + Math.cos(a) * .09, y: .5 + Math.sin(a) * .1 }; };
+async function addPics(fs) { for (const f of fs) { try { const key = await putImg(clean(await fileToImg(f), 1600)); front(newPic(key, f.name.replace(/\.\w+$/, ''), spot())); } catch (e) { toast(f.name + ' を読めませんでした'); } } Oboeru.check?.(); }
+async function addSprite(ims, name) { const cs = ims.map(im => clean(im, 512)), keys = await Promise.all(cs.map(putImg)); front(newLayer('image', { imgs: cs, keys, count: 12, size: 4, sizeVar: 50, motion: 'float', sway: 40, twinkle: 0, glow: 15, spin: 0, name })); }
+async function setBgImg(im) { S.bg.key = await putImg(im); S.bg.img = IMG.get(S.bg.key); S.bg.mode = 'img'; syncInputs(); }
+$('#bgPick').onclick = () => choose(false, async f => setBgImg(await fileToImg(f[0])));
+$('#bgFile').onchange = async e => { const f = e.target.files[0]; if (f) await setBgImg(await fileToImg(f)); e.target.value = ''; };
+$('#picFile').onchange = async e => { await addPics([...e.target.files]); e.target.value = ''; };
+$('#spFile').onchange = async e => { const fs = [...e.target.files]; if (fs.length) await addSprite(await Promise.all(fs.map(fileToImg)), fs.length > 1 ? `絵 ${fs.length}枚` : fs[0].name); e.target.value = ''; };
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => { e.preventDefault(); const fs = [...e.dataTransfer.files].filter(f => f.type.startsWith('image/')); if (fs.length) addPics(fs); });
+
+/* ---------- 棚 ---------- */
+const TINTS = ['セット', ...CATS, 'つぶ', '自分の絵', 'おまかせ']; let cat = 'セット', mixSet = false, thumbQ = [], thumbBusy = false;
+const thumbs = new Map();
+function withState(st, fn) { const keep = { ...S }; Object.assign(S, st); try { return fn(); } finally { Object.assign(S, keep); } }
+const NEW_FX = { leak: 0, sweep: 0, vig: 0, grain: 0, rgb: 0, frame: 0, frameCol: '#fff' };
+function presetState(P) { return { bg: { ...S.bg, key: '', img: null, ...P.bg }, base: { type: 'none', c1: '#fff', c2: '#fff', laps: 1, power: 70, amount: 50, ...(typeof P.base === 'object' ? P.base : {}) }, fx: { ...NEW_FX, ...P.fx }, layers: P.layers, tone: { hue: 0, sat: 0, bri: 0 } }; }
+function shot(st, w, h) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; withState({ loop: 6, ...st }, () => render(cv.getContext('2d'), 1.9)); return cv.toDataURL('image/jpeg', .82); }
+function partShot(L, n = 164) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = n; const c = cv.getContext('2d'); c.fillStyle = '#9db3bf'; c.fillRect(0, 0, n, n);
+  if (isPlaced(L)) { const B = boxOf(L), k = n * .86 / Math.max(B[2], B[3]); const u = n / 1080; withState({ loop: 6 }, () => drawPlaced(c, { ...L, on: true, mv: 'none', rot: 0, flip: 0, op: 100, blend: 'source-over', s: k / u, x: .5 - (B[0] + B[2] / 2) * k / n, y: .5 - (B[1] + B[3] / 2) * k / n }, .31, n, n)); }
+  else if (isPart(L)) withState({ loop: 6 }, () => { drawPlaced(c, { ...L, on: true, op: 100, x: .5, y: .5, s: 1, ...(PARTS[L.pid].cat === '降るもの' ? { s: 2.2, x: 1.1, y: 1.1, n: L.n * 2.5 | 0 } : {}) }, .31, n, n); });
+  else { c.setTransform(1, 0, 0, 1, n / 2, n / 2); drawShape(c, L, { k: 0, verts: [-.6, -1, 1, -.2, -.3, 1] }, n * .34, L.colors[0] === '#ffffff' && L.colors[1] && L.shape !== 'bokeh' ? L.colors[1] : L.colors[0]); }
+  return cv.toDataURL('image/jpeg', .85);
 }
-/* 配色を まるごと 当てる（画像の つぶは そのまま） */
-$('#haishoku').append(haishokuPicker(p => {
-  [S.bg.c1, S.bg.c2, S.bg.c3] = p.bg;
-  if (S.bg.mode === 'none') S.bg.mode = 'grad';
-  [S.base.c1, S.base.c2] = [p.acc[1], p.acc[0]];
-  let k = 0;
-  for (const L of S.layers) if (L.shape !== 'image') { L.colors = [0, 1, 2].map(i => p.acc[(i + k) % 3]); k++; }
-  syncInputs(); refresh();
-}));
-for (const n of Object.keys(PRESETS)) {
-  const b = document.createElement('button'); b.className = 'btn s'; b.textContent = n; b.onclick = () => applyPreset(n); $('#presets').append(b);
+function lazy(el, key, make) { if (thumbs.has(key)) { el.style.backgroundImage = `url(${thumbs.get(key)})`; return; } thumbQ.push([el, key, make]); if (!thumbBusy) { thumbBusy = true; setTimeout(pump, 30); } }
+function pump() { const q = thumbQ.shift(); if (!q) { thumbBusy = false; return; } if (q[0].isConnected) { try { const u = thumbs.get(q[1]) || q[2](); thumbs.set(q[1], u); q[0].style.backgroundImage = `url(${u})`; } catch (e) { console.error('[うごく背景] 見本', q[1], e); } } setTimeout(pump, 8); }
+function shelfItem(name, key, make, fn) { const b = document.createElement('button'); b.className = 'it'; b.dataset.k = key || name; const pv = document.createElement('span'); pv.className = 'pv'; b.append(pv, name); if (make) lazy(pv, key, make); else { b.classList.add('add'); pv.textContent = '＋'; } b.onclick = fn; $('#items').append(b); return b; }
+const keepMine = () => S.layers.filter(L => L.shape === 'pic' || L.shape === 'image');
+function useState(P, mix) {
+  if (mix) { const add = P.layers.filter(L => !(isPart(L) && PARTS[L.pid].cat === 'しき物')); S.layers = [...add, ...S.layers]; }
+  else { Object.assign(S.bg, P.bg, S.bg.img && S.bg.mode === 'img' ? { mode: 'img' } : {}); Object.assign(S.fx, P.fx); if (P.base && P.base.type) Object.assign(S.base, P.base); else S.base.type = 'none'; Object.assign(S.tone, { hue: 0, sat: 0, bri: 0 }); S.layers = [...keepMine(), ...P.layers]; }
+  S.sel = 0; syncInputs(); refresh();
+}
+function check(label, get, set) { const l = document.createElement('label'); l.className = 'ck'; const i = document.createElement('input'); i.type = 'checkbox'; i.checked = get(); i.onchange = () => set(i.checked); l.append(i, label); return l; }
+function shelf() {
+  $('#cats').innerHTML = ''; thumbQ = thumbQ.filter(q => q[0].isConnected && !q[0].closest('#items'));
+  for (const n of TINTS) { const b = document.createElement('button'); b.className = 'btn s' + (n === cat ? ' on' : ''); b.textContent = n; b.onclick = () => { cat = n; shelf(); }; $('#cats').append(b); }
+  const box = $('#items'); box.innerHTML = ''; box.scrollTop = 0; box.classList.toggle('sets', cat === 'セット' || cat === 'おまかせ');
+  if (cat === 'セット') {
+    const w = document.createElement('div'); w.className = 'wide'; w.append(check('今の絵を残して、セットの物だけ足す', () => mixSet, v => mixSet = v)); box.append(w);
+    for (const n in SETS) shelfItem(n, 'set:' + n, () => shot(presetState(setState(n)), 320, 180), () => useState(setState(n), mixSet));
+  } else if (cat === 'おまかせ') for (const n in PRESETS) shelfItem(n, 'pre:' + n, () => shot(presetState(PRESETS[n]()), 320, 180), () => useState(PRESETS[n](), false));
+  else if (cat === 'つぶ') for (const n in SHAPE_NAMES) { if (n === 'image') continue; shelfItem(SHAPE_NAMES[n], 'sh:' + n, () => partShot(newLayer(n, n === 'text' ? { text: '♪' } : {})), () => front(newLayer(n, n === 'text' ? { text: '♪★♡', size: 3 } : {}))); }
+  else if (cat === '自分の絵') {
+    const w = document.createElement('div'); w.className = 'wide'; w.append(check('白い背景をぬく', () => cutOn, v => cutOn = v)); box.append(w);
+    shelfItem('絵を置く', '', null, () => choose(true, addPics));
+    shelfItem('絵を散らす', '', null, () => choose(true, async fs => addSprite(await Promise.all(fs.map(fileToImg)), fs.length > 1 ? `絵 ${fs.length}枚` : fs[0].name.replace(/\.\w+$/, ''))));
+    const seen = new Set(); for (const L of S.layers) for (const k of L.shape === 'pic' ? [L.key] : L.shape === 'image' ? L.keys || [] : []) { if (seen.has(k) || !IMG.has(k)) continue; seen.add(k); const nm = L.name || '絵'; shelfItem(nm.slice(0, 12), 'pic:' + k, () => partShot(newPic(k, nm)), () => front(newPic(k, nm, spot()))); }
+  } else for (const id in PARTS) { const P = PARTS[id]; if (P.cat !== cat) continue; shelfItem(P.name, 'p:' + id, () => partShot(newPart(id)), () => front(newPart(id, P.full ? {} : spot()))); }
 }
 
+/* ---------- 配色 ---------- */
+$('#haishoku').append(haishokuPicker(p => {
+  [S.bg.c1, S.bg.c2, S.bg.c3] = p.bg; if (S.bg.mode === 'none') S.bg.mode = 'grad';
+  [S.base.c1, S.base.c2] = [p.acc[1], p.acc[0]]; Object.assign(S.tone, { hue: 0, sat: 0, bri: 0 });
+  let k = 0; const A = [p.acc[1], p.acc[2], p.acc[0]];
+  for (const L of S.layers) {
+    if (isPart(L)) {
+      const P = PARTS[L.pid]; if (!['しき物', '降るもの', 'きらきら'].includes(P.cat)) continue;
+      L.hue = L.sat = L.bri = 0;
+      if (L.pid === 'hikari') L.cols = [p.bg[2]]; else if (L.pid === 'nijimi') L.cols = [p.bg[2], p.bg[0], p.bg[1], p.acc[2]]; else if (L.pid === 'kira' || L.pid === 'kira8') L.cols = [p.acc[0], A[k++ % 2]];
+      else { let i = 0; L.cols = P.cols.map(q => /線|ふち|目|くき/.test(q.name) && P.cols.length > 1 ? L.cols[P.cols.indexOf(q)] || null : A[i++ % 3]); }
+    } else if (L.colors && L.shape !== 'image') { L.colors = [0, 1, 2].map(i => p.acc[(i + k) % 3]); k++; }
+  }
+  syncInputs(); refresh();
+}));
+
 /* ---------- 入力の 結びつけ ---------- */
-function bindRange(id, get, set, fmt = v => v) {
-  const el = $('#' + id), out = el.parentElement.querySelector('output');
-  el.addEventListener('input', () => { set(+el.value); if (out) out.textContent = fmt(+el.value); });
-  el._sync = () => { el.value = get(); if (out) out.textContent = fmt(get()); };
-  el._sync();
-}
+function bindRange(id, get, set, fmt = v => v) { const el = $('#' + id), out = el.parentElement.querySelector('output'); el.addEventListener('input', () => { set(+el.value); if (out) out.textContent = fmt(+el.value); }); el._sync = () => { el.value = get(); if (out) out.textContent = fmt(get()); }; el._sync(); }
 bindRange('loop', () => S.loop, v => S.loop = v, v => v + '秒');
-for (const k of ['bgBlur:blur', 'bgBright:bright', 'bgZoom:zoom', 'bgPan:pan']) { const [id, key] = k.split(':'); bindRange(id, () => S.bg[key], v => S.bg[key] = v); }
+for (const [id, key] of [['bgBlur', 'blur'], ['bgBright', 'bright'], ['bgZoom', 'zoom'], ['bgPan', 'pan']]) bindRange(id, () => S.bg[key], v => S.bg[key] = v);
+for (const [id, key] of [['tHue', 'hue'], ['tSat', 'sat'], ['tBri', 'bri']]) bindRange(id, () => S.tone[key], v => S.tone[key] = v);
 for (const k of ['leak', 'sweep', 'vig', 'grain', 'rgb', 'frame']) bindRange(k, () => S.fx[k], v => S.fx[k] = v);
 bindRange('reps', () => +$('#reps').value, () => {}, v => v + '周');
 for (const k of ['c1', 'c2', 'c3']) $('#' + k).addEventListener('input', e => S.bg[k] = e.target.value);
 $('#frameCol').addEventListener('input', e => S.fx.frameCol = e.target.value);
 $('#size').addEventListener('change', e => { [S.W, S.H] = e.target.value.split('x').map(Number); sizeView(); });
-document.querySelectorAll('[data-bgmode]').forEach(b => b.onclick = () => { S.bg.mode = b.dataset.bgmode; syncInputs(); });
-$('#bgFile').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; S.bg.img = await fileToImg(f); S.bg.mode = 'img'; syncInputs(); e.target.value = ''; });
-$('#spFile').addEventListener('change', async e => {
-  const fs = [...e.target.files]; if (!fs.length) return;
-  const ims = await Promise.all(fs.map(fileToImg)); await addSpriteImages(ims, fs.length > 1 ? `絵 ${fs.length}枚` : fs[0].name); e.target.value = '';
-});
-$('#addShape').addEventListener('change', e => {
-  const s = e.target.value; if (!s) return; e.target.value = '';
-  S.layers.unshift(newLayer(s, s === 'text' ? { text: '♪★♡', size: 3 } : {})); S.sel = 0; refresh();
-});
-// ドロップ
-document.addEventListener('dragover', e => e.preventDefault());
-document.addEventListener('drop', async e => {
-  e.preventDefault(); const fs = [...e.dataTransfer.files].filter(f => f.type.startsWith('image/')); if (!fs.length) return;
-  const ims = await Promise.all(fs.map(fileToImg)); await addSpriteImages(ims, fs.length > 1 ? `絵 ${fs.length}枚` : fs[0].name);
-});
-
-document.querySelectorAll('[data-base]').forEach(b => b.onclick = () => {
-  const t = b.dataset.base;
-  if (t !== 'none' && t !== S.base.type) [S.base.c1, S.base.c2] = BASE_COLORS[t];
-  S.base.type = t; syncInputs();
-});
+document.querySelectorAll('[data-bgmode]').forEach(b => b.onclick = () => { if (b.dataset.bgmode === 'img' && !S.bg.img) return $('#bgPick').click(); S.bg.mode = b.dataset.bgmode; syncInputs(); });
+document.querySelectorAll('[data-base]').forEach(b => b.onclick = () => { const t = b.dataset.base; if (t !== 'none' && t !== S.base.type) [S.base.c1, S.base.c2] = BASE_COLORS[t]; S.base.type = t; syncInputs(); });
 bindRange('bLaps', () => S.base.laps, v => S.base.laps = v, v => v + '周');
 bindRange('bPower', () => S.base.power, v => S.base.power = v);
 bindRange('bAmount', () => S.base.amount, v => S.base.amount = v);
@@ -832,44 +1053,10 @@ $('#b1').addEventListener('input', e => S.base.c1 = e.target.value);
 $('#b2').addEventListener('input', e => S.base.c2 = e.target.value);
 $('#ghostFile').addEventListener('change', async e => { const f = e.target.files[0]; if (f) ghost.img = await fileToImg(f); e.target.value = ''; });
 $('#ghostClear').onclick = () => { ghost.img = null; $('#telop').value = ''; };
-
-/* ---------- お気に入り（このブラウザに 残す） ---------- */
-const FAV_KEY = 'ugoku-haikei-fav';
-function favs() { try { return JSON.parse(localStorage.getItem(FAV_KEY)) || {}; } catch (_) { return {}; } }
-function favList() {
-  const f = favs(), sel = $('#favSel'); sel.innerHTML = '';
-  const names = Object.keys(f);
-  if (!names.length) sel.innerHTML = '<option value="">まだ ありません</option>';
-  for (const n of names) { const o = document.createElement('option'); o.value = n; o.textContent = n; sel.append(o); }
-}
-$('#favSave').onclick = () => {
-  const name = prompt('名前を つけて 保存', new Date().toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }));
-  if (!name) return;
-  const { img, ...bg } = S.bg;
-  const data = { W: S.W, H: S.H, loop: S.loop, bg: { ...bg, mode: bg.mode === 'img' ? 'grad' : bg.mode }, base: { ...S.base }, fx: { ...S.fx },
-    layers: S.layers.filter(L => L.shape !== 'image').map(({ _pts, _key, imgs, id, ...L }) => L) };
-  const f = favs(); f[name] = data;
-  try { localStorage.setItem(FAV_KEY, JSON.stringify(f)); } catch (_) { alert('保存できませんでした'); return; }
-  favList(); $('#favSel').value = name;
-};
-$('#favLoad').onclick = () => {
-  const d = favs()[$('#favSel').value]; if (!d) return;
-  S.W = d.W; S.H = d.H; S.loop = d.loop; $('#size').value = `${S.W}x${S.H}`; sizeView();
-  Object.assign(S.bg, d.bg); Object.assign(S.base, d.base); Object.assign(S.fx, d.fx);
-  const imgLayers = S.layers.filter(L => L.shape === 'image');
-  S.layers = [...imgLayers, ...d.layers.map(L => newLayer(L.shape, { ...L, imgs: [] }))];
-  S.sel = S.layers.length ? 0 : -1; syncInputs(); refresh();
-};
-$('#favDel').onclick = () => {
-  const n = $('#favSel').value, f = favs(); if (!n || !f[n] || !confirm(`「${n}」を けしますか`)) return;
-  delete f[n]; try { localStorage.setItem(FAV_KEY, JSON.stringify(f)); } catch (_) {} favList();
-};
-favList();
-
 function syncInputs() {
   document.querySelectorAll('[data-bgmode]').forEach(b => b.classList.toggle('on', b.dataset.bgmode === S.bg.mode));
   $('#gradBox').style.display = S.bg.mode === 'grad' || S.bg.mode === 'solid' ? '' : 'none';
-  $('#c2').style.display = $('#c3').style.display = S.bg.mode === 'solid' ? 'none' : '';
+  $('#c2').hidden = $('#c3').hidden = S.bg.mode === 'solid';
   $('#gradNote').textContent = S.bg.mode === 'solid' ? '色' : '上・下・まんなか';
   document.querySelectorAll('[data-base]').forEach(b => b.classList.toggle('on', b.dataset.base === S.base.type));
   $('#baseBox').style.display = S.base.type === 'none' ? 'none' : '';
@@ -879,88 +1066,134 @@ function syncInputs() {
   $('#frameCol').value = S.fx.frameCol;
   document.querySelectorAll('input[type=range]').forEach(el => el._sync && el._sync());
 }
+for (const s of document.querySelectorAll('.side section')) { const b = document.createElement('button'); b.className = 'btn s'; b.textContent = s.dataset.j; b.onclick = () => s.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); $('#jump').append(b); }
 
-/* ---------- レイヤー 一覧と 調整 ---------- */
-function layerName(L) { return L.name || SHAPE_NAMES[L.shape] + (L.shape === 'text' ? ' ' + L.text : ''); }
+/* ---------- ならびと 調整 ---------- */
+const selL = () => S.layers.find(L => L.id === S.sel);
+const layerName = L => isPart(L) ? PARTS[L.pid].name + (L.tx ? ` ${String(L.tx).split('\n')[0]}` : '') : L.name || SHAPE_NAMES[L.shape] + (L.shape === 'text' ? ' ' + L.text : '');
+function moveL(L, d) { const i = S.layers.indexOf(L), j = Math.max(0, Math.min(S.layers.length - 1, i + d)); S.layers.splice(i, 1); S.layers.splice(j, 0, L); refresh(); }
+function killL(L) { const i = S.layers.indexOf(L); S.layers.splice(i, 1); if (S.sel === L.id) S.sel = 0; refresh(); }
+function dupL(L) { const { _pts, _key, ...q } = L, N = { ...q, id: uid++ }; if (q.cols) N.cols = [...q.cols]; if (q.colors) N.colors = [...q.colors]; if (q.imgs) { N.imgs = [...q.imgs]; N.keys = [...q.keys]; N._key = ''; } if (isPlaced(L)) { N.x = Math.min(.97, L.x + .06); N.y = Math.min(.95, L.y + .05); N.ph = frac(L.ph + .37); N.lock = 0; } if (q.seed != null) N.seed = Math.random() * 1e9 | 0; S.layers.splice(S.layers.indexOf(L), 0, N); S.sel = N.id; refresh(); }
+function iconKey(L) { return isPart(L) ? ['i', L.pid, L.tx || '', L.cols.join(), L.hue, L.sat, L.bri, L.edge, L.edgeCol, S.tone.hue, S.tone.sat, S.tone.bri].join('|') : L.shape === 'pic' ? 'ip' + L.key + L.edge + L.edgeCol : 'is' + L.shape + L.colors.join() + (L.text || '') + (L.keys || []).join(); }
 function refresh() {
-  const box = $('#layers'); box.innerHTML = '';
-  if (!S.layers.length) box.innerHTML = '<div class="empty">まだ ありません。おまかせ か ＋ から。</div>';
-  S.layers.forEach((L, i) => {
-    const d = document.createElement('div'); d.className = 'layer' + (i === S.sel ? ' sel' : '') + (L.on ? '' : ' off');
-    const ic = document.createElement('span'); ic.className = 'ic';
-    const icv = document.createElement('canvas'); icv.width = icv.height = 52; const ic2 = icv.getContext('2d');
-    ic2.fillStyle = '#556'; ic2.fillRect(0, 0, 52, 52); ic2.translate(26, 26);
-    drawShape(ic2, L, { k: 0, verts: [-.6, -1, 1, -.2, -.3, 1] }, 18, L.colors[0] === '#ffffff' && L.colors[1] ? L.colors[1] : L.colors[0]);
-    ic.style.backgroundImage = `url(${icv.toDataURL()})`;
-    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = layerName(L);
-    const mk = (t, title, fn) => { const b = document.createElement('button'); b.textContent = t; b.title = title; b.onclick = ev => { ev.stopPropagation(); fn(); }; return b; };
-    d.append(ic, nm,
-      mk('↑', '手前へ', () => { if (i > 0) { [S.layers[i - 1], S.layers[i]] = [S.layers[i], S.layers[i - 1]]; S.sel = i - 1; refresh(); } }),
-      mk(L.on ? '●' : '○', '見せる/かくす', () => { L.on = !L.on; refresh(); }),
-      mk('×', 'けす', () => { S.layers.splice(i, 1); S.sel = Math.min(S.sel, S.layers.length - 1); refresh(); }));
-    d.onclick = () => { S.sel = i; refresh(); };
-    box.append(d);
-  });
-  editPanel();
+  const box = $('#layers'), top = $('#side').scrollTop; box.innerHTML = '';
+  if (thumbs.size > 500) thumbs.clear();
+  if (!S.layers.length) box.innerHTML = '<div class="empty">まだありません。左下の棚からえらんで足す。</div>';
+  for (const L of S.layers) {
+    const d = document.createElement('div'); d.className = 'layer' + (L.id === S.sel ? ' sel' : '') + (L.on ? '' : ' off');
+    const ic = document.createElement('span'); ic.className = 'ic'; const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = layerName(L);
+    const mk = (t, title, fn) => { const b = document.createElement('button'); b.textContent = t; b.title = title; b.setAttribute('aria-label', layerName(L) + ' ' + title); b.onclick = ev => { ev.stopPropagation(); fn(); }; return b; };
+    d.append(ic, nm, mk('↑', '手前へ', () => moveL(L, -1)), mk('↓', '奥へ', () => moveL(L, 1)), mk(L.on ? '●' : '○', '見せる・かくす', () => { L.on = !L.on; refresh(); }), mk('✕', 'けす', () => killL(L)));
+    d.onclick = () => { S.sel = L.id; refresh(); }; box.append(d);
+    if (L.shape !== 'pic' || IMG.has(L.key)) lazy(ic, iconKey(L), () => partShot(L, 72));
+  }
+  editPanel(); toolbar(); $('#side').scrollTop = top; loadFont();
 }
-
+function toolbar() {
+  const T = $('#tools'), L = selL(); T.innerHTML = '';
+  if (!L) { T.innerHTML = '<span class="hint">絵の上の物をさわるとえらべる。つまんで動かす、2本指で大きさと向き。</span>'; return; }
+  const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = layerName(L); T.append(nm);
+  const mk = (t, fn, on) => { const b = document.createElement('button'); b.className = 'btn s' + (on ? ' on' : ''); b.textContent = t; b.onclick = fn; T.append(b); };
+  mk('ふやす', () => dupL(L)); mk('手前へ', () => moveL(L, -1)); mk('奥へ', () => moveL(L, 1));
+  if (isPlaced(L)) { mk('左右反転', () => { L.flip = L.flip ? 0 : 1; }); mk('固定', () => { L.lock = L.lock ? 0 : 1; toolbar(); }, L.lock); }
+  mk('けす', () => killL(L)); mk('えらぶのをやめる', () => { S.sel = 0; refresh(); });
+}
+const h2 = (E, t) => { const h = document.createElement('h2'); h.textContent = t; E.append(h); return h; };
 function editPanel() {
-  const E = $('#edit'), L = S.layers[S.sel]; E.innerHTML = '';
-  if (!L) return;
-  const h = document.createElement('h2'); h.innerHTML = `「${layerName(L).replace(/[<>&]/g, '')}」の 動き`; E.append(h);
-  const range = (label, key, min, max, step, fmt = v => v, reseed = false) => {
-    const r = document.createElement('div'); r.className = 'row';
-    r.innerHTML = `<label>${label}</label><input type="range" min="${min}" max="${max}" step="${step}" value="${L[key]}"><output>${fmt(L[key])}</output>`;
-    const inp = r.querySelector('input'), out = r.querySelector('output');
-    inp.addEventListener('input', () => { L[key] = +inp.value; out.textContent = fmt(L[key]); });
-    E.append(r);
+  const E = $('#edit'), L = selL(); E.innerHTML = '';
+  if (!L) { h2(E, 'えらんだ物'); const p = document.createElement('p'); p.className = 'note'; p.textContent = '絵の上の物か、下の「ならび」をさわると、色・大きさ・動きをここで変えられる。'; E.append(p); return; }
+  h2(E, layerName(L));
+  const range = (label, key, min, max, step, fmt = v => v, o = L, scale = 1) => {
+    const r = document.createElement('div'); r.className = 'row'; const v0 = Math.round(o[key] * scale * 100) / 100;
+    r.innerHTML = `<label>${label}</label><input type="range" min="${min}" max="${max}" step="${step}" value="${v0}"><output>${fmt(v0)}</output>`;
+    const inp = r.querySelector('input'), out = r.querySelector('output'); inp.setAttribute('aria-label', label);
+    inp.addEventListener('input', () => { o[key] = +inp.value / scale; out.textContent = fmt(+inp.value); }); inp._live = () => { const v = Math.round(o[key] * scale * 100) / 100; if (+inp.value !== v) { inp.value = v; out.textContent = fmt(+inp.value); } }; inp.dataset.key = key; E.append(r);
   };
-  const select = (label, key, opts) => {
-    const r = document.createElement('div'); r.className = 'row';
-    r.innerHTML = `<label>${label}</label><select>${Object.entries(opts).map(([k, v]) => `<option value="${k}"${k === L[key] ? ' selected' : ''}>${v}</option>`).join('')}</select><span></span>`;
-    r.querySelector('select').addEventListener('change', e => { L[key] = e.target.value; });
-    E.append(r);
-  };
-  if (L.shape === 'text') {
-    const r = document.createElement('div'); r.className = 'row';
-    r.innerHTML = '<label>文字</label><input type="text"><span></span>';
-    const inp = r.querySelector('input'); inp.value = L.text; inp.oninput = () => { L.text = inp.value; };
-    inp.onchange = refresh; E.append(r);
-  }
-  if (L.shape === 'image') {
-    const t = document.createElement('div'); t.className = 'thumbs';
-    for (const im of L.imgs) { const x = document.createElement('img'); x.src = im.toDataURL ? im.toDataURL() : im.src; t.append(x); }
-    const add = document.createElement('label'); add.className = 'btn s'; add.textContent = '＋';
-    const fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.multiple = true; fi.hidden = true;
-    fi.onchange = async () => { const ims = await Promise.all([...fi.files].map(fileToImg)); L.imgs.push(...ims.map(im => $('#cutWhite').checked ? cutWhite(im) : im)); L._key = ''; refresh(); };
-    add.append(fi); t.append(add); E.append(t);
-  }
-  select('動き方', 'motion', MOTIONS);
-  range('数', 'count', 1, 300, 1);
-  range('大きさ', 'size', .5, 25, .1);
-  range('大小の差', 'sizeVar', 0, 100, 1);
-  range('速さ', 'speed', 0, 5, 1, v => v ? v + '周' : 'とまる');
-  range('ゆらぎ', 'sway', 0, 100, 1);
-  range('回転', 'spin', 0, 4, 1, v => v ? v + '回' : 'なし');
-  range('またたき', 'twinkle', 0, 100, 1);
-  range('奥ゆき', 'depth', 0, 90, 1);
-  range('こさ', 'opacity', 5, 100, 1);
-  range('光', 'glow', 0, 100, 1);
-  select('重ね方', 'blend', BLENDS);
-  if (L.shape !== 'image') {
-    const r = document.createElement('div'); r.className = 'row2';
-    r.innerHTML = '<span class="note" style="width:76px">色</span>';
-    for (let i = 0; i < 3; i++) {
-      const c = document.createElement('input'); c.type = 'color'; c.value = L.colors[i] || L.colors[0];
-      c.oninput = () => { L.colors[i] = c.value; L.colors = L.colors.slice(0, 3); };
-      r.append(c);
+  const select = (label, key, opts, fn) => { const r = document.createElement('div'); r.className = 'row'; r.innerHTML = `<label>${label}</label><select>${Object.entries(opts).map(([k, v]) => `<option value="${k}"${k === L[key] ? ' selected' : ''}>${v}</option>`).join('')}</select><span></span>`; const s = r.querySelector('select'); s.setAttribute('aria-label', label); s.addEventListener('change', e => { L[key] = e.target.value; fn && fn(); }); E.append(r); };
+  const btn = (box, t, fn) => { const b = document.createElement('button'); b.className = 'btn s'; b.textContent = t; b.onclick = fn; box.append(b); return b; };
+  const row2 = () => { const r = document.createElement('div'); r.className = 'row2'; E.append(r); return r; };
+  const color = (box, name, val, fn) => { const d = document.createElement('div'), i = document.createElement('input'); i.type = 'color'; i.value = val; i.setAttribute('aria-label', name); i.addEventListener('input', () => fn(i.value)); i.addEventListener('change', () => { fn(i.value); icons(); }); d.append(i, name); box.append(d); };
+  const pc = v => v + '%', part = isPart(L);
+  if (part || L.shape === 'pic') {
+    const P = part ? PARTS[L.pid] : null;
+    if (P && P.tx != null) { const r = document.createElement('div'); r.className = 'row'; r.innerHTML = `<label>文字</label>${P.multi ? '<textarea rows="2"></textarea>' : '<input type="text">'}<span></span>`; const i = r.querySelector('input,textarea'); i.value = L.tx; i.oninput = () => { L.tx = i.value; loadFont(); }; i.onchange = () => { toolbar(); icons(); }; E.append(r); }
+    if (P) {
+      const g = document.createElement('div'); g.className = 'colr'; E.append(g);
+      P.cols.forEach((q, i) => color(g, q.name, L.cols[i] || q.hex[0], v => { while (L.cols.length < i) L.cols.push(null); L.cols[i] = v; }));
+      range('色あい', 'hue', -180, 180, 1); range('あざやかさ', 'sat', -100, 100, 1); range('明るさ', 'bri', -80, 80, 1);
+      const r = row2(); btn(r, 'もとの色', () => { L.cols = []; L.hue = L.sat = L.bri = 0; refresh(); }); btn(r, '同じ物ぜんぶこの色に', () => { for (const q of S.layers) if (q !== L && q.pid === L.pid) { q.cols = [...L.cols]; q.hue = L.hue; q.sat = L.sat; q.bri = L.bri; } refresh(); });
     }
-    E.append(r);
+    if (P && P.n) range('数', 'n', 1, Math.max(60, P.n * 2), 1);
+    range('大きさ', 's', P && P.full ? 50 : 10, P && P.full ? 250 : 400, 1, pc, L, 100);
+    range('向き', 'rot', -180, 180, 1, v => v + '°');
+    if (P && P.full) { range('よこ位置', 'x', 0, 100, 1, pc, L, 100); range('たて位置', 'y', 0, 100, 1, pc, L, 100); }
+    range('こさ', 'op', 5, 100, 1, pc);
+    h2(E, '動き');
+    select('動き方', 'mv', MOVES, () => { if (L.mv === 'orbit' && Math.hypot(L.x - .5, L.y - .5) < .2) L.x = .86; editPanel(); });
+    if (!['none'].includes(L.mv)) { if (!['spin', 'spinL', 'orbit', 'blink'].includes(L.mv)) range('動く大きさ', 'amp', 0, 300, 1); range('1周の回数', 'sp', 1, L.mv === 'blink' ? 24 : 8, 1, v => v + '回'); }
+    if (P) range('中の動き', 'inner', 0, 4, 1, v => v ? v + '倍' : '止める');
+    range('ずらす', 'ph', 0, 100, 1, v => v, L, 100);
+    if (P) range('線のゆれ', 'line', 0, 300, 5, pc);
+    if (L.mv === 'orbit') E.append(check('進む方を向く', () => !!L.face, v => L.face = v ? 1 : 0));
+    if (!P || !P.full) { const r = row2(); r.append(check('シールのふち', () => !!L.edge, v => { L.edge = v ? 1 : 0; icons(); })); const i = document.createElement('input'); i.type = 'color'; i.value = L.edgeCol; i.setAttribute('aria-label', 'ふちの色'); i.addEventListener('input', () => { L.edgeCol = i.value; }); r.append(i); }
+    select('重ね方', 'blend', BLENDS);
+    if (isPlaced(L)) { const r = row2(); btn(r, 'これを散らす', async () => { let key = L.key; if (part) { const B = boxOf(L), n = 420, k = n * .84 / Math.max(B[2], B[3]), cv = document.createElement('canvas'); cv.width = cv.height = n; drawPlaced(cv.getContext('2d'), { ...L, mv: 'none', rot: 0, op: 100, blend: 'source-over', s: k / (n / 1080), x: .5 - (L.flip ? -1 : 1) * (B[0] + B[2] / 2) * k / n, y: .5 - (B[1] + B[3] / 2) * k / n }, .1, n, n); key = await putImg(cv); } front(newLayer('image', { imgs: [IMG.get(key)], keys: [key], count: 14, size: 5, sizeVar: 50, motion: 'up', sway: 40, twinkle: 0, glow: 0, spin: 0, opacity: 100, depth: 40, name: layerName(L) + ' をちらす' })); }); }
+    return;
   }
-  const r = document.createElement('div'); r.className = 'row2';
-  const sh = document.createElement('button'); sh.className = 'btn s'; sh.textContent = '並びを変える'; sh.onclick = () => { L.seed = Math.random() * 1e9 | 0; };
-  r.append(sh); E.append(r);
+  if (L.shape === 'text') { const r = document.createElement('div'); r.className = 'row'; r.innerHTML = '<label>文字</label><input type="text"><span></span>'; const i = r.querySelector('input'); i.value = L.text; i.oninput = () => { L.text = i.value; }; i.onchange = refresh; E.append(r); }
+  if (L.shape === 'image') { const t = document.createElement('div'); t.className = 'thumbs'; for (const im of L.imgs) { const x = document.createElement('img'); x.alt = ''; x.src = im.toDataURL ? im.toDataURL() : im.src; t.append(x); } btn(t, '＋', () => choose(true, async fs => { for (const f of fs) { const c = clean(await fileToImg(f), 512); L.keys.push(await putImg(c)); L.imgs.push(c); } L._key = ''; refresh(); })); E.append(t); }
+  else { const g = document.createElement('div'); g.className = 'colr'; E.append(g); for (let i = 0; i < 3; i++) color(g, '色' + (i + 1), L.colors[i] || L.colors[0], v => { L.colors[i] = v; }); }
+  select('動き方', 'motion', MOTIONS); range('数', 'count', 1, 300, 1); range('大きさ', 'size', .5, 25, .1); range('大小の差', 'sizeVar', 0, 100, 1); range('速さ', 'speed', 0, 5, 1, v => v ? v + '周' : 'とまる'); range('ゆらぎ', 'sway', 0, 100, 1); range('回転', 'spin', 0, 4, 1, v => v ? v + '回' : 'なし'); range('またたき', 'twinkle', 0, 100, 1); range('奥ゆき', 'depth', 0, 90, 1); range('こさ', 'opacity', 5, 100, 1); range('光', 'glow', 0, 100, 1); select('重ね方', 'blend', BLENDS);
+  btn(row2(), '並びを変える', () => { L.seed = Math.random() * 1e9 | 0; });
 }
+// 右の 一覧の 小さい 絵だけ 描き直す
+function icons() { const ds = [...document.querySelectorAll('#layers .layer .ic')]; S.layers.forEach((L, i) => { if (ds[i] && (L.shape !== 'pic' || IMG.has(L.key))) lazy(ds[i], iconKey(L), () => partShot(L, 72)); }); }
+const fontSeen = new Set();
+function loadFont() { const s = S.layers.map(L => L.tx || '').join('') || ''; if (!s || fontSeen.has(s)) return; fontSeen.add(s); document.fonts.load('900 60px "Zen Maru Gothic"', s).then(r => { if (r.length) { boxes.clear(); } }).catch(() => {}); }
+
+/* ---------- 絵の 上で つまむ ---------- */
+const stage = $('#stage'), pickEl = $('#pick'), nowP = () => frac((performance.now() - t0) / 1000 / S.loop);
+function viewMap() { const r = view.getBoundingClientRect(), [w, h] = LW(S.W, S.H); return { r, w, h, k: r.width / w }; }
+function hit(cx, cy) {
+  const m = viewMap(), x = (cx - m.r.left) / m.k, y = (cy - m.r.top) / m.k, p = nowP();
+  let best = null; for (const L of S.layers) { if (!L.on || L.lock || !isPlaced(L)) continue; const o = pose(L, p, m.w, m.h, stepsOf()), B = boxOf(L), c = Math.cos(-o.rot), s = Math.sin(-o.rot); let u = ((x - o.x) * c - (y - o.y) * s) / o.sc, v = ((x - o.x) * s + (y - o.y) * c) / o.sc; if (L.flip) u = -u;
+    const pad = Math.max(0, 20 / m.k / o.sc - Math.min(B[2], B[3]) / 2); if (u > B[0] - pad && u < B[0] + B[2] + pad && v > B[1] - pad && v < B[1] + B[3] + pad) { best = L; break; } }
+  return best;
+}
+const ptr = new Map(); let grab = null;
+const live = L => { const m = viewMap(), o = pose(L, nowP(), m.w, m.h, stepsOf()); return { x: m.r.left + o.x * m.k, y: m.r.top + o.y * m.k }; };
+function shift(L, dx, dy) { const m = viewMap(); dx /= m.r.width; dy /= m.r.height; if (L.mv === 'orbit') { const e = -TAU * nowP() * L.sp; [dx, dy] = [dx * Math.cos(e) - dy * Math.sin(e), dx * Math.sin(e) + dy * Math.cos(e)]; } L.x = Math.max(-.3, Math.min(1.3, L.x + dx)); L.y = Math.max(-.3, Math.min(1.3, L.y + dy)); }
+stage.addEventListener('pointerdown', e => {
+  if (e.button > 0) return; ptr.set(e.pointerId, [e.clientX, e.clientY]); try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+  if (ptr.size === 1) {
+    const L0 = selL();
+    if (e.target.id === 'grip' && L0) { const c = live(L0); grab = { L: L0, mode: 'grip', r0: Math.max(10, Math.hypot(e.clientX - c.x, e.clientY - c.y)), a0: Math.atan2(e.clientY - c.y, e.clientX - c.x), s: L0.s, rot: L0.rot, c }; return; }
+    grab = { L: hit(e.clientX, e.clientY), mode: 'move', x: e.clientX, y: e.clientY, moved: false, prev: S.sel };
+  } else if (ptr.size === 2) { const L = selL() && isPlaced(selL()) && !selL().lock ? selL() : grab && grab.L; const [a, b] = [...ptr.values()]; grab = L && isPlaced(L) ? { L, mode: 'pinch', d: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), a: Math.atan2(b[1] - a[1], b[0] - a[0]), cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2, s: L.s, rot: L.rot, on: false } : null; }
+});
+const normA = a => ((a + 540) % 360 + 360) % 360 - 180, okS = s => Math.max(.1, Math.min(4, s));
+stage.addEventListener('pointermove', e => {
+  if (!ptr.has(e.pointerId)) return; const o = ptr.get(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); if (!grab || !grab.L) return; const L = grab.L;
+  if (grab.mode === 'move') { if (!grab.moved) { if (Math.hypot(e.clientX - grab.x, e.clientY - grab.y) < 7) return; grab.moved = true; if (S.sel !== L.id) { S.sel = L.id; refresh(); } o[0] = grab.x; o[1] = grab.y; } shift(L, e.clientX - o[0], e.clientY - o[1]); }
+  else if (grab.mode === 'grip') { const r = Math.hypot(e.clientX - grab.c.x, e.clientY - grab.c.y), a = Math.atan2(e.clientY - grab.c.y, e.clientX - grab.c.x); L.s = okS(grab.s * r / grab.r0); let q = normA(grab.rot + (a - grab.a0) * 180 / Math.PI); for (const z of [-180, -90, 0, 90, 180]) if (Math.abs(q - z) < 4) q = z; L.rot = Math.round(q * 10) / 10; }
+  else if (grab.mode === 'pinch' && ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), an = Math.atan2(b[1] - a[1], b[0] - a[0]), cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2; if (!grab.on) { if (Math.abs(d - grab.d) < 10 && Math.hypot(cx - grab.cx, cy - grab.cy) < 10) return; grab.on = true; grab.cx = cx; grab.cy = cy; } L.s = okS(grab.s * d / grab.d); L.rot = Math.round(normA(grab.rot + (an - grab.a) * 180 / Math.PI) * 10) / 10; shift(L, cx - grab.cx, cy - grab.cy); grab.cx = cx; grab.cy = cy; }
+});
+const lift = e => { if (!ptr.delete(e.pointerId)) return; if (grab && grab.mode === 'move' && !grab.moved && e.type === 'pointerup') { const id = grab.L ? grab.L.id : 0; if (id !== S.sel) { S.sel = id; refresh(); $('#side').scrollTop = 0; } } if (grab && grab.mode === 'pinch') { grab = null; ptr.clear(); } if (!ptr.size) grab = null; };
+stage.addEventListener('pointerup', lift); stage.addEventListener('pointercancel', lift);
+stage.addEventListener('wheel', e => { const L = selL(); if (!L || !isPlaced(L)) return; e.preventDefault(); L.s = okS(L.s * Math.exp(-e.deltaY * .001)); }, { passive: false });
+function drawPick(p) {
+  const L = selL(); if (!L || !isPlaced(L) || !L.on) { pickEl.hidden = true; return; } const m = viewMap(), q = stage.getBoundingClientRect(), o = pose(L, p, m.w, m.h, stepsOf()), B = boxOf(L), k = m.k * o.sc, bx = L.flip ? -B[0] - B[2] : B[0];
+  pickEl.hidden = false; pickEl.style.width = B[2] * k + 'px'; pickEl.style.height = B[3] * k + 'px'; pickEl.style.transformOrigin = `${-bx * k}px ${-B[1] * k}px`;
+  pickEl.style.transform = `translate(${m.r.left - q.left + o.x * m.k + bx * k}px,${m.r.top - q.top + o.y * m.k + B[1] * k}px) rotate(${o.rot}rad)`; $('#grip').hidden = !!L.lock;
+  document.querySelectorAll('#edit input[data-key=s],#edit input[data-key=rot]').forEach(i => i._live());
+}
+addEventListener('keydown', e => {
+  if (document.querySelector('dialog[open]')) return; const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (mod && k === 's') { e.preventDefault(); saveWork(e.shiftKey); return; }
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.closest?.('.rs')) return; const L = selL(); if (!L) return;
+  if (mod && k === 'd') { e.preventDefault(); dupL(L); } else if (k === 'delete' || k === 'backspace') { e.preventDefault(); killL(L); } else if (k === 'escape') { S.sel = 0; refresh(); }
+  else if (isPlaced(L) && !L.lock && /^arrow/.test(k)) { e.preventDefault(); const d = e.shiftKey ? .02 : .004; if (k === 'arrowleft') L.x -= d; if (k === 'arrowright') L.x += d; if (k === 'arrowup') L.y -= d; if (k === 'arrowdown') L.y += d; }
+});
 
 /* ---------- 画像生成 ---------- */
 const genUse = $('#genUse');
@@ -972,7 +1205,7 @@ function genBase() {
   return `http://${h}:${+location.port >= 10000 ? 18200 : 8200}`;
 }
 async function generate(prompt, use) {
-  const sprite = use === 'sprite';
+  const sprite = use !== 'bg';
   const full = sprite
     ? `${prompt}, single object, centered, isolated on plain white background, sticker, cute illustration, no text`
     : `${prompt}, background art, no people, no text, soft light, high detail`;
@@ -988,12 +1221,12 @@ $('#genGo').onclick = async () => {
   const btn = $('#genGo'); btn.disabled = true; st.className = 'status'; st.textContent = '作っています…（数十秒）';
   try {
     const im = await generate(prompt, genUse.value);
-    if (genUse.value === 'bg') { S.bg.img = im; S.bg.mode = 'img'; syncInputs(); }
+    if (genUse.value === 'bg') await setBgImg(im);
+    else if (genUse.value === 'pic') front(newPic(await putImg(cutWhite(im, 1600)), '作った絵', spot()));
     else {
-      const cut = cutWhite(im);
-      const L = S.layers.find(l => l.shape === 'image' && l._gen);
-      if (L) { L.imgs.push(cut); L._key = ''; S.sel = S.layers.indexOf(L); refresh(); }
-      else { await addSpriteImages([im], '作った絵'); S.layers[0]._gen = true; S.layers[0].imgs = [cut]; refresh(); }
+      const cut = cutWhite(im), L = S.layers.find(l => l.shape === 'image' && l.gen);
+      if (L) { L.imgs.push(cut); L.keys.push(await putImg(cut)); L._key = ''; S.sel = L.id; refresh(); }
+      else { await addSprite([im], '作った絵'); selL().gen = 1; }
     }
     st.textContent = 'できました';
   } catch (e) {
@@ -1034,7 +1267,7 @@ $('#seqGo').onclick = async () => {
   const st = $('#recStatus'), fps = 30, reps = +$('#reps').value, perLoop = Math.round(S.loop * fps), total = perLoop * reps;
   // PNG に する 部分は 裏で 進むので、何枚か 同時に 走らせる
   const K = 6, cvs = Array.from({ length: K }, () => { const cv = document.createElement('canvas'); cv.width = S.W; cv.height = S.H; return cv; });
-  $('#seqGo').disabled = true; st.className = 'status';
+  exporting++; $('#seqGo').disabled = true; st.className = 'status';
   try {
     const files = [];
     for (let i0 = 0; i0 < total; i0 += K) {
@@ -1052,7 +1285,7 @@ $('#seqGo').onclick = async () => {
     st.textContent = `保存しました（PNG ${total}枚・30fps・${S.loop * reps}秒）`;
   } catch (e) {
     st.className = 'status err'; st.textContent = '書き出せませんでした: ' + (e.message || e);
-  } finally { $('#seqGo').disabled = false; }
+  } finally { exporting--; $('#seqGo').disabled = false; }
 };
 $('#pngGo').onclick = () => {
   const cv = document.createElement('canvas'); cv.width = S.W; cv.height = S.H;
@@ -1131,10 +1364,10 @@ $('#recGo').onclick = async () => {
   if (!cfg) { fps = 30; cfg = await pickAvc(W, H, fps); }
   console.log('[うごく背景] 書き出し設定', cfg, whyNoMp4);
   if (!cfg) {
-    $('#recGo').disabled = true; st.className = 'status';
+    exporting++; $('#recGo').disabled = true; st.className = 'status';
     try { const r = await recordFallback(st, +$('#reps').value); save(r.blob, 'ugoku-haikei.' + r.ext); st.textContent = `保存しました（${r.ext.toUpperCase()}・${S.loop * +$('#reps').value}秒）${r.ext === 'webm' ? 'MP4に できなかった 理由: ' + whyNoMp4 + '（PC で かんたん画像生成 を 起動すると MP4 に なる）' : ''}`; }
     catch (e) { st.className = 'status err'; st.textContent = '書き出せませんでした: ' + (e.message || e); }
-    finally { $('#recGo').disabled = false; }
+    finally { exporting--; $('#recGo').disabled = false; }
     return;
   }
   const reps = +$('#reps').value, perLoop = Math.round(S.loop * fps), total = perLoop * reps, us = 1e6 / fps;
@@ -1143,7 +1376,7 @@ $('#recGo').onclick = async () => {
   let failed = null;
   const enc = new VideoEncoder({ output: (ch, m) => muxer.addVideoChunk(ch, m), error: e => { failed = e; } });
   enc.configure(cfg);
-  $('#recGo').disabled = true; st.className = 'status';
+  exporting++; $('#recGo').disabled = true; st.className = 'status';
   try {
     for (let i = 0; i < total; i++) {
       if (failed) throw failed;
@@ -1159,11 +1392,11 @@ $('#recGo').onclick = async () => {
     st.textContent = `保存しました（MP4・${S.loop * reps}秒）`;
   } catch (e) {
     st.className = 'status err'; st.textContent = '書き出せませんでした: ' + (e.message || e);
-  } finally { $('#recGo').disabled = false; }
+  } finally { exporting--; $('#recGo').disabled = false; }
 };
 $('#fullGo').onclick = () => {
   const wrap = document.createElement('div'); wrap.className = 'full';
-  const cv = document.createElement('canvas'); cv.width = S.W; cv.height = S.H; wrap.append(cv); document.body.append(wrap);
+  const cv = document.createElement('canvas'); cv.width = S.W; cv.height = S.H; wrap.append(cv); const x = document.createElement('button'); x.className = 'btn s'; x.textContent = 'とじる'; x.onclick = () => close(); wrap.append(x); document.body.append(wrap);
   const c = cv.getContext('2d'); let alive = true;
   const loop = now => { if (!alive) return; render(c, (now - t0) / 1000); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
@@ -1176,23 +1409,17 @@ $('#fullGo').onclick = () => {
 
 watchRanges();
 watchColors();
-applyPreset('キラキラ');
+useState(setState('さくら'), false);
+shelf(); syncInputs();
+try { Object.assign(cur, JSON.parse(localStorage.getItem(CUR)) || {}); } catch (_) {}
+const first = JSON.stringify(pack());
 
-/* もどす／やり直す と 自動で しまう。絵（背景・つぶの 絵）は しまわない */
-Oboeru.start({ key: 'ugoku-haikei',
-  get: () => { const { img, ...bg } = S.bg;
-    return { W: S.W, H: S.H, loop: S.loop, bg, base: S.base, fx: S.fx, sel: S.sel, layers: S.layers.map(({ _pts, _key, imgs, ...L }) => L) }; },
-  set: d => {
-    S.W = d.W; S.H = d.H; S.loop = d.loop; $('#size').value = `${S.W}x${S.H}`; sizeView();
-    Object.assign(S.bg, d.bg); Object.assign(S.base, d.base); Object.assign(S.fx, d.fx);
-    if (S.bg.mode === 'img' && !S.bg.img) S.bg.mode = 'grad';
-    const old = new Map(S.layers.map(L => [L.id, L]));
-    S.layers = d.layers.map(L => ({ ...L, imgs: (old.get(L.id) || {}).imgs || [], _key: '', _pts: null }))
-      .filter(L => L.shape !== 'image' || L.imgs.length);
-    for (const L of S.layers) uid = Math.max(uid, L.id + 1);
-    S.sel = Math.min(d.sel, S.layers.length - 1); syncInputs(); refresh();
-  } });
+/* もどす・やり直すと 自動保存。絵は IndexedDB に しまう */
+Oboeru.start({ key: 'ugoku-haikei', get: pack, set: unpack });
+$('.bar').insertBefore($('.obo'), $('#wNew')); $('.obo').style.cssText = '';
+if (!cur.saved) cur.saved = first;
+showName(); setTimeout(sweepImgs, 4000);
 </script>
-<script src="../../tana.js" data-dock data-tool="うごく背景" data-in="#bgFile:背景,#spFile:つぶの 絵"></script>
+<script src="../../tana.js" data-dock data-tool="うごく背景" data-in="#picFile:置く絵,#spFile:散らす絵,#bgFile:背景"></script>
 </body>
 </html>
